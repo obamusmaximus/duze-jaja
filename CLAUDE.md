@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-- **Engine:** Godot 4 (project is on 4.7, Jolt physics; GL Compatibility renderer until `docs/plans/battlefield.md` step 0 switches it to Mobile). Use Godot 4 APIs only. Don't use Godot 3 patterns such as `KinematicBody`, `yield`, or `export var`.
+- **Engine:** Godot 4 (project is on 4.7, Jolt physics, Mobile renderer). Use Godot 4 APIs only. Don't use Godot 3 patterns such as `KinematicBody`, `yield`, or `export var`.
 - **Language:** GDScript only.
 - **Genre:** Top-down 3D real-time strategy, built along the lines of Red Alert 3 / C&C3 (free camera, left-click control scheme; see `GAME_DESIGN.md`). Build order: `docs/plans/roadmap.md`.
 
@@ -12,7 +12,7 @@
 - Prefer signals over hard references between unrelated nodes.
 - **Signals up, direct calls down:** a node reports events upward with signals, and calls its own children directly.
 - **One scene per object**, and **group files by feature** (e.g. `units/` holds unit scenes and scripts).
-- **All tunable numbers live in stats resources in `tuning/`** (one class per owner, each with a `*_default.tres`), never as `@export`s on gameplay scripts. Add a tunable as an `@export` in the right class, inside an `@export_group` (it becomes a sub-label in the tuning panel) and with a `##` doc comment (it becomes the tooltip). Owners hold the resource and hand it to their parts through `setup()`; parts read `stats.x`. Parts that cache a value listen to the resource's `changed` signal so live edits apply. A new stats class needs listing in `TuningPanel.TABS`. A unit type is a stats class; a variant of it is just another `.tres`.
+- **All tunable numbers live in stats resources in `tuning/`** (one class per owner, each with a `*_default.tres`), never as `@export`s on gameplay scripts. Add a tunable as an `@export` in the right class, inside an `@export_group` (it becomes a sub-label in the tuning panel) and with a `##` doc comment (it becomes the tooltip). Owners hold the resource and hand it to their parts through `setup()`; parts read `stats.x`. Parts that cache a value listen to the resource's `changed` signal so live edits apply. A new stats class needs a row in `TuningCatalog.TABS` (the tuning panel's tabs) and a `const KEY: Array[StringName]` of its most-tuned settings (shown first, highlighted). A unit type is a stats class; a variant of it is just another `.tres`.
 - **The `.tres` files are the source of truth.** The user tunes live and saves them between sessions, so values change between prompts. That is normal: don't be surprised by a changed value, don't "fix", reset or revert it. Never write tunable values into the docs (name the parameter), and treat any number in a doc as possibly stale.
 - **Colours, spacing and type sizes come from `UiTokens`**, never a literal in a script or scene; UI nodes take a theme variation, not per-node overrides (`docs/mechanics/ui.md`).
 - **Centred menus, cards and overlays go in a `ScreenFit`, growing lists in a `FitScroll`** (`docs/mechanics/ui.md`, "Fitting the screen"); never assume the screen's size.
@@ -43,6 +43,7 @@ The user's plan has limited usage; spend it on the work, not on reading and re-c
 - **Don't re-read** a file already read this session unless it changed; grep a big file before reading a range of it.
 - **Ask every blocking question at once, at the start.** Otherwise pick the sensible default, say so in one line, and carry on.
 - **Verify visible changes yourself** (run the game and take a screenshot) before reporting them done; use headless tests for logic.
+- **Before finishing, check the run is clean:** `godot --headless --path . --quit-after 600` prints only the version line. Windowed-only warnings (physics interpolation, texture formats) need a windowed run of the main scene (`docs/testing.md`).
 - **Short test output** (`docs/testing.md`).
 - **Edit docs in place** with small edits; don't rewrite a doc to change a few lines.
 - **No subagents or parallel sessions unless the user asks.**
@@ -78,7 +79,7 @@ Game-specific terms. Use them consistently in code, comments and conversation. E
 - **[`heightmap.md`]** heightmap (`TerrainHeights`), sample, spacing, chunk, level of detail (LOD), surface role
 - **[`water.md`]** water body, shore field
 - **[`commando.md`]** commando, jetpack (type), hover, surge, afterburner, scanner, track, scouting, seeker shotgun, pellet
-- **[`debug_tools.md`]** tuning panel, stats resource, tab, diagram (tuning visual), pause menu, playtest log, probe, slow time
+- **[`debug_tools.md`]** tuning panel, stats resource, tab, entry, key settings, favourites, diagram (tuning visual), pause menu, playtest log, probe, slow time, test units
 
 - **Dev-only tools live in `debug/`** (one subfolder per tool) and their scripts start their doc comment with "Debug:". Gameplay must never depend on them; they hook in through groups and signals.
 
@@ -86,7 +87,7 @@ Game-specific terms. Use them consistently in code, comments and conversation. E
 - **Ask before adding any addon or plugin** (Asset Library, `addons/` folder, GDExtension). Prefer built-in engine features.
 
 ## Notes
-- **Levels:** the isthmus (`levels/isthmus/`) is the main scene and the battlefield in use; the atoll (`levels/atoll/`) is the older one, whose script it extends. Shared match wiring is in `levels/match_level.gd`. Every new level instances `menus/pause_menu.tscn`.
+- **Levels:** the isthmus (`levels/isthmus/`) is the main scene and the only level. It extends `BattlefieldLevel` (`levels/battlefield_level.gd`), which extends `MatchLevel` (`levels/match_level.gd`, the simulation and view wiring). It loads with no units; test units come from the pause menu (`debug/test_units/`). Every level instances `menus/pause_menu.tscn`.
 - Don't edit files in `.godot/`. It's generated cache.
 
 @STATUS.md

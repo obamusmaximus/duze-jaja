@@ -2,7 +2,7 @@ class_name BattlefieldReadout
 extends CanvasLayer
 ## Debug: a corner readout for the scale reference level: frame time, the map's and the grid's size, how long the grid
 ## took to build, and the travel time of the test flyer from a mothership. Reads `BattlefieldStats`
-## live. Numbers for the "Measured" section of `docs/plans/battlefield.md`.
+## live. Numbers for the "Measured" section of `battlefield.md`.
 
 const REFRESH_TIME: float = 0.25
 

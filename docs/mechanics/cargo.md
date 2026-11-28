@@ -1,6 +1,6 @@
 # Cargo
 
-What a carrier can hold and how units take up room in it. Design: `GAME_DESIGN.md` ("Carryalls"). Build order: `docs/plans/battlefield.md` steps 7 (this) and 9 (the carryall that uses it). Tunables: `CargoStats` (`tuning/cargo_default.tres`, Units tab), plus the Cargo group and `icon` of `UnitStats`.
+What a carrier can hold and how units take up room in it. Design: `GAME_DESIGN.md` ("Carryalls"). Tunables: `CargoStats` (`tuning/cargo_default.tres`, Units tab), plus the Cargo group and `icon` of `UnitStats`.
 
 **Scripts:** `units/cargo.gd`, `units/cargo_entry.gd`, `tuning/cargo_stats.gd`, `ui/components/cargo_view.gd`, `ui/components/unit_icon.gd`, `units/models/` (`proto_parts.gd`, `ifv_proto`, `tank_proto`).
 

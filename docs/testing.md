@@ -21,9 +21,12 @@ Read before writing a headless or `--script` test harness. Add a line here when 
 - Push input with `root.push_input(event, true)` (local coordinates) to use viewport points such as `unproject_position()`; without `true` the event is mapped from the tiny headless window and lands far off.
 - Headless reports the mouse at (0, 0), a screen corner: turn off `CameraStats.edge_scroll_enabled` in the test or the camera pans away.
 - Measure cost by wall time over many ticks (`Time.get_ticks_usec()` around a loop of `await physics_frame`); `Performance.TIME_PHYSICS_PROCESS` sampled from a harness gives misleading numbers headless.
-- The atoll loads over many frames: after `add_child`, `if not level.is_loaded: await level.loaded` before touching it (its `_ready` returns at once).
+- A battlefield level loads over many frames: after `add_child`, `if not level.is_loaded: await level.loaded` before touching it (its `_ready` returns at once).
 - The level builds the map and registers units on its first physics tick: wait a few ticks after adding it. A unit that died is freed at the end of the frame: check `is_instance_valid()` before reading one you held.
 - The full-scale stress test is `debug/benchmark/stress.gd` (arguments at its top, caveats in `docs/plans/optimization.md`, "Measuring"). A `--script` harness can be extended from a scratch script (`extends "res://debug/benchmark/stress.gd"`) for one-off A/B runs.
 - With `--fixed-fps` headless, wall time per tick includes background threads' effect on the main thread, which per-system timers miss: check the wall time too.
 - To frame your own camera in a loaded level: pause the tree, disable `CameraRig` (`process_mode`), then `make_current`, aim, `reset_physics_interpolation()` and wait a few frames, or the shot shows the rig's or a blended view.
 - A script error in a `--script` harness leaves Godot running for good: log to a file, run it in the background and read the log.
+- Editing any script listed in `MapCache.BUILDERS` (even a timing print) makes the next load rebuild the map (about 10 s) and re-save it: time loads only on the second run after such an edit.
+- A windowed screenshot right after `loaded` catches the loading screen's exit glitch: wait about 3 s first.
+- Test units: `load("res://debug/test_units/test_unit_spawner.gd").spawn(level, load("res://tuning/test_units_default.tres"))` after `loaded` (loaded, not named: see the autoload note above). Any test that stars a tuning row writes `user://tuning_favourites.cfg`: delete it after.

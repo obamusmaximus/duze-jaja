@@ -1,6 +1,6 @@
 # Performance ground rules
 
-Cross-cutting rules that keep the game light. Read this before building anything that runs every tick, scales with unit count or map size, or draws a lot. Each mechanic doc records its own measured cost; this file holds the rules and the budgets' owners. Most of this lands in `docs/plans/battlefield.md` step 0.
+Cross-cutting rules that keep the game light. Read this before building anything that runs every tick, scales with unit count or map size, or draws a lot. Each mechanic doc records its own measured cost; this file holds the rules and the budgets' owners.
 
 ## Target
 - **Weak hardware first.** The reference machine is the dev machine (Apple M1, 8 GB): a full match must run smoothly on it with the editor open. Anything that only runs well on a strong GPU is a bug.

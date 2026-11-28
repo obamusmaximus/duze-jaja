@@ -35,7 +35,7 @@ A top-down 3D real-time strategy game built, to start with, along the lines of R
 
 ## A typical match (Decided unless marked)
 **The next battlefield (Decided):** much larger than the first atoll and sized by travel times. The two teams' islands are joined by **two land links, a broad one and a choke point**. The sides are **not symmetrical**, but match in elevation, cover, how easily they are crossed and level room for bases. **The fighter jet is the fastest unit** for now.
-The reference level is the battlefield level (`levels/atoll/`, built by `docs/plans/battlefield.md`): an atoll and islands in open sea, a mothership per side far out.
+The battlefield level is the isthmus (`levels/isthmus/`): two team islands joined by two land links in open sea, a mothership per side far out.
 - **Each side's main base is a hovering mothership**, standing off from the islands. Its distance sets how long reinforcements take to arrive, so map layout is mostly a question of travel times; the map size is picked on a scale reference level. Squads are produced aboard and flown in by carryall. It's where the commander "is".
 - **Hovering** is mostly for the look now, but it's what later lets the mothership drop naval units onto the water, split off hovering forward bases, and relocate itself (as Titans do in BF2142). Its position is game state from the start.
 - **No land link between mothership and island.** Everything reaches the island by air or sea, and so will the eventual mothership assault.
@@ -201,7 +201,7 @@ One AI commander design serves both the enemy and the player's own delegate whil
 - Orders only through `CommandIssuer`, like a player. Difficulty comes from reaction time and decision quality before resource cheats.
 
 ## Camera (Decided)
-A perspective camera that orbits a focus point on the ground. Tunables: `CameraStats` (`tuning/camera_default.tres`).
+A perspective camera that orbits a focus point on the ground. Tunables: `CameraStats` (`tuning/camera_rts.tres`).
 - **Free rotation** around the focus point, with a reset back to `default_yaw` (north up). Because the view can turn, every model and building must read from all sides, and the minimap needs a view cone showing where the camera faces.
 - **Wide zoom**, with the **pitch tied to the zoom**: flatter (`pitch_near`) when close, steeper (`pitch_far`) when far. Zoomed in is for watching the action; zoomed out is for commanding.
 - **Pan** by keys, the screen edge and a held-button drag, faster when zoomed out (`pan_scales_with_zoom`). The focus point rides the ground height smoothly.
@@ -209,7 +209,7 @@ A perspective camera that orbits a focus point on the ground. Tunables: `CameraS
 - **Lopsided view:** a tilted camera sees further up the screen than down it. Rotation lets the player fix that themselves, so maps don't need to work around it.
 
 ## Flight (Decided)
-Build order: `docs/plans/flight.md`.
+
 - **First-person flight is a main source of fun** and where many later mechanics live, so it gets real feel work.
 - **The VTOL's jet flight is far faster than its hover,** and it uses it on move orders from the RTS view.
 - **Between Ace Combat and a sim:** arcade controls on our own simple aerodynamics (speed, angle of attack, lift, drag, gravity, stall). Planes can crash, though not easily: there's a learning curve.

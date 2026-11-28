@@ -2,7 +2,7 @@
 
 The commander's planned actions: ordered steps that squads and squadrons carry out together. Design: `GAME_DESIGN.md` ("Operations"). Tunables: `OperationStats` (`tuning/operation_default.tres`, Units tab); the map's `OperationMapStats` (`tuning/operation_map_default.tres`, Controls tab).
 
-**Scripts:** `operations/operation.gd`, `operation_step.gd` (data), `operations.gd` (the commands and the runner), `operation_route.gd` (route helper); `orders/order.gd`, `command_issuer.gd` (`_issue_operation`, `Order.pace`); `units/order_brain.gd` (pace); wired in `levels/atoll/atoll_level.gd` (`_build_capture_points`, `level.operations`, `level_plan`).
+**Scripts:** `operations/operation.gd`, `operation_step.gd` (data), `operations.gd` (the commands and the runner), `operation_route.gd` (route helper); `orders/order.gd`, `command_issuer.gd` (`_issue_operation`, `Order.pace`); `units/order_brain.gd` (pace); wired in `levels/battlefield_level.gd` (`_build_capture_points`, `level.operations`, `level_plan`).
 **Map scripts (view):** `operations/operation_draft.gd` (editable data); `views/operations/operation_book.gd` (what panel and map plan with), `live_operation_book.gd` (the match's), `operation_planner.gd` (view state), `operation_map.gd` (clicks), `operation_overlay.gd` (drawing), `route_layout.gd` (steps on screen), `operation_glyphs.gd` (marks); `ui/hud/modules/operations_module.gd` (list), `ui/components/operation_editor_panel.gd` (editing page); `views/strategy/strategy_control.gd` (hands it the mouse first).
 
 ## How it works

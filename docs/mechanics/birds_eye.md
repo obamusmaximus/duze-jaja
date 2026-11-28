@@ -1,8 +1,8 @@
 # Bird's-eye view
 
-The live strategy view: the camera flies up from the RTS view to a high, steep view of the real map (battlefield step 10b; design and build order in `docs/plans/birds_eye.md`). Tunables: `BirdsEyeStats` (`tuning/birds_eye_default.tres`, Map tab) and the `CameraStats` preset `tuning/camera_birdseye.tres`.
+The live strategy view: the camera flies up from the RTS view to a high, steep view of the real map. Tunables: `BirdsEyeStats` (`tuning/birds_eye_default.tres`, Map tab) and the `CameraStats` preset `tuning/camera_birdseye.tres`.
 
-**Scripts:** `views/view_switcher.gd`, `views/view_transition.gd`, `views/strategy_figures.gd`, `views/birds_eye/birds_eye.gd`, `birds_eye_blips.gd`, `birds_eye_post.gd` + `.gdshader`, `birds_eye_clouds.gd`, `cloud.gdshader`, `cloud_shadow.gdshader`, `cloud.gdshaderinc`; `camera/camera_rig.gd` (`yaw`, `set_yaw`, `refresh`), `camera/camera_zoom.gd` (sky guard); `lighting/world_light.gd` (`environment()`, `set_shadows`, `sun()`); `terrain/terrain_chunks.gd` (`set_base_overlay`); `water/water.gdshader` (cloud shade). Built by `AtollLevel._build_views`.
+**Scripts:** `views/view_switcher.gd`, `views/view_transition.gd`, `views/strategy_figures.gd`, `views/birds_eye/birds_eye.gd`, `birds_eye_blips.gd`, `birds_eye_post.gd` + `.gdshader`, `birds_eye_clouds.gd`, `cloud.gdshader`, `cloud_shadow.gdshader`, `cloud.gdshaderinc`; `camera/camera_rig.gd` (`yaw`, `set_yaw`, `refresh`), `camera/camera_zoom.gd` (sky guard); `lighting/world_light.gd` (`environment()`, `set_shadows`, `sun()`); `terrain/terrain_chunks.gd` (`set_base_overlay`); `water/water.gdshader` (cloud shade). Built by `BattlefieldLevel._build_views`.
 
 ## How it works (10b-1: view and edges)
 - **View only:** never changes game state. Switching changes cameras and input.
@@ -32,12 +32,11 @@ The cloud materials have `render_priority` 1, so they draw after the post pass: 
 `BirdsEyeClouds`: two 32 km quads (visual layer 22, `BirdsEyeClouds.LAYER`, only the bird's-eye and flight cameras render it) at `cloud_height_low` / `cloud_height_high`, snapped to the focus so only the world-space UVs move (parallax). One seamless 256 px noise (made once) drifts with real-time wind. `cloud.gdshader`: smoothstep coverage, a second tap toward the sun for fake shading, alpha thicker toward the screen edges (`edge_bias`), faded by camera distance to the layer. Shadows: the noise, offset and scale are global shader uniforms (`project.godot`, `cloud.gdshaderinc`); `water.gdshader` multiplies by `cloud_shade`, the land gets a multiply overlay (`cloud_shadow.gdshader`) as `TerrainChunks` base overlay, present only while the view is up (a debug overlay such as the height bands replaces it while shown). Shadow strength is 0 and layers hidden below the flight's first percent. Only the low layer casts shadows. Tunables: `BirdsEyeStats` Clouds group. Frame time not measured.
 
 ## Blips (10c-3)
-`BirdsEyeBlips`: a `Control` on its own `CanvasLayer` (layer 5, under the HUD) drawing a mark per `StrategyFigures` figure (shared with the table's tokens): squad square with its member count, unit square, carryall triangle, mothership hollow square, team colour with a black edge, fixed pixel size. Figures are re-read `blip_hz` times a second and projected through the viewport's current camera (the flight camera too) every frame, so they stay on their units while panning. They sit above the blur and clouds, like HUD icons. Faded in over the top of the flight (`blip_show_blend`); hidden and not processing otherwise, and on the table (it has its tokens). Tunables: `BirdsEyeStats` Blips group.
+`BirdsEyeBlips`: a `Control` on its own `CanvasLayer` (layer 5, under the HUD) drawing a mark per `StrategyFigures` figure: squad square with its member count, unit square, carryall triangle, mothership hollow square, team colour with a black edge, fixed pixel size. Figures are re-read `blip_hz` times a second and projected through the viewport's current camera (the flight camera too) every frame, so they stay on their units while panning. They sit above the blur and clouds, like HUD icons. Faded in over the top of the flight (`blip_show_blend`); hidden and not processing otherwise, and on the table (it has its tokens). Tunables: `BirdsEyeStats` Blips group.
 
-## Not done (later steps of `docs/plans/birds_eye.md`)
-- 10b-4 is built as baked terrain light in `HeightmapStats` (see `heightmap.md`, "Baked light"; its shadow moved to a mask, "Terrain shadow"), shared by both views; sun tune left to the user.
-- Strategy picking, markers, carryall commands and outlines are built (10c-4 to 10c-6, `rts_controls.md`, `ui.md`).
+## Related
+- Baked terrain light is in `HeightmapStats` (`heightmap.md`, "Baked light" and "Terrain shadow"), shared by both views; sun tune left to the user.
+- Strategy picking, markers, carryall commands and outlines: `rts_controls.md`, `ui.md`.
 
 ## Known issues
 - A flight down to the RTS view ends on the RTS rig's old ground height until its ground follow catches up (a small settle).
-- The headless switcher test lives only as a scratch harness; it loads the atoll, flies up, reverses, goes to the table and back, hands over by zoom and spams the key.

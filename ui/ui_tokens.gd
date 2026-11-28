@@ -152,7 +152,7 @@ const CAPS_TRACKING: int = 1
 ## Wider spacing for section heads, so they read as structure rather than as one more button.
 const SECTION_TRACKING: int = 3
 
-# The tool scale, for dense dev tools such as the tuning panel (`docs/plans/tuning_panel_redesign.md`). The HUD scale
+# The tool scale, for dense dev tools such as the tuning panel. The HUD scale
 # above is sized to read in a small play window; tools run at full screen and need many rows. Nothing below 18.
 const TEXT_TOOL_SMALL: int = 18
 const TEXT_TOOL: int = 20

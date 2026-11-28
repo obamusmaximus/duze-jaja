@@ -17,7 +17,7 @@ var stick := Vector2.ZERO
 var lift: float = 0.0
 ## The air brake is held.
 var air_brake: bool = false
-## The ability key is held (`docs/plans/flight.md` step 4).
+## The ability key is held.
 var ability: bool = false
 ## Where the pilot's head looks (the view's crosshair): a world direction. Zero: along the nose.
 var view := Vector3.ZERO

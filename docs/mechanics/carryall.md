@@ -1,6 +1,6 @@
 # Carryalls
 
-The flyer that carries a squad from the mothership to the map. Design: `GAME_DESIGN.md` ("Carryalls"). Build order: `docs/plans/battlefield.md` step 9. Tunables: `CarryallStats` (`tuning/carryall_default.tres`, Units tab), the usual flight group of `UnitStats` (`tuning/unit_carryall.tres`), `EconomyStats.takeoff_refund`.
+The flyer that carries a squad from the mothership to the map. Design: `GAME_DESIGN.md` ("Carryalls"). Tunables: `CarryallStats` (`tuning/carryall_default.tres`, Units tab), the usual flight group of `UnitStats` (`tuning/unit_carryall.tres`), `EconomyStats.takeoff_refund`.
 
 **Scripts:** `units/carryall.gd` (the behaviour), `economy/carryall_fleet.gd` (the list), `tuning/carryall_stats.gd`; the pieces it plugs into: `units/landing.gd` and `bases/deck_airfield.gd` (its pads, `airfield.md`), `units/order_brain.gd` (`DELIVER`), `economy/production.gd`, `tuning/deploy_stats.gd` (`ability_deploy_carryall.tres`), `orders/order.gd` and `command_issuer.gd`; boarding clicks are `player/rts_player.gd` and `orders/order_control.gd`.
 

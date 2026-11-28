@@ -1,5 +1,5 @@
 extends SceneTree
-## Debug: the full-scale check (`docs/plans/battlefield.md` step 11). Loads the isthmus with test units, keeps both motherships producing,
+## Debug: the full-scale check. Loads the isthmus with test units, keeps both motherships producing,
 ## carryalls delivering, a `FIGHT_PER_TEAM`-a-side battle topped up on team 0's island and the level's other units
 ## moving, then measures. Everything it changes stays in memory.
 ##   godot --headless --fixed-fps 60 --script res://debug/benchmark/stress.gd 2>&1 | grep STRESS

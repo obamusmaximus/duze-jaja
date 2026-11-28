@@ -1,6 +1,6 @@
 # Flight model (first person)
 
-How an inhabited flyer flies: two control types, **jet** and **hover**. Design: `GAME_DESIGN.md` ("Flight"); build order: `docs/plans/flight.md`. RTS and AI flyers use the autopilot instead (`units.md`, "Flyers"); the cockpit and the player's controls are in `cockpit.md`. Tunables, both on the Flight tab, one `.tres` per craft: jet `FlightStats` (`UnitStats.flight_model`), hover `HoverStats` (`UnitStats.hover_flight`; `tuning/hover_vtol.tres`, `hover_carryall.tres`, `hover_explorer.tres`).
+How an inhabited flyer flies: two control types, **jet** and **hover**. Design: `GAME_DESIGN.md` ("Flight"). RTS and AI flyers use the autopilot instead (`units.md`, "Flyers"); the cockpit and the player's controls are in `cockpit.md`. Tunables, both on the Flight tab, one `.tres` per craft: jet `FlightStats` (`UnitStats.flight_model`), hover `HoverStats` (`UnitStats.hover_flight`; `tuning/hover_vtol.tres`, `hover_carryall.tres`, `hover_explorer.tres`).
 
 **Scripts:** `units/pilot_model.gd` (what both share), `hover_model.gd`, `units/flight_model.gd` (jet), `flight_controls.gd`, `flight_steering.gd`, `flight_crash.gd`, `pilot_flight.gd`, `tuning/flight_mode_stats.gd`.
 

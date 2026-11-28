@@ -1,8 +1,8 @@
 # AI commander
 
-The computer commander that plays a team in a match trial. Design: `GAME_DESIGN.md` ("Commander AI": layered, hand-authored, utility-scored, orders only through `CommandIssuer`). Plan: `docs/plans/ai_commander.md` (`match_trial.md` step 8). Tunables: `AiStats` (`tuning/ai_default.tres`, AI tab), `UnitStats.ai_strength` (Units tab, "AI" group).
+The computer commander that plays a team in a match trial. Design: `GAME_DESIGN.md` ("Commander AI": layered, hand-authored, utility-scored, orders only through `CommandIssuer`). (`match_trial.md` step 8). Tunables: `AiStats` (`tuning/ai_default.tres`, AI tab), `UnitStats.ai_strength` (Units tab, "AI" group).
 
-**Scripts:** `ai/` (`ai_commander.gd` the node, `ai_world.gd` what it may reach, `ai_picture.gd` perception, `ai_strategy.gd` scoring, `ai_army.gd` goals and squads, `ai_production.gd`, `ai_goal.gd`, `ai_journal.gd`), `tuning/ai_stats.gd`; openings `match/isthmus_openings.gd`; wired in `levels/atoll/atoll_level.gd` (`_open_trial`, `_is_ai`, `_ai_openings`, `_make_ai`), `levels/isthmus/isthmus_level.gd`, `match/match_trial.gd` (`ai_everywhere`). **Debug view:** `debug/ai_view/` (`ai_view.gd`, `ai_view_map.gd`, `ai_view_panel.gd`).
+**Scripts:** `ai/` (`ai_commander.gd` the node, `ai_world.gd` what it may reach, `ai_picture.gd` perception, `ai_strategy.gd` scoring, `ai_army.gd` goals and squads, `ai_production.gd`, `ai_goal.gd`, `ai_journal.gd`), `tuning/ai_stats.gd`; openings `match/isthmus_openings.gd`; wired in `match/trial_setup.gd` (`_open`, `_is_ai`, `_make_ai`) and `levels/isthmus/isthmus_level.gd` (`ai_openings`), `levels/isthmus/isthmus_level.gd`, `match/match_trial.gd` (`ai_everywhere`). **Debug view:** `debug/ai_view/` (`ai_view.gd`, `ai_view_map.gd`, `ai_view_panel.gd`).
 
 ## How it works
 - **Who:** in a trial every team but the player's gets an `AiCommander` (all of them with `MatchTrial.ai_everywhere`, for headless AI against AI). It picks its opening from the level's list (`IsthmusOpenings.catalogue`: TWO FRONTS, NARROWS PUSH, SOUTHERN HAMMER, FAST SPREAD; `opening_pick` 0 draws one at random, 1 and up picks one), orders it at the same moment as the player's, and starts thinking `start_delay` later. `enabled` off: the team only carries out its opening.
@@ -19,7 +19,7 @@ The computer commander that plays a team in a match trial. Design: `GAME_DESIGN.
 - **Journal** (`AiJournal`): each decision with match time, text and, for a move, from and to. Each goes to the playtest log as event `ai_decision`; the probe snapshot has its goals, bank and think cost.
 
 ## Debug view (8)
-`debug_show_ai` (8; the map grid moved to F4): `DebugAiView` in the isthmus and atoll scenes, drawn in the RTS and bird's-eye views and hidden while the local team has a pilot. For every AI commander in its team colour:
+`debug_show_ai` (8; the map grid moved to F4): `DebugAiView` in the isthmus scene, drawn in the RTS and bird's-eye views and hidden while the local team has a pilot. For every AI commander in its team colour:
 - **Points:** ring in the owner's colour as the AI knows it (grey unknown), a faint orange threat ring (brighter with more threat), own (team colour) and threat (orange) bars, own / threat / defence numbers, the hold score on own points or the push score on others; the best push target also shows its reason.
 - **Goals:** a push draws the dashed way from its own point to the staging spot, the gather ring (`gather_radius`), an arc filling with gathered against needed strength, and the arrow to the target (bold once attacking), with kind, state, strength and seconds in the state. A hold draws a double ring and HOLD have/need.
 - **Squads:** a square (a diamond for a squadron) in its role's colour (white free, grey busy, team colour on a goal, green garrison) with id, role and strength; a dashed line from each committed squad to its goal. Squads waiting aboard are counted at the mothership.

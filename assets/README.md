@@ -18,5 +18,5 @@ Third-party art. Each pack lives in its own folder with its license file next to
   - Kenney Nature Kit, for atoll plants and rocks (battlefield step 5). It's in `~/Downloads/kenney_nature-kit`.
   - Kenney Space Station Kit, interior pieces for the mothership interior once first person comes. It's in `~/Downloads/kenney_space-station-kit.zip`.
   - A boat pack for naval units, later. The user downloads it.
-  - Mothership, IFV and tank are primitive prototypes, not packs (`docs/plans/battlefield.md` steps 6 and 7).
+  - Mothership, IFV and tank are primitive prototypes, not packs.
 - **Adding a pack:** put it in `assets/<pack>/` with its license, add a row here, run `godot --headless --import`.

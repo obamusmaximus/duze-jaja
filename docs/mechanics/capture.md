@@ -2,7 +2,7 @@
 
 The points the island battle is fought over. Design: `GAME_DESIGN.md` ("Capture points"). Tunables: `CaptureStats` (`tuning/capture_default.tres`, Map tab); the carryall's rush is `CarryallStats.capture_run_boost`.
 
-**Scripts:** `capture/capture_point.gd` (one point as data), `capture_points.gd` (simulation), `capture_view.gd` (view), `tuning/capture_stats.gd`; plugs into `levels/level_plan.gd` (where they are), `levels/atoll/atoll_level.gd` (`_build_capture_points`), `vision/vision.gd` (`sees_beacon`), `units/unit_registry.gd` (`shield_crossing`), `orders/command_issuer.gd` (`_capture_run`).
+**Scripts:** `capture/capture_point.gd` (one point as data), `capture_points.gd` (simulation), `capture_view.gd` (view), `tuning/capture_stats.gd`; plugs into `levels/level_plan.gd` (where they are), `levels/battlefield_level.gd` (`_build_capture_points`), `vision/vision.gd` (`sees_beacon`), `units/unit_registry.gd` (`shield_crossing`), `orders/command_issuer.gd` (`_capture_run`).
 
 ## How it works
 - **Points** come from the level's `LevelPlan` (`IsthmusPlan`'s nine). `CapturePoints` (group `capture_points`) steps them on the fixed tick after units and vision.
@@ -21,4 +21,4 @@ The points the island battle is fought over. Design: `GAME_DESIGN.md` ("Capture 
 - A held point being guarded is kept supplied, and holding every point wins a trial (`match.md`). Not built: base areas, defences, forward spawns, tickets; capture points on the minimap; any sound or notice when a point flips or is found.
 - Only the bubble's top is looked at, so a team that sees just its lower flank round a hill hasn't found it.
 - A carryall's delivery goes on if the point is lost on the way.
-- Test units (the debug button, or the atoll) spawn within reach of the home points, so those can start capturing at once.
+- Test units (the pause menu's Test units button) spawn within reach of the home points, so those can start capturing at once.

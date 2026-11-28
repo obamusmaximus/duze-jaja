@@ -1,6 +1,6 @@
 # Economy and squad production
 
-Flat income, squads and the mothership's production lines. Design: `GAME_DESIGN.md` ("Economy", "Squads"). Build order: `docs/plans/battlefield.md` step 8. Tunables: `EconomyStats` (`tuning/economy_default.tres`, Units tab), `cost` and `build_time` on `UnitStats`, presets `tuning/squad_*.tres` (`SquadStats`).
+Flat income, squads and the mothership's production lines. Design: `GAME_DESIGN.md` ("Economy", "Squads"). Tunables: `EconomyStats` (`tuning/economy_default.tres`, Units tab), `cost` and `build_time` on `UnitStats`, presets `tuning/squad_*.tres` (`SquadStats`).
 
 **Scripts:** `economy/` (`economy.gd`, `production.gd`, `production_line.gd`, `squad_spec.gd`, `squad_record.gd`, `squad_registry.gd`, `squad_presets.gd`, `unit_catalog.gd`), `tuning/economy_stats.gd`, `tuning/squad_stats.gd`, `ui/hud/modules/production_module.gd`; orders in `orders/order.gd` and `command_issuer.gd`.
 
@@ -12,8 +12,8 @@ Flat income, squads and the mothership's production lines. Design: `GAME_DESIGN.
 - **Match opening and guard supply** (`match.md`): a trial builds its opening outside the lines. `Production.reinforce` queues replacements for an existing squad: a normal job (`Job.reinforce`) built into a carryall, whose units ride as supply and don't make a new squad.
 - **Orders:** `Order.produce(team, spec, line)` and `Order.cancel(team, ticket)` go through `CommandIssuer.issue()`, which sends them to `Production` (refused if there is none, the team has no lines, the squad is invalid, the queue is full or the bank is short). Probe events `produce`, `cancel`, `squad_ready`.
 - **`SquadRegistry`** (squad id, team, members, job); `attach(squad_id, unit)` sets `Unit.squad_id` and tracks the live members (carryalls call it as they unload), `detach` and `lose_held` count members riding in or lost with a hold, `mark_deployed` takes one carryall off the squad (the last ends the aboard state), `disband` drops a squad. `form` makes squads and squadrons from units in the field (`units.md`, "Squads and squadrons"). Members are not a selection group.
-- **HUD:** `ProductionModule` (left edge in `generals`, right band in `sidebar`): bank and income, preset buttons, a custom builder (type buttons disable when they no longer fit the hold), a row per line with progress and cancel, squads aboard. It finds the services by group and only sends orders.
-- **Wiring:** `AtollLevel._build_economy()` creates the four nodes (economy, squads, `CarryallFleet`, production) before the HUD binds and gives the issuer its `production`.
+- **HUD:** `ProductionModule` (right column of the strategy HUD): bank and income, preset buttons, a custom builder (type buttons disable when they no longer fit the hold), a row per line with progress and cancel, squads aboard. It finds the services by group and only sends orders.
+- **Wiring:** `BattlefieldLevel._build_economy()` creates the four nodes (economy, squads, `CarryallFleet`, production) before the HUD binds and gives the issuer its `production`.
 
 - **Explorer:** built and loaded on the mothership's Explorer pad, not on a production line (`ExplorerYard`, `explorer.md`).
 

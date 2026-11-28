@@ -1,9 +1,9 @@
 # Optimization after the full-scale check
 
-From `battlefield.md` step 11. One step per session, in order. Each step: measure before and after with the stress test, keep behaviour the same, write the numbers in the mechanic's doc under "Measured", tick the step here.
+From the full-scale stress test (`debug/benchmark/stress.gd`). One step per session, in order. Each step: measure before and after with the stress test, keep behaviour the same, write the numbers in the mechanic's doc under "Measured", tick the step here.
 
 ## Measuring
-`debug/benchmark/stress.gd` (the command lines and arguments are at the top of the file). It loads the atoll, keeps both motherships producing and carryalls delivering, tops up a 50-a-side fight and moves the other units. It speeds up production in memory, so it ends heavier than step 11 asks: about 250 to 300 units, up to 30 carryalls.
+`debug/benchmark/stress.gd` (the command lines and arguments are at the top of the file). It loads the isthmus with test units, keeps both motherships producing and carryalls delivering, tops up a 50-a-side fight and moves the other units. It speeds up production in memory, so it ends heavier than step 11 asks: about 250 to 300 units, up to 30 carryalls.
 - **Compare runs back to back.** The same headless run drifted by about 1 ms over one session. The user's editor may be open (it was for the numbers below).
 - **Profile mode** (`-- profile`) adds about 0.5 ms a tick. Its unit loop is a **copy** of `UnitRegistry` and `Unit.think`: keep it in step with them.
 - **Rendered:** pass `--disable-vsync`. Even so, frames seem to be paced at about 120 a second (frozen-pass means sit near 8.4 ms), so don't trust differences below that. Metal reports no GPU time. Draw calls and the running frame times are the reliable figures.

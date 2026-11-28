@@ -6,7 +6,7 @@ A sheet of faceted, stylized sea as a level element. The shader is ported from t
 
 ## How it works
 - **`WaterBody`** (a `MeshInstance3D`, group `water`): a `PlaneMesh` of `size`, centred on the node and lying at its height, re-subdivided to `quad_size` quads. Every `WaterStats` value goes to the shader live. **Visual only, no collision**: the MapGrid finds no ground under it, so ground units can't enter it and picking passes through (the camera keeps its last height over it).
-- **Night:** `WaterBody.set_light(LightStats)` (the atoll calls it on every `WorldLight.applied`): night sea, foam and moon-glitter colours, and the preset's scales on the body's glow, foam glow and the directional glitter (lamps' glitter is not scaled). A level that never calls it keeps the day look.
+- **Night:** `WaterBody.set_light(LightStats)` (the level calls it on every `WorldLight.applied`): night sea, foam and moon-glitter colours, and the preset's scales on the body's glow, foam glow and the directional glitter (lamps' glitter is not scaled). A level that never calls it keeps the day look.
 - **Waves:** a few summed directional sines with analytic normals, moving with `TIME`; flat shading per triangle (`facet_amount`); light in posterized steps; a hard-edged glitter path toward every light. Nothing in it names a light, so any directional light or lamp works.
 - **Terrain shadow:** on a heightmap level the sea takes the sun or moon shadow mask (`heightmap.md`, "Terrain shadow"): it blocks the directional light and glitter and darkens the body colour, never a lamp's.
 - **Shore:** from the baked `ShoreField` (below). `WaterBody.set_shore(rects)` (up to 48 world rectangles) is left from the removed island level and has no caller. Without a shore the water is flat.

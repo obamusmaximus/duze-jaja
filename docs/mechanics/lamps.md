@@ -2,7 +2,7 @@
 
 The night's lights: navigation lamps on aircraft, markers on ground units, lamps on pads, airfields and motherships, and pools of light under bases. All view code: no lamp is needed to read anything, and light never changes what anyone knows. Tunables: `LampStats` (`tuning/lamp_default.tres`, Map tab); day and night brightness `LightStats` Lamps group; the Explorer's beacon size and periods in `ExplorerStats`.
 
-**Scripts:** `lighting/lamp_set.gd` (data), `lamp_field.gd` + `lamp.gdshader` (drawing), `light_pool.gd` + `light_pool.gdshader`; `units/unit_lamps.gd`, `hull_points.gd`, `explorer_look.gd`; `bases/airfield_look.gd`, `models/mothership_proto.gd`, `mothership.gd` (sea pool); `lighting/world_light.gd` (brightness globals); `levels/atoll/atoll_level.gd` (makes the field).
+**Scripts:** `lighting/lamp_set.gd` (data), `lamp_field.gd` + `lamp.gdshader` (drawing), `light_pool.gd` + `light_pool.gdshader`; `units/unit_lamps.gd`, `hull_points.gd`, `explorer_look.gd`; `bases/airfield_look.gd`, `models/mothership_proto.gd`, `mothership.gd` (sea pool); `lighting/world_light.gd` (brightness globals); `levels/battlefield_level.gd` (makes the field).
 
 ## How it works
 - **`LampSet`** (a `Node3D`, group `lamp_sets`): one owner's lamps in its own space (colour, strength, size, smallest screen size, steady, blink or double strobe). A child of what carries it, so it moves, hides and is freed with it: a hidden unit has no lamps, and a piloted craft's own lamps go with its airframe.
