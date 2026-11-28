@@ -4,6 +4,9 @@ extends Resource
 ## `docs/mechanics/rts_controls.md`): picking figures, the outlines and the map markers drawn on screen.
 ## One `.tres` (`strategy_control_default.tres`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"pick_radius_px", &"click_slop_px"]
+
 @export_group("Picking")
 ## How near (pixels) a click must be to a figure's centre to pick it.
 @export_range(4.0, 80.0, 1.0) var pick_radius_px: float = 22.0

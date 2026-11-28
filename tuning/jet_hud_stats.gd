@@ -4,6 +4,9 @@ extends Resource
 ## and the hover and surge indicators (`docs/mechanics/commando.md`). Colours come from `UiTokens`. Read by the
 ## `HelmetHud`'s jet parts (tuning/jet_hud_default.tres).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"crosshair_radius"]
+
 @export_group("Crosshair")
 ## Radius of the crosshair ring, pixels.
 @export_range(2.0, 60.0, 0.5) var crosshair_radius: float = 14.0

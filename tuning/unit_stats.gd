@@ -3,6 +3,10 @@ extends Resource
 ## Tunable numbers for a unit type. A unit type is a stats class or a .tres of this one (tuning/unit_default.tres);
 ## units sharing a .tres are the same type (double-click selects them together).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"speed", &"turn_rate", &"max_health", &"sight_range", &"sensor_range", &"cost",
+	&"build_time", &"ai_strength"]
+
 ## What kind of cargo a unit is (`Cargo`): which units side gunners can be, how it leaves a hold. None: can't be
 ## carried (boats, the Explorer).
 enum CargoClass { NONE, INFANTRY, MACHINERY, AIR }

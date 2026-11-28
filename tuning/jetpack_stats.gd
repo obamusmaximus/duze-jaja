@@ -5,6 +5,9 @@ extends Resource
 ## numbers are their own resources (`shotgun`, `tracking`). `UnitStats.jetpack` points at one
 ## (tuning/jetpack_default.tres). The RTS surge speed is the type's `UnitStats.speed`.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"walk_speed", &"jump_speed", &"surge_speed", &"afterburner_speed", &"gravity"]
+
 @export_group("RTS view")
 ## How high the body hovers above the ground under it, metres (a grunt's height).
 @export_range(0.0, 6.0, 0.05) var rts_hover_height: float = 1.8

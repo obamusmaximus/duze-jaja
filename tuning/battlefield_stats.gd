@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for a battlefield level, one .tres each (`tuning/battlefield_isthmus.tres`): the map's size, where
 ## the airfields and hovering motherships sit, and where test units go.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"map_extent", &"mothership_standoff", &"mothership_altitude"]
+
 @export_group("Map")
 ## Size of the whole map in metres (x, z), centred on the origin. The sea, the seabed and the camera bounds follow it.
 @export var map_extent: Vector2 = Vector2(3000.0, 2000.0)

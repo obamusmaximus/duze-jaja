@@ -5,6 +5,9 @@ extends Resource
 ## and applies it live. Ported from the sibling project `first`, where the same sea was lit by a moon. The colours are
 ## palette roles (`UiTokens.WORLD_SEA_*`, `WORLD_FOAM`, `WORLD_SUN`), not tunables.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"wave_height", &"wavelength", &"wave_speed", &"foam_width"]
+
 @export_group("Mesh")
 ## Size of one quad of the water mesh (m). The facets are the look: bigger is chunkier and cheaper.
 @export_range(1.0, 20.0, 0.5) var quad_size: float = 4.0

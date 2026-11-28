@@ -3,6 +3,9 @@ extends Resource
 ## Debug: how many test units the pause menu's Test units button puts on the level (`debug/test_units/`). Where they
 ## go is the level's own (`BattlefieldStats`, Test unit spots). One .tres (`tuning/test_units_default.tres`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"unit_count"]
+
 @export_group("Ground")
 ## Ground units, split between the two teams and spread over each team's island.
 @export_range(0, 400, 1) var unit_count: int = 100

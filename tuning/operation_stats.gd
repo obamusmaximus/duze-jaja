@@ -2,6 +2,9 @@ class_name OperationStats
 extends Resource
 ## Tunable numbers for the operation runner (operations/), held by `Operations` (tuning/operation_default.tres).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"guard_radius"]
+
 @export_group("Operations")
 ## How often the runner looks at each operation: sends orders and moves on to the next step.
 @export_range(0.05, 3.0, 0.05, "suffix:s") var check_interval: float = 0.5

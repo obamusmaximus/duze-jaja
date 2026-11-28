@@ -4,6 +4,9 @@ extends Resource
 ## production bays and carryall pads it shows, and the model scene that draws it. Where it hovers is
 ## `BattlefieldStats` (Motherships group).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"production_bays", &"helipads", &"carryall_pads", &"sensor_range"]
+
 @export_group("Size")
 ## Length of the main hull along the ship's z axis, in metres, not counting the prow.
 @export_range(60.0, 800.0, 5.0) var hull_length: float = 320.0

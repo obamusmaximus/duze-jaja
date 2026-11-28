@@ -5,6 +5,9 @@ extends Resource
 ## and its look (searchlights, beacons). A unit type points at one from `UnitStats.explorer`; its hold is
 ## `UnitStats.cargo`, its flight the usual `UnitStats` flight group, its F the deploy ability (`DeployStats`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"base_sensor_range", &"hover_fraction", &"descent_time", &"pack_time"]
+
 @export_group("Vision")
 ## The sensor range of a deployed Explorer (while its base area is open), against signature 1, in metres. Flying, it
 ## has its unit type's `sensor_range`.

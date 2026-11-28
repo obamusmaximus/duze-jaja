@@ -4,6 +4,9 @@ extends Resource
 ## enemies up), the afterburner's scouting and how long tracks last (`docs/mechanics/commando.md`). How the scanner
 ## frame and track markers look is `JetHudStats`. `JetpackStats.tracking` points at one (tuning/tracking_default.tres).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"scanner_range", &"track_time", &"max_tracks"]
+
 @export_group("Scanner")
 ## Half the scanner's width either side of the view, degrees. The HUD frame shows it.
 @export_range(1.0, 80.0, 0.5) var scanner_half_width_deg: float = 22.0

@@ -20,6 +20,7 @@ static func build() -> Theme:
 	_inputs(theme, reading)
 	_tabs(theme)
 	_folds(theme)
+	_entries(theme, strong)
 	_rows(theme)
 	return theme
 
@@ -51,7 +52,8 @@ static func _labels(theme: Theme, reading: Font) -> void:
 			[&"TuningResourceLabel", condensed, UiTokens.BLACK, UiTokens.TEXT_TOOL_HEADING],
 			[&"TuningPreviewTitle", wide, UiTokens.OFF_WHITE, UiTokens.TEXT_TOOL_HEADING],
 			[&"TuningDescription", reading, UiTokens.OFF_WHITE, UiTokens.TEXT_TOOL],
-			[&"TuningMuted", reading, UiTokens.CONCRETE, UiTokens.TEXT_TOOL_SMALL]]:
+			[&"TuningMuted", reading, UiTokens.CONCRETE, UiTokens.TEXT_TOOL_SMALL],
+			[&"TuningSectionLabel", condensed, UiTokens.MUTED, UiTokens.TEXT_TOOL]]:
 		theme.set_type_variation(entry[0], &"Label")
 		theme.set_font(&"font", entry[0], entry[1])
 		theme.set_color(&"font_color", entry[0], entry[2])
@@ -142,7 +144,30 @@ static func _folds(theme: Theme) -> void:
 	theme.set_font_size(&"font_size", &"FoldableContainer", UiTokens.TEXT_TOOL)
 
 
-## One settings row: clear, with a rule under it; the active row (the one in the preview) is graphite with a green bar.
+## A resource's entry: a graphite title bar in the strong face (bone when hovered), its rows indented under it.
+static func _entries(theme: Theme, strong: Font) -> void:
+	theme.set_type_variation(&"TuningEntry", &"FoldableContainer")
+	for entry: Array in [[&"title_panel", UiTokens.GRAPHITE], [&"title_collapsed_panel", UiTokens.GRAPHITE],
+			[&"title_hover_panel", UiTokens.BONE], [&"title_collapsed_hover_panel", UiTokens.BONE]]:
+		var style := UiThemeBuilder.box(entry[1], CLEAR, 0.5)
+		style.content_margin_left = UiTokens.UNIT
+		theme.set_stylebox(entry[0], &"TuningEntry", style)
+	theme.set_color(&"font_color", &"TuningEntry", UiTokens.OFF_WHITE)
+	theme.set_color(&"collapsed_font_color", &"TuningEntry", UiTokens.OFF_WHITE)
+	theme.set_color(&"hover_font_color", &"TuningEntry", UiTokens.BLACK)
+	theme.set_font(&"font", &"TuningEntry", strong)
+	theme.set_type_variation(&"TuningEntryMargin", &"MarginContainer")
+	theme.set_constant(&"margin_left", &"TuningEntryMargin", UiTokens.UNIT * 2)
+	theme.set_constant(&"margin_bottom", &"TuningEntryMargin", UiTokens.UNIT)
+	# The star: a bare glyph button; the row colours it (green when starred).
+	theme.set_type_variation(&"TuningStar", &"Button")
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
+		theme.set_stylebox(state, &"TuningStar", StyleBoxEmpty.new())
+	theme.set_color(&"font_hover_color", &"TuningStar", UiTokens.OFF_WHITE)
+
+
+## One settings row: clear, with a rule under it; a key setting has a faint graphite fill and a bone bar; the active
+## row (the one in the preview) is graphite with a green bar.
 static func _rows(theme: Theme) -> void:
 	var normal := UiThemeBuilder.box(CLEAR, CLEAR, 0)
 	normal.set_border_width(SIDE_BOTTOM, 1)
@@ -157,6 +182,12 @@ static func _rows(theme: Theme) -> void:
 	theme.set_stylebox(&"panel", &"TuningRow", normal)
 	theme.set_type_variation(&"TuningRowActive", &"PanelContainer")
 	theme.set_stylebox(&"panel", &"TuningRowActive", active)
+	var key := normal.duplicate() as StyleBoxFlat
+	key.bg_color = Color(UiTokens.GRAPHITE, 0.6)
+	key.set_border_width(SIDE_LEFT, UiTokens.BORDER)
+	key.border_color = UiTokens.BONE
+	theme.set_type_variation(&"TuningRowKey", &"PanelContainer")
+	theme.set_stylebox(&"panel", &"TuningRowKey", key)
 
 
 static func _tick_box(fill: Color, edge: Color, size: int) -> ImageTexture:

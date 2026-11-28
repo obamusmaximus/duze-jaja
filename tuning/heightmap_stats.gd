@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the heightmap terrain (terrain/, tuning/heightmap_isthmus.tres): how the ground is cut into
 ## chunks, how far each level of detail shows, how the surface roles are picked and how fast changes rebuild.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"height_range", &"lod_distance", &"beach_height", &"rock_slope_deg"]
+
 @export_group("Samples")
 ## Metres between height samples of a map made by the test generator. Coarser than the map grid's cell: fewer
 ## numbers to store and draw. (A loaded map keeps its own spacing.)

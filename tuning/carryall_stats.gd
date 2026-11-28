@@ -4,6 +4,9 @@ extends Resource
 ## deliver and the side gunners (its pads are `MothershipStats`). A unit type points at one from `UnitStats.carryall`;
 ## its hold is `UnitStats.cargo`, its flight (cruise height, climb rate) the usual `UnitStats` flight group.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"unload_interval", &"liftoff_delay", &"side_gunners"]
+
 @export_group("Delivery")
 ## Height (metres) of the carryall's body above the ground while it sits landed to unload.
 @export_range(0.0, 10.0, 0.1) var landed_clearance: float = 1.0

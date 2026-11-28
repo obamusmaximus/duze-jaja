@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the flat income and squad production (`economy/`, `tuning/economy_default.tres`). Both sides
 ## get the same income; it is spent on squads built in the mothership's production lines.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"income_per_second", &"starting_bank", &"bank_cap", &"build_time_scale"]
+
 @export_group("Income")
 ## Credits each team earns per second, flat (no harvesting).
 @export_range(0.0, 500.0, 0.5) var income_per_second: float = 10.0

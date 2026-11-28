@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for how a flyer lands on and leaves a pad (`Pad`, `Landing`). Shared by every pad that uses the
 ## .tres (tuning/pad_default.tres, pad_carryall.tres, pad_explorer.tres).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"hover_height", &"descent_rate", &"touchdown_speed"]
+
 @export_group("Landing")
 ## Height of the hover point above the pad, in metres: a craft comes down from here and climbs back to it. Keep it
 ## above the hangars.

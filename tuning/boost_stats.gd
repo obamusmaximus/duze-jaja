@@ -3,6 +3,9 @@ extends AbilityStats
 ## A short burst of speed for a flyer: more thrust while a player flies it, a higher top speed on the autopilot
 ## (tuning/ability_boost_fighter.tres, the test ability).
 
+## The settings tuned most besides `AbilityStats.KEY`: first in the tuning panel, highlighted.
+const KEY_MORE: Array[StringName] = [&"thrust_scale", &"speed_scale"]
+
 @export_group("Boost")
 ## The flight model's thrust while it runs, as a multiple of the type's own.
 @export_range(1.0, 6.0, 0.05) var thrust_scale: float = 2.2

@@ -6,6 +6,10 @@ extends Resource
 ## The rig is a focus point on the ground that the camera orbits: yaw turns around it, `distance` is how far the
 ## camera sits from it, and pitch follows from the zoom (flatter when close, steeper when far).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"pan_speed", &"edge_scroll_enabled", &"zoom_step", &"min_distance", &"max_distance",
+	&"default_distance", &"pitch_near", &"pitch_far", &"fov"]
+
 enum DragMode { GRAB, FLY }
 
 @export_group("Pan")

@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the combat particle effects (fx/): muzzle flashes, impact sparks and death explosions. Counts
 ## and times are per effect; sizes are metres at effect scale 1 (a weapon's or unit type's `effect_scale` multiplies).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"flash_size", &"spark_count", &"fire_size", &"smoke_size"]
+
 @export_group("Muzzle flash")
 ## Particles per flash.
 @export_range(1, 32, 1) var flash_count: int = 5

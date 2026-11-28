@@ -4,6 +4,9 @@ extends Resource
 ## tracked enemies (`docs/mechanics/commando.md`). `JetpackStats.shotgun` points at one
 ## (tuning/seeker_shotgun_default.tres).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"pellet_count", &"spread_degrees", &"refire_time", &"turn_rate"]
+
 @export_group("Pellets")
 ## Pellets per shot. They are dealt out to the tracked enemies newest pickup first, round and round.
 @export_range(1, 40, 1) var pellet_count: int = 8

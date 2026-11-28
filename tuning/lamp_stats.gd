@@ -6,6 +6,9 @@ extends Resource
 ## is `LightStats` (`lamp_brightness`, `pool_brightness`). The Explorer's sizes and periods are `ExplorerStats`.
 ## One `.tres` (`lamp_default.tres`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"nav_size", &"strobe_period", &"pad_strength", &"ship_pool"]
+
 @export_group("Aircraft")
 ## Red (port) and green (starboard) wingtip lamps: size (m) and smallest size on screen (pixels).
 @export_range(0.1, 6.0, 0.05) var nav_size: float = 1.1

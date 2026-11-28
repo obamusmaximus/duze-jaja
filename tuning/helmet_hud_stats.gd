@@ -4,6 +4,9 @@ extends Resource
 ## Sizes are pixels at the 1920x1080 base size. The stall warning's threshold is the sound's
 ## (`FlightSoundStats.warning_load`), so the two always agree.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"aim_radius", &"crosshair_size", &"lock_size"]
+
 @export_group("Horizon and ladder")
 ## Degrees of pitch between two rungs of the ladder.
 @export_range(5.0, 30.0, 5.0) var ladder_step: float = 10.0

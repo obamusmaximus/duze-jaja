@@ -5,6 +5,9 @@ extends Resource
 ## (its own numbers, `start` and `end`) and a .tres of it. The resource is shared by every unit of the type, so it
 ## keeps no state: that is on the unit.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"charges", &"cooldown", &"duration"]
+
 ## What the ability is aimed at: nothing (it fires on F), a ground point, or a unit (F arms it and the next left
 ## click aims it). Part of what the ability does, so a script says it (`targeting`); it isn't a tunable.
 enum Targeting { NONE, POINT, UNIT }

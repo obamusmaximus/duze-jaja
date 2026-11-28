@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the RTS view's mouse and keyboard controls (player/, selection/, orders/ view side), held by
 ## the RtsPlayer (tuning/player_control_default.tres).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"drag_threshold_px", &"group_double_tap_seconds"]
+
 @export_group("Mouse")
 ## How far (pixels, at the 1920x1080 base size) the mouse must move with a button held before it counts as a drag
 ## (a box with the left button, a camera pan with the right) instead of a click.

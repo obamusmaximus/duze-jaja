@@ -4,6 +4,9 @@ extends Resource
 ## behind it, where flyers land to repair. Read at level load: the layout is built once. Where each team's airfield
 ## stands is in `BattlefieldStats`.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"repair_rate", &"sensor_range"]
+
 @export_group("Repair")
 ## Hit points per second a craft regains while it sits on a pad.
 @export_range(0.0, 200.0, 0.5) var repair_rate: float = 10.0

@@ -2,6 +2,9 @@ class_name MatchStats
 extends Resource
 ## Tunable numbers for a match's opening and guard supply (`match/`, `tuning/match_default.tres`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"prep_time", &"opening_budget", &"supply_enabled"]
+
 @export_group("Opening")
 ## Credits each team's opening plan is paid from, in place of the starting bank; what is left over stays in the bank.
 @export_range(0, 100000, 100) var opening_budget: int = 10000

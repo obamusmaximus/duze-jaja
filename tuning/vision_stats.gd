@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for detection (`vision/`, `docs/mechanics/vision.md`), shared by every unit and sensor. How far a
 ## type sees and how easily it is seen are on its `UnitStats` ("Vision").
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"max_detect_range", &"memory_time", &"ghost_time", &"coverage_dim"]
+
 @export_group("Range")
 ## No sensor detects anything farther than this, in metres, however big the target.
 @export_range(50.0, 3000.0, 10.0) var max_detect_range: float = 700.0

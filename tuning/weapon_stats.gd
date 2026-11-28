@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for a weapon (combat/). A unit type points at one from its UnitStats `weapon`; weapon variants
 ## are more .tres files (tuning/weapon_default.tres).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"max_range", &"cooldown", &"fire_arc_deg", &"projectile_speed"]
+
 @export_group("Shot")
 ## Reach, in metres from the unit's edge to the target's edge.
 @export_range(0.5, 200.0, 0.5) var max_range: float = 12.0

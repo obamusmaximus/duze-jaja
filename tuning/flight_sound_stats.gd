@@ -4,6 +4,9 @@ extends Resource
 ## tuning/flight_sound_default.tres). Each loop's own loudness is on its cue (flight_engine, flight_wind,
 ## stall_warning). "Top speed" is the type's level top speed (`FlightStats.cruise_speed`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"engine_pitch_slow", &"engine_pitch_fast", &"warning_load"]
+
 @export_group("Engine")
 ## The engine's pitch standing still (1 is as recorded).
 @export_range(0.3, 2.0, 0.01) var engine_pitch_slow: float = 0.8

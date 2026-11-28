@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the first-person view of an inhabited unit (views/cockpit/, tuning/cockpit_default.tres).
 ## Where each type's pilot sits is on the type itself (`UnitStats.cockpit_offset`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"fov", &"aim_sensitivity", &"invert_y", &"aim_correction", &"speed_fov_gain"]
+
 @export_group("Camera")
 ## Vertical field of view in the cockpit, degrees.
 @export_range(40.0, 110.0, 1.0) var fov: float = 75.0

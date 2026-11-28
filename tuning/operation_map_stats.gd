@@ -4,6 +4,9 @@ extends Resource
 ## `docs/mechanics/operations.md`, "The map"): capture point marks, routes, and the planner's clicks and drags.
 ## One `.tres` (`operation_map_default.tres`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"point_radius_px", &"line_width", &"march_speed"]
+
 @export_group("Capture points")
 ## Radius of a capture point's hexagon, pixels.
 @export_range(6.0, 60.0, 1.0) var point_radius_px: float = 15.0

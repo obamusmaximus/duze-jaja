@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the map model and pathing (map/), held by the MapGrid and the PathService
 ## (`tuning/map_isthmus.tres`). Changing the cell size or slope limit live rebuilds the grid.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"cell_size", &"max_slope_deg", &"path_clearance", &"path_budget_ms"]
+
 @export_group("Grid")
 ## Side of one map cell, in metres. Smaller is finer paths but more cells to build and search.
 @export_range(0.25, 4.0, 0.05) var cell_size: float = 1.0

@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the AI commander (`ai/`, `docs/mechanics/ai.md`), held by `AiCommander`
 ## (`tuning/ai_default.tres`, AI tab). A difficulty is another `.tres` of this class.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"enabled", &"think_interval", &"push_ratio", &"hold_threshold", &"retreat_ratio"]
+
 @export_group("Commander")
 ## The AI plays its team in a match trial. Off: the team only carries out its opening plan.
 @export var enabled: bool = true

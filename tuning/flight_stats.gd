@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers of the jet control type's flight model (`FlightModel`), per aircraft type: `UnitStats.flight_model`
 ## points at one (none: tuning/flight_default.tres). RTS and AI flight (the autopilot) uses `UnitStats` "Flight".
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"thrust", &"cruise_speed", &"stall_speed", &"pitch_rate", &"roll_rate", &"yaw_rate"]
+
 @export_group("Engine and drag")
 ## The engine's fixed push, metres per second per second. Below gravity, so a long climb costs speed.
 @export_range(0.5, 40.0, 0.1) var thrust: float = 8.0

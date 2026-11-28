@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for one sound: a named cue with a few variations (audio/). The `Sfx` autoload picks a random
 ## variation and pitch each time it plays. Every cue is a .tres (tuning/sfx_*.tres) listed in `tuning/sfx_library.tres`.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"volume_db", &"pitch_min", &"pitch_max"]
+
 @export_group("Sound")
 ## The name the game plays it by (e.g. `ui_hover`, `laser_small`).
 @export var id: StringName = &""

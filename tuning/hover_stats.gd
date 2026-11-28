@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers of the hover control type (`HoverModel`), per hovering craft: `UnitStats.hover_flight` points at
 ## one. Heavier craft get lower rates. RTS and AI flight (the autopilot) uses `UnitStats` "Flight".
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"speed", &"acceleration", &"braking", &"climb_speed", &"yaw_rate"]
+
 @export_group("Moving")
 ## Top speed forward, metres per second.
 @export_range(1.0, 80.0, 0.5) var speed: float = 20.0

@@ -3,6 +3,9 @@ extends Resource
 ## Tunable numbers for the audio system (audio/): bus volumes and how sounds fall off with distance from the camera's
 ## focus point. The cues themselves are `SfxCue` resources.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"sfx_db", &"ui_db", &"ambient_db", &"music_db"]
+
 @export_group("Bus volumes")
 ## SFX bus (combat, orders, selection), in decibels.
 @export_range(-40.0, 6.0, 0.5) var sfx_db: float = 0.0

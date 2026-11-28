@@ -5,6 +5,10 @@ extends Resource
 ## instead of setting up their own light. Colours are palette roles (`UiTokens.WORLD_SKY`, `WORLD_HAZE`, `WORLD_SUN`,
 ## `WORLD_VOID`, and their `WORLD_NIGHT_*` versions picked by `night`), not tunables.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"sun_elevation", &"sun_energy", &"ambient_energy", &"exposure", &"contrast",
+	&"saturation"]
+
 @export_group("Colours")
 ## On: the night palette roles (moon, blue sky, haze and ambient fill). Off: the day ones.
 @export var night: bool = false

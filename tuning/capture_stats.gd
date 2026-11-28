@@ -2,6 +2,9 @@ class_name CaptureStats
 extends Resource
 ## Tunable numbers for capture points (`capture/`, `tuning/capture_default.tres`; `docs/mechanics/capture.md`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"capture_time", &"zone_diameter", &"extra_unit_speed"]
+
 @export_group("Capture")
 ## How far across (metres) the capture zone is, and the bubble where it meets flat ground.
 @export_range(20.0, 500.0, 5.0) var zone_diameter: float = 150.0

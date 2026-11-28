@@ -4,6 +4,9 @@ extends Resource
 ## transition, the far sea round the map and the haze. Camera limits are the `CameraStats` preset
 ## `camera_birdseye.tres`. One `.tres` (`birds_eye_default.tres`).
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"transition_time", &"post_enabled", &"clouds_enabled", &"haze_density", &"blip_size"]
+
 @export_group("Camera")
 ## Share of the map's half-width and half-depth the camera focus stays out of from each edge, so panning never
 ## shows much past the playable area.

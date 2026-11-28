@@ -5,6 +5,10 @@ extends Resource
 ## Colours, the unit, the border weight and the type scale are the style guide's and live in `UiTokens`. Where
 ## modules sit is the HUD layout's (`HudLayout`), not a number.
 
+## The settings tuned most: first in the tuning panel, highlighted.
+const KEY: Array[StringName] = [&"points_per_px", &"minimap_units", &"selection_width_units", &"command_panel_units",
+	&"readout_rate"]
+
 @export_group("Screen scale")
 ## How big one UI pixel draws, in OS points (one pixel on a normal screen, two on a Retina one), before the player's
 ## UI scale setting. Keeps the UI about the same physical size on any screen; it never draws bigger than filling a
