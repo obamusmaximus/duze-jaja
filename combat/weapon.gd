@@ -28,9 +28,15 @@ func has_weapon() -> bool:
 	return stats != null
 
 
-## Edge to edge on the ground, within `max_range`.
+## Edge to edge on the ground, within `max_range`, with no bubble in between (a target across a shell is out of reach,
+## so attackers close in).
 func in_range(other: Unit) -> bool:
-	return stats != null and _flat_distance(other) <= reach_to(other)
+	return stats != null and _flat_distance(other) <= reach_to(other) and not is_shielded(other)
+
+
+## Whether a bubble stands between the two.
+func is_shielded(other: Unit) -> bool:
+	return _unit.registry != null and _unit.registry.is_shielded(_unit.center(), other.center())
 
 
 ## The centre-to-centre distance at which `other` is in range.

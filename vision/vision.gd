@@ -237,6 +237,14 @@ func sees_point(reach: float, eye: Vector3, at: Vector3, signature: float) -> bo
 	return LineOfSight.clear(_terrain, eye, at, stats.sight_step)
 
 
+## Whether a sensor of range `reach` at `eye` detects something whose signature is so large (a capture point's
+## bubble) that `max_detect_range` doesn't hold it back: it is limited only by range times signature and line of sight.
+func sees_beacon(reach: float, eye: Vector3, at: Vector3, signature: float) -> bool:
+	if Vector2(at.x - eye.x, at.z - eye.z).length() > reach * signature:
+		return false
+	return LineOfSight.clear(_terrain, eye, at, stats.sight_step)
+
+
 ## Moves every contact's level toward seen or lost.
 func _advance(picture: TeamVision, delta: float) -> void:
 	var dropped: Array[int] = []

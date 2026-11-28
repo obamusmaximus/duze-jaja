@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BattlefieldStats" format=3]
+
+[ext_resource type="Script" path="res://tuning/battlefield_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+map_extent = Vector2(7000, 4500)
+airfield_west = Vector2(-1390, -40)
+airfield_east = Vector2(1390, 80)
+flyers_west = Vector2(-2000, -80)
+flyers_east = Vector2(2000, 60)
+carryalls_west = Vector2(-1300, -230)
+carryalls_east = Vector2(1300, 260)
+explorer_west = Vector2(-1240, 180)
+explorer_east = Vector2(1220, -170)
+mothership_standoff = 2850.0
+mothership_altitude = 65.0
+spawn_radius = 450.0
+unit_count = 0
+test_carryalls = 0
+test_fighters = 0
+test_vtols = 0
+test_commandos = 0
+test_explorers = 0

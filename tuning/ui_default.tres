@@ -4,3 +4,5 @@
 
 [resource]
 script = ExtResource("1_stats")
+points_per_px = 0.65
+blip_radius = 3.0

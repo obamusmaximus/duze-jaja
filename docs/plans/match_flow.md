@@ -32,7 +32,7 @@ Build order from the match-flow design discussion (`GAME_DESIGN.md`, `docs/brain
      - Aircraft, ground units (small markers), pads, airfields and motherships. The Explorer's beacons move to it.
      - Pools of light under pads and bases are flat additive shapes. Real spot lights stay for searchlights only: check the Mobile renderer's per-mesh light limit against terrain chunks with two Explorers over one chunk.
      - **Done when:** a flyer's team and heading read at night from the RTS view and the cockpit; the 3b check still passes; frame time with every test flyer up is measured.
-4. [ ] Capture points and base areas.
+4. [ ] Capture points and base areas. Capturing and the bubble are built (`docs/mechanics/capture.md`); base areas aren't.
 5. **Vision v1** (split in five; design: `GAME_DESIGN.md`, "Fog of war"). Detection is checked unit to target; the team visibility grid (5d) only draws coverage and never decides what is detected. Built before step 4: nothing here needs capture points.
    - 5a. [x] **Detection** (simulation, no gameplay change yet). Read first: `docs/mechanics/units.md`, `heightmap.md`, `explorer.md`, `performance.md`.
      - Sensor and signature per unit type, line of sight over the heightmap, height helps the observer.
@@ -48,6 +48,6 @@ Build order from the match-flow design discussion (`GAME_DESIGN.md`, `docs/brain
 7. [ ] Player squad leader: the ping wheel (middle mouse marker, drag to a task: rally, attack, escort, follow me), orders to the player's own squad through `CommandIssuer`.
 8. [ ] A production structure preset (placed inside a base area).
 9. [ ] Radar emplacements, scan, cloak.
-10. [ ] Flights (2 to 4 aircraft, a leader and a V), and the Explorer loading window.
+10. [ ] The Explorer loading window. (Squadrons moved to `match_trial.md` steps 3 and 4.)
 11. [ ] Operations: phases, strike teams, the join menu.
 12. [x] A first special unit for players (commando-style). Built out of order at the user's request: the commando, jetpack infantry ported from `../first` (`docs/mechanics/commando.md`).

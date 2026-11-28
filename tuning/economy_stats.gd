@@ -27,3 +27,5 @@ extends Resource
 @export var squad_hold: CargoStats
 ## How many carryall holds one squad may fill; above 1 the squad needs several carryalls.
 @export_range(1, 8, 1) var squad_carryalls: int = 1
+## The most aircraft in one squadron order. With more than there are free helipads, the line pauses until some leave.
+@export_range(1, 24, 1) var squadron_max: int = 6

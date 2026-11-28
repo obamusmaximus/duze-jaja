@@ -32,6 +32,9 @@ var _base_overlay: Material
 ## vertex colours and unshadowed).
 var _light: TerrainLight
 var _light_key: Array = []
+## Whether every sample's colour is baked; if not (a restored map), `_lit` has the chunks baked since.
+var _all_lit: bool = false
+var _lit: Dictionary = {}
 var _shadow: TerrainShadow
 ## Chunk data between `compute()` and `finish()` (Vector2i to `_chunk_data()`, in build order).
 var _prepared: Dictionary = {}
@@ -70,6 +73,8 @@ func begin(data: TerrainHeights) -> void:
 		child.queue_free()
 	_chunks.clear()
 	_queue.clear()
+	_lit.clear()
+	_all_lit = false
 	heights = data
 	if _light != null:
 		_light.setup(heights, stats)
@@ -92,6 +97,7 @@ func begin(data: TerrainHeights) -> void:
 func compute() -> void:
 	if _light != null:
 		_light.bake(Rect2i(Vector2i.ZERO, heights.samples))
+		_all_lit = true
 		_shadow.bake_all()
 	_prepared.clear()
 	for cz: int in chunk_count.y:
@@ -102,10 +108,46 @@ func compute() -> void:
 ## The last part, on the main thread: makes the nodes, meshes and collision shapes.
 func finish() -> void:
 	for chunk: Vector2i in _prepared:
-		_apply_chunk(chunk, _prepared[chunk], true)
+		_apply_chunk(chunk, _with_meshes(_prepared[chunk]), true)
 	_prepared.clear()
 	if _shadow != null:
 		_shadow.publish()
+
+
+## Instead of `setup()`: builds from a saved map of the same heights, settings and water cover (`MapCache` checks).
+## Only collision data is read from the heights; no light, shadow or mesh is computed.
+func restore(data: TerrainHeights, bake: MapBake) -> void:
+	begin(data)
+	if _shadow != null:
+		_shadow.restore(bake.shadow_mask, bake.shadow_peak)
+	var i: int = 0
+	for cz: int in chunk_count.y:
+		for cx: int in chunk_count.x:
+			var chunk := Vector2i(cx, cz)
+			var near: ArrayMesh = bake.near_meshes[i]
+			var far: ArrayMesh = bake.far_meshes[i]
+			for mesh: ArrayMesh in [near, far]:
+				if mesh != null:
+					TerrainChunkMesh.paint(mesh)
+			_apply_chunk(chunk, {"values": _collision_values(chunk), "top": bake.chunk_tops[i],
+				"drawn": bake.chunk_drawn[i] == 1, "near": near, "far": far}, true)
+			i += 1
+	if _shadow != null:
+		_shadow.publish()
+
+
+## Puts the built chunks and shadow into `bake`. Only right after a build, before anything changes.
+func capture(bake: MapBake) -> void:
+	for cz: int in chunk_count.y:
+		for cx: int in chunk_count.x:
+			var parts: Dictionary = _chunks[Vector2i(cx, cz)]
+			bake.chunk_tops.append(parts["top"])
+			bake.chunk_drawn.append(1 if parts["drawn"] else 0)
+			bake.near_meshes.append((parts["near"] as MeshInstance3D).mesh as ArrayMesh)
+			bake.far_meshes.append((parts["far"] as MeshInstance3D).mesh as ArrayMesh)
+	if _shadow != null:
+		bake.shadow_mask = _shadow.mask()
+		bake.shadow_peak = _shadow.peak()
 
 
 func _exit_tree() -> void:
@@ -188,6 +230,7 @@ func _on_stats_changed() -> void:
 		return
 	_light_key = _key()
 	_light.bake(Rect2i(Vector2i.ZERO, heights.samples))
+	_all_lit = true
 	for cz: int in chunk_count.y:
 		for cx: int in chunk_count.x:
 			_queue[Vector2i(cx, cz)] = true
@@ -210,7 +253,8 @@ func _physics_process(_delta: float) -> void:
 	for i: int in mini(stats.chunks_per_tick, keys.size()):
 		_queue.erase(keys[i])
 		var chunk := keys[i] as Vector2i
-		_apply_chunk(chunk, _chunk_data(chunk), false)
+		_ensure_light(chunk)
+		_apply_chunk(chunk, _with_meshes(_chunk_data(chunk)), false)
 	if _queue.is_empty() and _has_pending:
 		_has_pending = false
 		changed_area.emit(_pending)
@@ -224,22 +268,43 @@ func _chunk_span(chunk: Vector2i) -> Array[Vector2i]:
 	return [first, cells]
 
 
+## Bakes a chunk's colours before its first rebuild on a restored map.
+func _ensure_light(chunk: Vector2i) -> void:
+	if _light == null or _all_lit or _lit.has(chunk):
+		return
+	var span: Array[Vector2i] = _chunk_span(chunk)
+	_light.bake(Rect2i(span[0], span[1] + Vector2i.ONE).intersection(Rect2i(Vector2i.ZERO, heights.samples)))
+	_lit[chunk] = true
+
+
+## A chunk's collision heights, row by row.
+func _collision_values(chunk: Vector2i) -> PackedFloat32Array:
+	var span: Array[Vector2i] = _chunk_span(chunk)
+	var first: Vector2i = span[0]
+	var cells: Vector2i = span[1]
+	var values := PackedFloat32Array()
+	for z: int in cells.y + 1:
+		values.append_array(heights.row(first.x, first.y + z, cells.x + 1))
+	return values
+
+
+## `data` (`_chunk_data()`) with its mesh surfaces made into meshes. Main thread.
+func _with_meshes(data: Dictionary) -> Dictionary:
+	data["near"] = TerrainChunkMesh.make_mesh(data["near"])
+	data["far"] = TerrainChunkMesh.make_mesh(data["far"])
+	return data
+
+
 ## What chunk `chunk` is made of, as plain data: collision "values", "top" (highest sample), "drawn", and the "near"
 ## and "far" mesh surfaces (`TerrainChunkMesh.arrays()`, empty for no mesh). Only reads.
 func _chunk_data(chunk: Vector2i) -> Dictionary:
 	var span: Array[Vector2i] = _chunk_span(chunk)
 	var first: Vector2i = span[0]
 	var cells: Vector2i = span[1]
-	var values := PackedFloat32Array()
-	values.resize((cells.x + 1) * (cells.y + 1))
+	var values: PackedFloat32Array = _collision_values(chunk)
 	var top: float = -INF
-	var i: int = 0
-	for z: int in cells.y + 1:
-		for x: int in cells.x + 1:
-			var height: float = heights.sample_height(first.x + x, first.y + z)
-			values[i] = height
-			top = maxf(top, height)
-			i += 1
+	for height: float in values:
+		top = maxf(top, height)
 	var drawn: bool = not _is_submerged(chunk, top)
 	var near: Dictionary = TerrainChunkMesh.arrays(heights, stats, first, cells, 1, _light) if drawn else {}
 	var far: Dictionary = TerrainChunkMesh.arrays(heights, stats, first, cells, stats.lod_step, _light) \
@@ -247,7 +312,7 @@ func _chunk_data(chunk: Vector2i) -> Dictionary:
 	return {"values": values, "top": top, "drawn": drawn, "near": near, "far": far}
 
 
-## Puts `data` (`_chunk_data()`) into chunk `chunk`'s meshes and shape, making the nodes first if `create`.
+## Puts `data` (`_with_meshes()`) into chunk `chunk`'s meshes and shape, making the nodes first if `create`.
 func _apply_chunk(chunk: Vector2i, data: Dictionary, create: bool) -> void:
 	var span: Array[Vector2i] = _chunk_span(chunk)
 	var first: Vector2i = span[0]
@@ -262,10 +327,10 @@ func _apply_chunk(chunk: Vector2i, data: Dictionary, create: bool) -> void:
 		parts = _chunks[chunk]
 	parts["top"] = data["top"]
 	parts["drawn"] = data["drawn"]
-	(parts["near"] as MeshInstance3D).mesh = TerrainChunkMesh.make_mesh(data["near"])
+	(parts["near"] as MeshInstance3D).mesh = data["near"]
 	var far_view: MeshInstance3D = parts["far"]
 	far_view.visible = stats.lod_step > 1
-	far_view.mesh = TerrainChunkMesh.make_mesh(data["far"])
+	far_view.mesh = data["far"]
 	var shape: CollisionShape3D = parts["shape"]
 	var map := shape.shape as HeightMapShape3D
 	map.map_width = cells.x + 1

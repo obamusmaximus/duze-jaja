@@ -2,7 +2,7 @@ class_name Shots
 extends Node
 ## Every shot in the match. Instant shots hit at once; projectiles are plain data (packed arrays, no nodes or physics
 ## bodies) moved on the fixed tick, homing on their target and hitting on arrival, or vanishing where the target was if
-## it died first. The ShotView draws them. Simulation. A playtest probe (event `attack` when a unit opens fire on a
+## it died first. A bubble stops any shot at its shell (`capture.md`). The ShotView draws them. Simulation. A playtest probe (event `attack` when a unit opens fire on a
 ## new target).
 
 ## An instant shot was fired, for tracers and beams (projectiles are drawn from `positions()`).
@@ -38,8 +38,16 @@ func setup(registry: UnitRegistry) -> void:
 func fire(source: Unit, target: Unit, weapon: WeaponStats) -> void:
 	_note_target(source, target)
 	var muzzle: Vector3 = source.center() - source.global_basis.z * source.stats.radius
+	if _registry.is_shielded(source.center(), muzzle):
+		muzzle = source.center() # The barrel pokes through a shell the unit is within (or without).
 	shot_fired.emit(muzzle, weapon, source)
 	if not weapon.projectile:
+		var block: float = _registry.shield_crossing(muzzle, target.center())
+		if block < INF:
+			var stop: Vector3 = muzzle.lerp(target.center(), block)
+			fired.emit(muzzle, stop, source, weapon)
+			shot_hit.emit(stop, weapon, source, null)
+			return
 		fired.emit(muzzle, target.center(), source, weapon)
 		_hit(target, target.center(), damage_of(weapon, target), source.id, weapon)
 		return
@@ -116,14 +124,23 @@ func _physics_process(delta: float) -> void:
 			_aims[i] = target.center()
 		var to_aim: Vector3 = _aims[i] - _positions[i]
 		var step: float = _speeds[i] * delta
-		if to_aim.length() <= step + HIT_DISTANCE:
+		var arrives: bool = to_aim.length() <= step + HIT_DISTANCE
+		var next: Vector3 = _aims[i] if arrives else _positions[i] + to_aim.normalized() * step
+		var block: float = _registry.shield_crossing(_positions[i], next)
+		if block < INF: # It stops on a bubble.
+			if target:
+				target.health.incoming = maxf(target.health.incoming - _damages[i], 0.0)
+			shot_hit.emit(_positions[i].lerp(next, block), _weapons[i], _registry.get_unit(_sources[i]), null)
+			_remove(i)
+			continue
+		if arrives:
 			if target:
 				target.health.incoming = maxf(target.health.incoming - _damages[i], 0.0)
 				shot_hit.emit(target.center(), _weapons[i], _registry.get_unit(_sources[i]), target)
 				target.health.damage(_damages[i], _sources[i])
 			_remove(i)
 			continue
-		_positions[i] += to_aim / to_aim.length() * step
+		_positions[i] = next
 		i += 1
 
 

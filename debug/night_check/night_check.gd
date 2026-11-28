@@ -44,6 +44,8 @@ func _run() -> void:
 		load(path).set("edge_scroll_enabled", false)
 	_level = (load(LEVEL) as PackedScene).instantiate()
 	root.add_child(_level)
+	if not _level.get(&"is_loaded"):
+		await _level.loaded
 	await _wait(3.0)
 	_freeze()
 	_find_spots()

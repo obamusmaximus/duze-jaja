@@ -11,6 +11,7 @@ var _health_row: StatRow
 var _group: SelectionGroup
 var _ability: AbilityButton
 var _since_refresh: float = INF
+var _squads: SquadRegistry
 
 
 func _title() -> String:
@@ -47,6 +48,10 @@ func _process(delta: float) -> void:
 func _rebuild() -> void:
 	if context == null:
 		return
+	if _squads == null: # Found late: forming a squad changes what the panel shows, not the selection.
+		_squads = get_tree().get_first_node_in_group(&"squads") as SquadRegistry
+		if _squads != null:
+			_squads.formed.connect(_rebuild)
 	_units = context.selection.units.duplicate()
 	var inspected: Unit = context.selection.inspected()
 	if _units.is_empty() and inspected != null:
@@ -117,6 +122,8 @@ func _single(unit: Unit) -> void:
 	title.add_child(swatch)
 	title.add_child(HudModule.label(unit.stats.display_name.to_upper(), &"LabelHeading"))
 	sheet.add_child(title)
+	if unit.squad != null and unit.team == context.team: # Enemy squads stay hidden.
+		sheet.add_child(HudModule.label(unit.squad.tag(), &"LabelCaption"))
 	_health_row = StatRow.new("Health")
 	sheet.add_child(_health_row)
 	sheet.add_child(StatChip.row_for(unit.stats))

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_stats")
 thrust = 6.0
-cruise_speed = 22.0
+cruise_speed = 55.5
 brake_drag = 10.0
 stall_speed = 10.0
 pitch_rate = 70.0

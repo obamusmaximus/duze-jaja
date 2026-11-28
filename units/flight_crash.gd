@@ -3,7 +3,7 @@ extends RefCounted
 ## What a flyer under the flight model can hit: the ground and sea (a height sample under its lowest point and under
 ## its nose), buildings, props and walls (a ball cast along the tick's movement) and other flyers. Whatever it already
 ## touched when the flight began (the autopilot flies through buildings, and flyers overlap softly) doesn't count
-## until it has been clear of it once. `check` is the jet's all-or-nothing rule; a hover uses the parts (`PilotFlight`).
+## until it has been clear of it once. Wingmen following the unit don't count at all. `check` is the jet's all-or-nothing rule; a hover uses the parts (`PilotFlight`).
 ## Simulation.
 
 enum Cause { NONE, GROUND, STRUCTURE, FLYER }
@@ -125,12 +125,18 @@ func _aim_query(at: Vector3) -> void:
 	_query.exclude = _ignored_solids
 
 
+## A squadron member following this unit: the autopilot closing up on a player never rams them.
+func _is_wingman(flyer: Unit) -> bool:
+	return _unit.squad != null and flyer.squad == _unit.squad and _unit.squad.led_id == _unit.id \
+			and flyer.orders.current() == null
+
+
 func _touching_flyers() -> Array[Unit]:
 	var touching: Array[Unit] = []
 	var centre: Vector3 = _unit.center()
 	_unit.registry.units_near(centre, _unit.stats.radius + FLYER_SEARCH, _near)
 	for flyer: Unit in _near:
-		if flyer == _unit or not flyer.alive or not flyer.is_flying():
+		if flyer == _unit or not flyer.alive or not flyer.is_flying() or _is_wingman(flyer):
 			continue
 		var gap: Vector3 = flyer.center() - centre
 		var reach: float = (_unit.stats.radius + flyer.stats.radius) * _flyer_reach

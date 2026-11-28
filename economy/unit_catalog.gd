@@ -5,7 +5,9 @@ extends RefCounted
 
 const TYPES: Array[UnitStats] = [
 	preload("res://tuning/unit_trooper.tres"), preload("res://tuning/unit_rover.tres"),
-	preload("res://tuning/unit_ifv.tres"), preload("res://tuning/unit_tank.tres")]
+	preload("res://tuning/unit_ifv.tres"), preload("res://tuning/unit_tank.tres"),
+	preload("res://tuning/unit_flak.tres"), preload("res://tuning/unit_fighter.tres"),
+	preload("res://tuning/unit_vtol.tres")]
 
 
 static func id_of(type: UnitStats) -> StringName:

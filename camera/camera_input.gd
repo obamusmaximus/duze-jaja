@@ -131,7 +131,9 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_MOUSE_ENTER:
 			_mouse_left_window = false
 		NOTIFICATION_UNPAUSED, NOTIFICATION_APPLICATION_FOCUS_IN:
-			_confine(not get_tree().paused)
+			# Focus can arrive while the level is still building, before this node is in the tree; `setup` confines then.
+			if is_inside_tree():
+				_confine(not get_tree().paused)
 		NOTIFICATION_PAUSED, NOTIFICATION_EXIT_TREE:
 			_confine(false)
 

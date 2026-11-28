@@ -1,7 +1,7 @@
 class_name StrategyOverlay
 extends Control
 ## Visual only: what the bird's-eye view draws on screen above the world and below the HUD:
-## the team's map markers, the outlines ("strategy outline") of the selected and the hovered figure, and a ghost of
+## the team's map markers, the names of its squads and squadrons, the outlines ("strategy outline") of the selected and the hovered figure, and a ghost of
 ## the armed marker under the cursor. Figures (`StrategyFigures`) are re-read by `StrategyControl`; positions are
 ## re-projected every frame through the `StrategyProjector`, so everything sticks to the map while the camera moves.
 
@@ -58,10 +58,25 @@ func _draw() -> void:
 			if chosen.has(id):
 				selected = true
 				break
+		if figures.teams[i] == _team and not figures.tags[i].is_empty():
+			_tag(i)
 		if selected or i == hover_index:
 			_outline(i, UiTokens.ORANGE if selected else UiTokens.OFF_WHITE)
 	if _tools.armed != -1 and get_viewport().gui_get_hovered_control() == null:
 		_glyph(_tools.armed as MapMarker.Kind, get_viewport().get_mouse_position(), 0.55)
+
+
+## A squad's or squadron's name under its figure.
+func _tag(index: int) -> void:
+	var at: Vector2 = _projector.to_screen(get_viewport(), figures.positions[index])
+	if not at.is_finite():
+		return
+	var font_size: int = UiTokens.TEXT_SMALL / 2
+	var text: String = figures.tags[index]
+	var origin := at + Vector2(-_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * 0.5,
+			_stats.outline_min_px * 0.5 + font_size)
+	draw_string_outline(_font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, UiTokens.BLACK)
+	draw_string(_font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UiTokens.OFF_WHITE)
 
 
 ## Corner brackets round a figure: a squad's bounds are its members' bounds, anything else a fixed-size box.

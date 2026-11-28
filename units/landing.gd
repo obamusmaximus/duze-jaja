@@ -59,7 +59,7 @@ func pad_facing() -> Vector3:
 	return _pad.forward() if _pad != null and holds_craft() and phase != Phase.EXIT else Vector3.ZERO
 
 
-## Sits the craft on `pad` of `field` at once, already landed (a carryall appearing on its pad).
+## Sits the craft on `pad` of `field` at once, already landed (one newly built, appearing on its pad).
 func dock(field: Airfield, pad: Pad) -> void:
 	_field = field
 	_pad = pad
@@ -68,19 +68,20 @@ func dock(field: Airfield, pad: Pad) -> void:
 	unit.global_position = Vector3(pad.position.x, deck, pad.position.z)
 	unit.rotation.y = pad.yaw
 	unit.movement.altitude_override = deck
+	unit.movement.autopilot.set_vtol(true) # A fixed wing sits still like a hover type.
 	unit.movement.autopilot.hold = pad.position
 	unit.movement.autopilot.hold_speed = pad.stats.align_speed
 
 
 ## The brain's question before anything else, with its current order: true while the craft must get off its pad first
 ## (or is departing for a pilot), during which it takes no velocity from the brain.
-func must_leave(order: Order) -> bool:
+func must_leave(order: Order, called_away: bool = false) -> bool:
 	if phase == Phase.TAKEOFF or phase == Phase.EXIT:
 		return true
 	if phase == Phase.DEPART:
 		return order == null
-	var stays: bool = order == null or (order.kind == Order.Kind.LAND and _field != null
-			and order.airfield_id == _field.airfield_id)
+	var stays: bool = (order == null and not called_away) or (order != null and order.kind == Order.Kind.LAND
+			and _field != null and order.airfield_id == _field.airfield_id)
 	if stays:
 		if order == null and phase in [Phase.WAITING, Phase.APPROACH, Phase.CLIMB_IN]:
 			cancel() # The order was stopped on the way.
@@ -111,6 +112,7 @@ func fly(order: Order, nav: UnitNavigator, delta: float) -> Vector3:
 		Phase.WAITING:
 			_pad = _field.request_pad(unit.id)
 			if _pad == null:
+				unit.movement.autopilot.travel(_field.holding_point(), unit.stats.arrive_distance)
 				nav.go_to(_field.holding_point(), unit.stats.arrive_distance)
 				return nav.wanted_velocity(delta)
 			phase = Phase.APPROACH
@@ -216,6 +218,7 @@ func _approach(nav: UnitNavigator, delta: float) -> Vector3:
 		return Vector3.ZERO
 	if nav.arrived:
 		nav.stop() # Called there by the crowd rule while still short of the pad: go again.
+	autopilot.travel(goal, stats.align_radius + stats.wing_brake_margin)
 	nav.go_to(goal, stats.align_radius * 0.5)
 	return nav.wanted_velocity(delta)
 

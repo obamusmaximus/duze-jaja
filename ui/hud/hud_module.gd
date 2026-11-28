@@ -1,9 +1,10 @@
 class_name HudModule
 extends PanelContainer
-## Base of every HUD module: a card with a header strip (title on the left, a short note on the right) above a
-## body. Modules are placed by a `HudLayout`, so they must work in any section: they size themselves from `UiStats`
-## and never assume where they are. Subclasses override `_title`, `_build` (add children to `content`) and
-## optionally `_apply` (re-read stats; runs on bind and whenever the stats change).
+## Base of every HUD module: a card with a header strip (title on the left, a short note on the right) above a body;
+## every button in it gets the press flash (`PressFlash`). Modules are placed by a `HudLayout`, so they must work in
+## any section: they size themselves from `UiStats` and never assume where they are. Subclasses override `_title`,
+## `_build` (add children to `content`) and optionally `_apply` (re-read stats; runs on bind and whenever the stats
+## change).
 
 var context: HudContext
 ## Where subclasses put their children.
@@ -37,8 +38,16 @@ func bind(new_context: HudContext) -> void:
 	body.add_child(content)
 	column.add_child(body)
 	_build()
+	PressFlash.attach_all(self, context.stats)
+	get_tree().node_added.connect(_on_node_added)
 	context.stats.changed.connect(_apply)
 	_apply()
+
+
+## Buttons a module adds later (a production line's cancel, a list row) get the press flash too.
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and is_ancestor_of(node):
+		PressFlash.attach(node as BaseButton, context.stats)
 
 
 ## The short text at the right of the header strip (a count, a state).

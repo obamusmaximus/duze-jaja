@@ -14,14 +14,24 @@ signal issued(order: Order)
 
 ## Set by a level that has an economy; produce and cancel orders are refused without it.
 var production: Production
+## Set by a level with a squad registry; forming squads is refused without it.
+var squads: SquadRegistry
 ## Set by a level with mothership Explorer pads; Explorer build and load orders are refused without it.
 var explorers: ExplorerYard
+## Set by a level with capture points; a carryall's move onto one its team holds becomes a capture run.
+var captures: CapturePoints
 ## Set by a level with map markers; marker orders are refused without it.
 var markers: MapMarkers
+## Set by `Operations`; operation orders are refused without it.
+var operations: Operations
+## Set by a level playing a match trial; opening orders are refused without it.
+var trial: MatchTrial
 ## Who inhabits which unit; made in `setup`. Views read it and follow its signals.
 var seats: PilotSeats
 
 var _registry: UnitRegistry
+## The last `Order.formation_id` given out.
+var _formations: int = 0
 
 
 func setup(registry: UnitRegistry) -> void:
@@ -39,6 +49,11 @@ func issue(order: Order) -> bool:
 		return _issue_explorer(order)
 	if order.kind == Order.Kind.MARKER or order.kind == Order.Kind.CLEAR_MARKER:
 		return _issue_marker(order)
+	if order.kind in [Order.Kind.SAVE_OPERATION, Order.Kind.END_OPERATION, Order.Kind.PAUSE_OPERATION,
+			Order.Kind.RESUME_OPERATION, Order.Kind.GO_OPERATION]:
+		return _issue_operation(order)
+	if order.kind == Order.Kind.OPENING:
+		return _issue_opening(order)
 	if order.kind == Order.Kind.INHABIT or order.kind == Order.Kind.LEAVE:
 		return _issue_seat(order)
 	if order.kind == Order.Kind.LAND and order.unit_ids.size() == 1 and order.unit_ids[0] == seats.unit_id_of(order.team):
@@ -55,6 +70,11 @@ func issue(order: Order) -> bool:
 			units = _send_to_airfields(units, order)
 			if units.is_empty():
 				return false # None of them can use a pad, or the team has no such airfield.
+		Order.Kind.FORM_SQUAD:
+			units = units.filter(SquadRegistry.can_join)
+			if squads == null or units.is_empty():
+				return false # Only carryalls and Explorers, or no squads in this level.
+			squads.form(units)
 		Order.Kind.STOP:
 			for unit: Unit in units:
 				unit.orders.clear()
@@ -63,10 +83,16 @@ func issue(order: Order) -> bool:
 			if target == null or not target.is_enemy_of(order.team) or not _team_knows(order.team, target):
 				return false # Only a unit the team knows of can be ordered attacked.
 			var able: int = 0
+			var wings: Dictionary = {} # Squad id to the order group its aircraft share.
 			for unit: Unit in units:
 				if not unit.can_attack(target):
 					continue # Ground units can't attack a flyer; the rest of the selection still goes.
-				_give(unit, order.for_unit(unit.id, target.global_position))
+				var own: Order = order.for_unit(unit.id, target.global_position)
+				if unit.is_flying() and unit.squad != null:
+					if not wings.has(unit.squad_id):
+						wings[unit.squad_id] = _next_formation()
+					own.formation_id = wings[unit.squad_id]
+				_give(unit, own)
 				able += 1
 			if able == 0:
 				return false
@@ -74,16 +100,28 @@ func issue(order: Order) -> bool:
 			units = _loaded_carryalls(units)
 			if units.is_empty() or not _lands_on_land(order.target_position):
 				return false
-			var slots: PackedVector3Array = Formation.slots(_positions(units), order.target_position, _spacing(units))
-			for i: int in units.size():
-				_give(units[i], order.for_unit(units[i].id, slots[i]))
+			_move_group(units, order)
+		Order.Kind.PICKUP:
+			units = units.filter(func(unit: Unit) -> bool: return unit.carryall != null and unit.cargo.entries.is_empty())
+			if units.is_empty() or not _lands_on_land(order.target_position):
+				return false
+			_move_group(units, order)
+		Order.Kind.BOARD:
+			units = _send_aboard(units, order)
+			if units.is_empty():
+				return false # No such carryall waiting, or none of them can board it.
 		Order.Kind.MOVE, Order.Kind.ATTACK_MOVE:
 			units = _reachable(units, order.target_position)
 			if units.is_empty():
 				return false # Every unit is on another land mass: no search would find a way across the sea.
+			var rest: Array[Unit] = units
+			var held: CapturePoint = captures.point_at(order.target_position) if captures != null else null
+			if order.kind == Order.Kind.MOVE and held != null and held.owner == order.team:
+				_capture_run(units.filter(func(unit: Unit) -> bool: return unit.carryall != null), order)
+				rest = units.filter(func(unit: Unit) -> bool: return unit.carryall == null)
 			# Flyers and ground units form up apart: each layer spaces itself by its own sizes.
-			_move_group(units.filter(func(unit: Unit) -> bool: return not unit.is_flying()), order)
-			_move_group(units.filter(func(unit: Unit) -> bool: return unit.is_flying()), order)
+			_move_group(rest.filter(func(unit: Unit) -> bool: return not unit.is_flying()), order)
+			_move_air(rest.filter(func(unit: Unit) -> bool: return unit.is_flying()), order)
 	playtest_event.emit(&"order", {
 		"kind": order.kind_name(), "target": order.target_position, "target_unit": order.target_unit_id,
 		"units": units.size(), "queued": order.queued,
@@ -107,7 +145,7 @@ func _issue_seat(order: Order) -> bool:
 		done = seats.leave(order.team)
 	elif order.unit_ids.size() == 1:
 		unit_id = order.unit_ids[0]
-		done = seats.enter(order.team, _registry.get_unit(unit_id))
+		done = seats.enter(order.team, _registry.get_unit(unit_id), order.lead_wing)
 	if done:
 		playtest_event.emit(&"order", {"kind": order.kind_name(), "unit": unit_id})
 		issued.emit(order)
@@ -166,6 +204,96 @@ func _move_group(units: Array[Unit], order: Order) -> void:
 		_give(units[i], order.for_unit(units[i].id, point))
 
 
+## Flyers' destinations: each squadron among them arrives as a V round one point, the rest as a loose block. With
+## several such groups, the groups themselves are spread like a block of units.
+func _move_air(units: Array[Unit], order: Order) -> void:
+	var squadrons: Dictionary = {} # Squad id to its members here.
+	var loose: Array[Unit] = []
+	for unit: Unit in units:
+		if unit.squad == null:
+			loose.append(unit)
+		else:
+			(squadrons.get_or_add(unit.squad_id, []) as Array).append(unit)
+	var wings: Array = []
+	for id: int in squadrons:
+		var members: Array = squadrons[id]
+		if members.size() < 2:
+			loose.append(members[0])
+			continue
+		# In the squadron's own order: the first of them leads.
+		var ids: PackedInt32Array = (members[0] as Unit).squad.unit_ids
+		members.sort_custom(func(a: Unit, b: Unit) -> bool: return ids.find(a.id) < ids.find(b.id))
+		wings.append(members)
+	if wings.is_empty():
+		_move_group(units, order)
+		return
+	var centres := PackedVector3Array()
+	var width: float = 0.0
+	for members: Array in wings:
+		centres.append(_centre(members))
+		width = maxf(width, ceili((members.size() - 1) * 0.5) * stats.squadron_side * 2.0 + stats.squadron_side)
+	if not loose.is_empty():
+		centres.append(_centre(loose))
+		width = maxf(width, ceili(sqrt(float(loose.size()))) * _spacing(loose))
+	var points: PackedVector3Array = Formation.slots(centres, order.target_position, width)
+	for i: int in wings.size():
+		_move_v(wings[i], centres[i], points[i], order)
+	if not loose.is_empty():
+		var rest: Order = order.for_unit(0, points[points.size() - 1])
+		_move_group(loose, rest)
+
+
+func _move_v(members: Array, from: Vector3, target: Vector3, order: Order) -> void:
+	var forward := Vector3(target.x - from.x, 0.0, target.z - from.z)
+	forward = forward.normalized() if forward.length() > 0.01 else Vector3.FORWARD
+	var formation: int = _next_formation()
+	for i: int in members.size():
+		var unit: Unit = members[i]
+		var point: Vector3 = target + Formation.v_offset(i, forward, stats.squadron_back, stats.squadron_side)
+		point = _registry.map.air.clamp_point(point, unit.movement.autopilot.edge_margin())
+		var own: Order = order.for_unit(unit.id, point)
+		own.formation_id = formation
+		_give(unit, own)
+
+
+func _next_formation() -> int:
+	_formations += 1
+	return _formations
+
+
+func _centre(units: Array) -> Vector3:
+	var sum := Vector3.ZERO
+	for unit: Unit in units:
+		sum += unit.global_position
+	return sum / units.size()
+
+
+## Carryalls moved onto a capture point their team holds fly there faster. Loaded ones land and unload there by themselves.
+func _capture_run(carryalls: Array[Unit], order: Order) -> void:
+	var run: Order = order.for_unit(0, order.target_position)
+	run.rush = true
+	var loaded: Array[Unit] = _loaded_carryalls(carryalls)
+	if not loaded.is_empty() and _lands_on_land(order.target_position):
+		run.kind = Order.Kind.DELIVER
+		_move_group(loaded, run)
+		carryalls = carryalls.filter(func(unit: Unit) -> bool: return not loaded.has(unit))
+	run.kind = Order.Kind.MOVE
+	_move_group(carryalls, run)
+
+
+## Sends the units that could board the waiting carryall the order names to it. Returns them.
+func _send_aboard(units: Array[Unit], order: Order) -> Array[Unit]:
+	var sent: Array[Unit] = []
+	var ride: Unit = _registry.get_unit(order.target_unit_id)
+	if ride == null or ride.team != order.team or ride.carryall == null or not ride.carryall.accepting():
+		return sent
+	for unit: Unit in _reachable(units, ride.ground_point()):
+		if ride.carryall.can_board(unit):
+			_give(unit, order.for_unit(unit.id, ride.ground_point()))
+			sent.append(unit)
+	return sent
+
+
 ## Squad production: no units involved. The team's own bank pays, the team's own lines build.
 func _issue_production(order: Order) -> bool:
 	if production == null:
@@ -208,6 +336,40 @@ func _issue_marker(order: Order) -> bool:
 		done = markers.remove(order.team, order.marker_id)
 	if done:
 		playtest_event.emit(&"order", {"kind": order.kind_name(), "target": order.target_position, "marker": order.marker_kind})
+		issued.emit(order)
+	return done
+
+
+## A match's opening: the team's whole plan at once.
+func _issue_opening(order: Order) -> bool:
+	if trial == null or not trial.open(order.team, order.opening_plan):
+		return false
+	playtest_event.emit(&"order", {"kind": order.kind_name(), "team": order.team, "opening": order.opening_plan.to_dict()})
+	issued.emit(order)
+	return true
+
+
+## Operations: the team's own data, no units named.
+func _issue_operation(order: Order) -> bool:
+	if operations == null:
+		return false
+	var done: bool = false
+	match order.kind:
+		Order.Kind.SAVE_OPERATION:
+			var id: int = operations.save(order.team, order.operation_id, order.operation_name, order.operation_steps,
+					order.squad_ids)
+			done = id != 0
+			if done:
+				order.operation_id = id
+		Order.Kind.END_OPERATION:
+			done = operations.end(order.team, order.operation_id)
+		Order.Kind.PAUSE_OPERATION:
+			done = operations.pause(order.team, order.operation_id, order.squad_ids)
+		Order.Kind.RESUME_OPERATION:
+			done = operations.resume(order.team, order.operation_id, order.squad_ids)
+		Order.Kind.GO_OPERATION:
+			done = operations.give_go(order.team, order.operation_id)
+	if done:
 		issued.emit(order)
 	return done
 
@@ -264,10 +426,22 @@ func _lands_on_land(point: Vector3) -> bool:
 
 
 func _give(unit: Unit, order: Order) -> void:
+	if order.keep_pace and not unit.is_flying() and unit.squad != null:
+		order.pace = _squad_pace(unit.squad)
 	if order.queued:
 		unit.orders.append(order)
 	else:
 		unit.orders.replace(order)
+
+
+## The speed of a squad's slowest ground unit on the map.
+func _squad_pace(squad: SquadRecord) -> float:
+	var slowest: float = INF
+	for id: int in squad.unit_ids:
+		var member: Unit = _registry.get_unit(id)
+		if member != null and not member.is_flying():
+			slowest = minf(slowest, member.stats.speed)
+	return slowest if is_finite(slowest) else 0.0
 
 
 func _positions(units: Array[Unit]) -> PackedVector3Array:

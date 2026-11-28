@@ -3,8 +3,9 @@ extends Node
 ## Changes the player's selection from clicks and boxes. Only own units are selected: a box takes only own units,
 ## and clicking one enemy shows its info in the HUD without selecting it (box and Shift never take enemies). Holding `select_add` (Shift) adds
 ## to or removes from the selection. A box projects unit positions to the screen; it doesn't use physics. A flyer
-## is boxed by its body or by its ground point.
-## A playtest probe: the selected unit ids, and the events `select`, `box_select`, `inspect`.
+## is boxed by its body or by its ground point. `squad_select` (T) adds the rest of each selected unit's squad or
+## squadron.
+## A playtest probe: the selected unit ids, and the events `select`, `box_select`, `inspect`, `squad_select`.
 
 signal playtest_event(event: StringName, data: Dictionary)
 
@@ -19,9 +20,31 @@ func setup(team: int, selection: Selection) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _selection != null and event.is_action_pressed(&"cycle_main_type"):
+	if _selection == null:
+		return
+	if event.is_action_pressed(&"cycle_main_type"):
 		cycle_main_type()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"squad_select"):
+		select_squads()
+		get_viewport().set_input_as_handled()
+
+
+## Adds every other member of each selected unit's squad or squadron to the selection.
+func select_squads() -> void:
+	var more: Array[Unit] = []
+	var done: Dictionary = {}
+	for unit: Unit in _selection.units:
+		if unit.squad == null or done.has(unit.squad_id):
+			continue
+		done[unit.squad_id] = true
+		for id: int in unit.squad.unit_ids:
+			var mate: Unit = unit.registry.get_unit(id)
+			if mate != null:
+				more.append(mate)
+	if not more.is_empty():
+		_selection.add(more)
+		playtest_event.emit(&"squad_select", {"squads": done.keys(), "ids": _selection.ids()})
 
 
 ## Makes the next selected type the main one (the types run most numerous first, and wrap round).

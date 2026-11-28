@@ -68,6 +68,26 @@ func prepare() -> void:
 		_decode()
 
 
+## The heights decoded to metres (a copy).
+func decoded() -> PackedFloat32Array:
+	prepare()
+	return _meters
+
+
+## Takes `meters` as the decoded copy of `data` (a baked map saves it), skipping the decode.
+func adopt_decoded(meters: PackedFloat32Array) -> void:
+	if meters.size() == samples.x * samples.y:
+		_meters = meters
+		_stale = false
+
+
+## The decoded heights of `count` samples along x from (`ix`, `iz`), which must lie inside the map.
+func row(ix: int, iz: int, count: int) -> PackedFloat32Array:
+	prepare()
+	var first: int = iz * samples.x + ix
+	return _meters.slice(first, first + count)
+
+
 func index_height(index: int) -> float:
 	if _stale:
 		_decode()

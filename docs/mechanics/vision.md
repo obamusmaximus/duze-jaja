@@ -63,6 +63,9 @@ Commander views only (off while the team has a pilot), from the player's team's 
 
 - Last known: one heat rebuild with 41 records about 2.3 ms (8 m texels on the atoll); at most four a second, only while records change. Reviewing records is one pass over the memory a tick plus a sight check per record each `check_interval`.
 - Coverage, headless M1, atoll (8 m cells in 32 m blocks, 110k cells, 61 observers): about 150 ms of one worker thread per sweep, 3.8 sweeps a second at a `coverage_interval` of 0.25; main thread 0.02 ms per tick, 0.5 ms peak. 20 cells differ from checking every cell (which takes about 310 ms). Not measured with several hundred units; hidden points near many observers cost the most. If it costs too much, raise `coverage_interval` or lower `coverage_detail`.
+- The sweeps also slow the main thread, which `step_usec` doesn't show: `docs/plans/optimization.md` step 1.
+
+A capture point's bubble is found by its own rule, past `max_detect_range` (`Vision.sees_beacon`, `capture.md`).
 
 ## Known issues
 - Starting sensor and signature values are untuned.

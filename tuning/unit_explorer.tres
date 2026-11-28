@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitStats" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="UnitStats" format=3]
 
 [ext_resource type="Script" path="res://tuning/unit_stats.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://tuning/cargo_explorer.tres" id="2_cargo"]
@@ -23,26 +23,26 @@ flight_look_ahead = 20.0
 flight_separation_height = 30.0
 flight_max_bank_deg = 4.0
 flight_lean_rate = 1.0
-shadow_scale = 1.2
 height_line_width = 0.4
+shadow_scale = 1.2
 flight_height = 40.0
 flight_terrain_follow = 0.2
 flight_min_clearance = 12.0
 flight_climb_rate = 10.0
+hover_flight = ExtResource("7_hover")
 ability = ExtResource("6_ability")
+cockpit_offset = Vector3(0, 17, -24)
 cargo = ExtResource("2_cargo")
 explorer = ExtResource("5_explorer")
+cost = 800
+build_time = 60.0
 model = ExtResource("3_model")
 model_scale = 22.0
-max_health = 100.0
+sensor_range = 120.0
+signature = 7.0
+leaves_ghost = true
+armor = 5
 sight_range = 60.0
 death_cue = &"death_large"
 death_effect_scale = 4.0
-hover_flight = ExtResource("7_hover")
-cockpit_offset = Vector3(0, 17, -24)
-armor = 5
-cost = 800
-build_time = 60.0
-sensor_range = 120.0
-leaves_ghost = true
-signature = 7.0
+ai_strength = 0.0

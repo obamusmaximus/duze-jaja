@@ -5,6 +5,5 @@
 [resource]
 script = ExtResource("1_stats")
 vs_infantry = 100.0
-vs_tank = 10.0
-vs_explorer = 5.0
 vs_carryall = 20.0
+vs_explorer = 5.0

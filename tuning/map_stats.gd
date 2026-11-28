@@ -13,6 +13,9 @@ extends Resource
 @export_range(0.0, 4.0, 0.05) var path_clearance: float = 0.6
 
 @export_group("Paths")
+## Jump-point search: quick on open, regular ground with few walls, but many times slower than plain A* across large,
+## rough land (measured 5 to 17 times on the isthmus). Takes effect at once.
+@export var jump_point_search: bool = true
 ## Time per physics tick the path service may spend answering requests, in milliseconds. Requests past it wait for
 ## the next tick, so a big order spreads over a few ticks instead of stalling one.
 @export_range(0.1, 10.0, 0.1) var path_budget_ms: float = 2.0

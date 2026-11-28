@@ -19,6 +19,16 @@ extends Resource
 ## The deploy ability works with walkable ground at most this far (metres, flat) from the carryall.
 @export_range(2.0, 100.0, 1.0) var deploy_reach: float = 20.0
 
+@export_group("Boarding")
+## How close (metres, edge to edge) a unit gets to a landed carryall before it steps aboard.
+@export_range(0.0, 10.0, 0.1) var board_reach: float = 3.0
+## Seconds between one unit stepping aboard and the next.
+@export_range(0.0, 3.0, 0.05) var board_interval: float = 0.25
+
+@export_group("Capture run")
+## Speed multiplier for a carryall ordered onto a capture point, until it gets there.
+@export_range(1.0, 3.0, 0.05) var capture_run_boost: float = 1.4
+
 @export_group("Side gunners")
 ## How many infantry in the hold fire their own weapons at ground enemies from the carryall's sides. A carryall with
 ## no infantry aboard has no guns. They never fire at flyers.

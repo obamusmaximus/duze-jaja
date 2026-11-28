@@ -4,6 +4,7 @@ extends Node
 ## orders. Left-click selects, right-click orders (the StarCraft scheme), both decided on release (PointerInput): a box
 ## selects; a click on an own unit selects it; a click on an enemy inspects it, on ground clears the selection.
 ## A right click with a selection moves (ground) or attacks (enemy); with no selection it only cancels attack-move.
+## A right click on an own carryall waiting on a pick-up sends the selection aboard.
 ## A click, left or right, on an own airfield with a flyer that uses helipads selected lands it there.
 ## Attack-move, once armed, takes the next left click, and so does a targeted ability (a right click cancels it).
 ##
@@ -91,6 +92,9 @@ func _resolve_order(point: Vector2) -> void:
 func _order_at(unit: Unit, point: Vector2) -> void:
 	if unit and unit.is_enemy_of(_team):
 		_orders.attack(unit)
+		return
+	if unit and not _orders.attack_move_armed and _orders.can_board(unit):
+		_orders.board(unit)
 		return
 	var ground: Vector3 = GroundPick.ground_point(get_viewport(), point)
 	if not ground.is_finite():

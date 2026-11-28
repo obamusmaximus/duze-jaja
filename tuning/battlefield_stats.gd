@@ -1,6 +1,7 @@
 class_name BattlefieldStats
 extends Resource
-## Tunable numbers for the battlefield level (`levels/atoll/`, tuning/battlefield_default.tres): the map's size,
+## Tunable numbers for a battlefield level, one .tres each (`tuning/battlefield_isthmus.tres`, the atoll's
+## `battlefield_default.tres`): the map's size,
 ## the shape of the atoll's first-draft heightmap, and where the hovering motherships sit. The Atoll group only shapes
 ## the draft `AtollBlockout` writes when `levels/atoll/heightmap.png` is missing; after that the PNG is the land.
 
@@ -53,7 +54,7 @@ extends Resource
 
 @export_group("Motherships")
 ## How far each mothership hovers from the middle of the atoll, along x, in metres. Its long side faces the atoll.
-@export_range(200.0, 2000.0, 10.0) var mothership_standoff: float = 1100.0
+@export_range(200.0, 6000.0, 10.0) var mothership_standoff: float = 1100.0
 ## Height of the motherships' underside above the sea, in metres.
 @export_range(10.0, 600.0, 5.0) var mothership_altitude: float = 140.0
 
@@ -64,6 +65,9 @@ extends Resource
 @export_group("Test units")
 ## Ground units placed at the start, split between the two teams.
 @export_range(0, 400, 1) var unit_count: int = 100
+## The test units stay within this many metres of their airfield (0: no limit). Where land links join the teams they
+## also stay nearer their own airfield than the other's.
+@export_range(0.0, 3000.0, 25.0) var spawn_radius: float = 0.0
 ## The test units are spread over their team's island (the one its airfield is on), on ground no steeper than this,
 ## in degrees.
 @export_range(1.0, 35.0, 0.5) var spawn_max_slope_deg: float = 12.0

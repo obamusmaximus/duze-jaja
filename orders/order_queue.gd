@@ -2,6 +2,9 @@ class_name OrderQueue
 extends Node
 ## A unit's orders, first one active. Plain data the OrderBrain works through; the CommandIssuer fills it. Simulation.
 
+## Times the queue was cleared (Stop): an idle unit's brain starts afresh on a change.
+var clears: int = 0
+
 var _orders: Array[Order] = []
 
 
@@ -16,6 +19,7 @@ func append(order: Order) -> void:
 
 func clear() -> void:
 	_orders.clear()
+	clears += 1
 
 
 ## Drops the active order (it is done).

@@ -11,6 +11,7 @@ const ORDER_CUES: Dictionary = {
 	Order.Kind.ATTACK: &"order_attack",
 	Order.Kind.ATTACK_MOVE: &"order_attack_move",
 	Order.Kind.STOP: &"order_stop",
+	Order.Kind.BOARD: &"order_move",
 }
 
 var _team: int = 0

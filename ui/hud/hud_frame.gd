@@ -3,11 +3,17 @@ extends Control
 ## Lays a `HudLayout` out on the screen: a top row and a bottom row of three sections each, a left and a right
 ## column, and the centre between them; which pair runs the full length is `HudLayout.sides_first`. A framed edge gets a band (`HudBand*` theme variation) that
 ## blocks clicks; unframed parts ignore the mouse so clicks reach the map, and only modules take them. Empty
-## unframed parts are hidden so they take no room.
+## unframed parts are hidden so they take no room. A HUD too big for the screen is scaled down to fit; the `Hud`
+## picks the factor (`fit`), one for all its view HUDs so they share a scale.
+
+## The room this HUD needs changed (`full_need`).
+signal need_changed
 
 const SECTION := HudPlacement.Section
 
 var _layout: HudLayout
+## The box holding every section; its minimum size is what the HUD needs.
+var _outer: BoxContainer
 var _context: HudContext
 ## Section to the box its modules go in.
 var _sections: Dictionary = {}
@@ -18,12 +24,14 @@ var _modules: Array[HudModule] = []
 var _rows: Array[BoxContainer] = []
 ## One glitch trace per module, in layout order (`HudSwap` runs them).
 var reveals: Array[HudReveal] = []
+## The room the HUD needs with every module showing. Kept while the swap hides modules (hidden ones take no room),
+## so a hidden HUD still counts toward the shared scale.
+var full_need: Vector2 = Vector2.ZERO
 
 
 func build(layout: HudLayout, context: HudContext) -> void:
 	_layout = layout
 	_context = context
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top: Control = _edge_row(HudLayout.BAND_TOP, [SECTION.TOP_LEFT, SECTION.TOP, SECTION.TOP_RIGHT], Control.SIZE_SHRINK_BEGIN)
 	var bottom: Control = _edge_row(HudLayout.BAND_BOTTOM, [SECTION.BOTTOM_LEFT, SECTION.BOTTOM, SECTION.BOTTOM_RIGHT], Control.SIZE_SHRINK_END)
@@ -51,11 +59,38 @@ func build(layout: HudLayout, context: HudContext) -> void:
 	outer.add_child(inner)
 	outer.add_child(first[1])
 	add_child(outer)
+	_outer = outer
+	outer.minimum_size_changed.connect(_measure)
 	for section: int in _sections:
 		for placement: HudPlacement in layout.in_section(section):
 			_add_module(placement, section)
 	context.stats.changed.connect(_apply)
 	_apply()
+	_measure()
+	fit(1.0)
+
+
+## The scale this HUD alone needs to fit the screen: 1 when it fits, less when its modules need more room.
+func fit_factor() -> float:
+	return ScreenFit.scale_for(full_need, get_viewport_rect().size)
+
+
+## Fills the screen at `factor`: the HUD is laid out larger and scaled down, so nothing is cut off.
+func fit(factor: float) -> void:
+	var screen: Vector2 = get_viewport_rect().size
+	scale = Vector2.ONE * factor
+	position = Vector2.ZERO
+	size = screen / factor
+
+
+func _measure() -> void:
+	for module: HudModule in _modules:
+		if not module.visible:
+			return
+	var need: Vector2 = _outer.get_combined_minimum_size()
+	if need != full_need:
+		full_need = need
+		need_changed.emit()
 
 
 ## The screen-space rectangles the framed bands cover, so views can keep clear of them.
@@ -161,10 +196,26 @@ static func _side_of(section: int) -> Side:
 	return SIDE_BOTTOM
 
 
+## The sides of a band that touch the screen edge (those get `edge_units`; the rest keep `gap_units`). A row runs the
+## full width unless the layout goes sides first, and a column the full height only when it does.
+func _edge_sides(band: int) -> Array[String]:
+	var sides: Array[String] = []
+	if band == HudLayout.BAND_TOP or band == HudLayout.BAND_BOTTOM:
+		sides.append("top" if band == HudLayout.BAND_TOP else "bottom")
+		if not _layout.sides_first:
+			sides.append_array(["left", "right"])
+	else:
+		sides.append("left" if band == HudLayout.BAND_LEFT else "right")
+		if _layout.sides_first:
+			sides.append_array(["top", "bottom"])
+	return sides
+
+
 func _apply() -> void:
 	for reveal: HudReveal in reveals:
 		reveal.apply_stats(_context.stats)
 	var gap: int = UiTokens.px(_context.stats.gap_units)
+	var edge: int = UiTokens.px(_context.stats.edge_units)
 	for box: BoxContainer in _sections.values() + _rows:
 		box.add_theme_constant_override(&"separation", gap)
 	for band: int in _bands:
@@ -172,8 +223,10 @@ func _apply() -> void:
 		var margin: MarginContainer = _bands[band][1]
 		var inner: BoxContainer = _bands[band][2]
 		inner.add_theme_constant_override(&"separation", gap)
+		var edges: Array[String] = _edge_sides(band)
 		for side: String in ["left", "top", "right", "bottom"]:
-			margin.add_theme_constant_override("margin_" + side, gap)
+			var amount: int = edge if side in edges else gap
+			margin.add_theme_constant_override("margin_" + side, amount)
 		var framed: bool = _layout.has_band(band)
 		var thickness: int = UiTokens.px(_context.stats.band_units) if framed else 0
 		if band == HudLayout.BAND_TOP or band == HudLayout.BAND_BOTTOM:

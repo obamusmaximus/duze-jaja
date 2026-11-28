@@ -127,9 +127,10 @@ Built; the mechanics are in `docs/mechanics/war_table.md`, `birds_eye.md`, `ui.m
 - **10b Bird's-eye view:** live high view with post shader, clouds and cloud shadows, baked terrain light, far sea ring (design and build order: `docs/plans/birds_eye.md`).
 - **10c Strategy HUD:** two HUDs swapped on the view change, RA3-style selection panel, unit blips, picking, map markers, carryall list, SET LZ, EXFIL NEAREST, strategy outlines. Open parts (marker and exfil behaviour, unit pick-up) are in `docs/plans/backlog.md`.
 
-## 11. Full-scale check  [ ]
+## 11. Full-scale check  [x]
 (The old step 11, tilt-shift at far RTS zoom, was dropped: the RTS view and the strategy views stay clearly separate modes.)
 Both motherships producing, several carryalls flying, a 100-unit fight on the atoll, units spread elsewhere. Frame time headless and rendered, noted in the mechanic docs.
+- **Landed:** `debug/benchmark/stress.gd`; numbers in `docs/mechanics/battlefield.md`, follow-up in `optimization.md`.
 
 ## Risks and likely setbacks
 - **The map grid at kilometres:** tens of millions of cells at today's cell size; `AStarGrid2D` holds a point per cell; building with a ray per cell takes seconds. Land-only chunks first, a hierarchical search if needed.

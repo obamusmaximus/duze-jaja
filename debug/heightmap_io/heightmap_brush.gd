@@ -15,6 +15,7 @@ var _flatten_target: float = 0.0
 var _ring := MeshInstance3D.new()
 var _ring_mesh := ImmediateMesh.new()
 var _label := Label.new()
+var _panel := PanelContainer.new()
 
 
 func setup(heights: TerrainHeights, chunks: TerrainChunks, stats: HeightmapStats) -> void:
@@ -34,9 +35,14 @@ func setup(heights: TerrainHeights, chunks: TerrainChunks, stats: HeightmapStats
 	layer.layer = 91
 	add_child(layer)
 	_label.theme_type_variation = &"LabelCaption"
-	_label.position = Vector2(UiTokens.px(4), UiTokens.px(12))
-	_label.visible = false
-	layer.add_child(_label)
+	# Top centre, under the terrain edit mode's own line.
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.offset_top = UiTokens.px(9)
+	_panel.visible = false
+	_panel.add_child(_label)
+	layer.add_child(_panel)
 
 
 func _input(event: InputEvent) -> void:
@@ -108,6 +114,8 @@ func _cursor_point() -> Vector3:
 
 
 func _update_label() -> void:
-	_label.visible = _active
-	_label.text = "BRUSH  %s  RADIUS %d M   + MODE   , / . SIZE   # OFF" % [
-			TerrainBrush.MODE_NAMES[_mode].to_upper(), roundi(_stats.brush_radius)]
+	_panel.visible = _active
+	_label.text = "BRUSH  %s  RADIUS %d M   %s MODE   %s / %s SIZE   %s OFF" % [
+			TerrainBrush.MODE_NAMES[_mode].to_upper(), roundi(_stats.brush_radius),
+			KeyBindings.short_text(&"debug_brush_mode"), KeyBindings.short_text(&"debug_brush_smaller"),
+			KeyBindings.short_text(&"debug_brush_larger"), KeyBindings.short_text(&"debug_brush_toggle")]

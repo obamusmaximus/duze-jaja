@@ -2,7 +2,7 @@ class_name FlightModeStats
 extends AbilityStats
 ## The VTOL's F in the cockpit: switch between the hover and the jet control type
 ## (tuning/ability_flight_mode_vtol.tres). It needs a type with both `UnitStats.hover_flight` and `flight_model`, and
-## does nothing outside the cockpit (the autopilot flies only one way).
+## does nothing outside the cockpit (the autopilot picks its jet mode by itself, `UnitStats.jet_speed`).
 
 
 func can_use(unit: Unit) -> bool:

@@ -13,3 +13,9 @@ var stats: UiStats
 var tools: StrategyTools
 ## Where command buttons ask the RTS controls to act.
 var commands: HudCommands
+## The operations map's state: the draft being edited, the picked operation (`OperationsModule`, `OperationMap`).
+var planner: OperationPlanner
+## What the operations panel plans with: the match's, or the preparation's plan.
+var book: OperationBook
+## The preparation phase, for its HUD's modules; null in the match's own HUDs.
+var preparation: Preparation

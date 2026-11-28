@@ -36,7 +36,8 @@ var _input: PilotInput
 var _crash: FlightCrash
 
 
-func _init(unit: Unit, input: PilotInput, start_velocity: Vector3, facing: Basis) -> void:
+## `on_wings`: the autopilot was flying a type with both control types in jet mode, so the flight starts there too.
+func _init(unit: Unit, input: PilotInput, start_velocity: Vector3, facing: Basis, on_wings: bool = false) -> void:
 	_unit = unit
 	_input = input
 	var stats: UnitStats = unit.stats
@@ -53,7 +54,7 @@ func _init(unit: Unit, input: PilotInput, start_velocity: Vector3, facing: Basis
 		hover = HoverModel.new(stats.hover_flight)
 	if stats.flight_model != null or hover == null:
 		jet = FlightModel.new(stats.flight_model if stats.flight_model != null else DEFAULT_STATS)
-	model = hover if hover != null else jet
+	model = hover if hover != null and not (on_wings and jet != null) else jet
 	_start_model(unit.center(), start_velocity, facing)
 	_set_reach()
 	_crash.start()

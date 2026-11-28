@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="UnitStats" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="UnitStats" format=3]
 
 [ext_resource type="Script" path="res://tuning/unit_stats.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://tuning/cargo_default.tres" id="2_cargo"]
 [ext_resource type="PackedScene" path="res://assets/kenney_space_kit/craft_cargoA.glb" id="3_model"]
 [ext_resource type="Texture2D" path="res://ui/icons/units/carryall.svg" id="4_icon"]
-
 [ext_resource type="Resource" path="res://tuning/carryall_default.tres" id="5_carryall"]
 [ext_resource type="Resource" path="res://tuning/hover_carryall.tres" id="7_hover"]
 [ext_resource type="Resource" path="res://tuning/ability_deploy_carryall.tres" id="8_ability"]
@@ -13,23 +12,23 @@
 script = ExtResource("1_stats")
 display_name = "Carryall"
 icon = ExtResource("4_icon")
-speed = 20.0
+speed = 30.0
 radius = 7.0
 height = 6.0
 flying = true
-cargo_class = 3
-cargo_size = 10.0
 flight_height = 40.0
 flight_climb_rate = 15.0
+hover_flight = ExtResource("7_hover")
+ability = ExtResource("8_ability")
+cockpit_offset = Vector3(0, 4.5, -6)
+cargo_class = 3
+cargo_size = 10.0
 cargo = ExtResource("2_cargo")
 carryall = ExtResource("5_carryall")
-ability = ExtResource("8_ability")
 model = ExtResource("3_model")
 model_scale = 8.0
-max_health = 100.0
-hover_flight = ExtResource("7_hover")
-cockpit_offset = Vector3(0, 4.5, -6)
-armor = 4
 sensor_range = 60.0
-leaves_ghost = true
 signature = 3.5
+leaves_ghost = true
+armor = 4
+ai_strength = 0.0

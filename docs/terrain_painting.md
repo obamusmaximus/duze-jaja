@@ -4,9 +4,9 @@ How-to for sculpting a heightmap by hand: the brush, setting an exact height, an
 
 ## 1. Set up the file
 
-1. Open the heightmap PNG in Krita (the atoll's is `levels/atoll/heightmap.png`; the path is `HeightmapStats.source_path`).
+1. Open the heightmap PNG in Krita (the isthmus's is `levels/isthmus/heightmap.png`, 1751 x 1126; the path is `HeightmapStats.source_path`).
 2. Check **Image > Image Properties**: greyscale, 16-bit integer, and the pixel size shown in the game's log or the reference layer. Don't resize or crop; the game refuses a PNG of a different size.
-3. Paint on the image's own layer. Add the reference layer (`reference_layer.png`, from key 0 in the game) as a **separate layer above it**, and hide it before you export. Never export with it visible.
+3. Paint on the image's own layer. Add the reference layers (`painting/ref_grid.png`, `ref_plan.png`, `ref_ranges.png`; key 0 in the game rewrites them) as **separate layers above it** (Layer > Import/Export > Import Layer), and hide them before you export. Never export with one visible. Keep your `.kra` in `painting/` too.
 4. Export with **File > Export** as PNG: no interlacing, no alpha, keep 16 bits. Save the `.kra` source file too; the PNG is what the game reads.
 
 ## 2. Set up the brush
@@ -35,11 +35,11 @@ With the defaults: grey % = (h + 50) / 200. So sea level (0 m) is 25%, and a bea
 
 Steps to outline the island at a set height:
 
-1. Find the height you want. Turn on height bands (key 9) and read the contour lines; the reference layer's ruler shows grey patches with their metres.
+1. Find the height you want. Turn on height bands (key 9) and read the contour lines; the grid reference layer's ruler shows grey patches with their metres.
 2. In the Colour Selector docker, set the foreground colour to a **greyscale** value at that percentage (the Value/brightness slider in HSV, with saturation 0). Check the number with the **Colour Picker** tool, which sets the foreground colour from the pixel under the cursor. Click a painted pixel and read it back before you trust the value.
 3. Paint the outline with the hard pixel brush. Keep it one or two pixels wide and closed (no gaps).
 4. Fill the inside with the **Fill tool** at the same colour (threshold 0 so it stops at the outline) or by painting. For the sea-side of the outline, use the same method with a lower value.
-5. Check the edges: in the game, turn on height bands and the map grid (key 8). If the waterline (orange) doesn't sit where the beach should, fix it in Krita and re-import with F6.
+5. Check the edges: in the game, in terrain edit mode (pause menu, EDIT TERRAIN; the painting keys work only there), turn on height bands and the map grid (key 8). If the waterline (orange) doesn't sit where the beach should, fix it in Krita and re-import with F6.
 
 **Why this works:** the game reads height from the pixel value, so one value painted over a region is one height across that region. Stray pixels at a different value show as spikes.
 
@@ -73,7 +73,9 @@ These keep the terrain readable, playable and close to a real coast. The game en
 - plateaus with hard edges that aren't cliffs;
 - identical hills copied in a row.
 
-**Check in the game.** After each pass: F6 to re-import, then look at the height bands (9), the map grid (8) and a unit path across the new ground. If a unit path goes through a cliff or refuses a gap it should take, fix the image, not the grid.
+**Check in the game.** In terrain edit mode, a saved PNG shows within a second. After each pass: F6 to re-import, then look at the height bands (9), the map grid (8) and a unit path across the new ground. If a unit path goes through a cliff or refuses a gap it should take, fix the image, not the grid.
+
+After repainting a level with a plan: run the map report (`godot --headless --path . res://debug/map_report/map_report.tscn`) for walking routes, link widths and how the two sides compare. Keep the ground under airfields, capture points and Explorer start spots level.
 
 ## 5. Save and recover
 

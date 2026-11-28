@@ -2,7 +2,7 @@
 
 **Optional reading.** Not needed at the start of a session; `CLAUDE.md` and `STATUS.md` are enough for coding work. Open this when discussing game design, level structure or progression. **This file holds decisions** (a few older sections still carry a marked leaning). Ideas being mulled over, parked ideas and open questions live in `docs/brainstorm.md`; lessons from other games in `docs/prior_art.md`. Design discussions update these docs every turn. No tunable values belong here (name the parameter, the value lives in `tuning/`).
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-11-27_
 
 ## Vision
 A top-down 3D real-time strategy game built, to start with, along the lines of Red Alert 3 and C&C3: Tiberium Wars: their camera, their control scheme, army-and-base play.
@@ -34,19 +34,41 @@ A top-down 3D real-time strategy game built, to start with, along the lines of R
 - **Matches last about 30 minutes**, with room to come back (below, "Match pacing").
 
 ## A typical match (Decided unless marked)
-The reference level is the battlefield level (`levels/atoll/`, built by `docs/plans/battlefield.md`): an atoll and islands in open sea, a mothership per side far out. The green island was its first draft.
+**The next battlefield (Decided):** much larger than the first atoll and sized by travel times. The two teams' islands are joined by **two land links, a broad one and a choke point**. The sides are **not symmetrical**, but match in elevation, cover, how easily they are crossed and level room for bases. **The fighter jet is the fastest unit** for now.
+The reference level is the battlefield level (`levels/atoll/`, built by `docs/plans/battlefield.md`): an atoll and islands in open sea, a mothership per side far out.
 - **Each side's main base is a hovering mothership**, standing off from the islands. Its distance sets how long reinforcements take to arrive, so map layout is mostly a question of travel times; the map size is picked on a scale reference level. Squads are produced aboard and flown in by carryall. It's where the commander "is".
 - **Hovering** is mostly for the look now, but it's what later lets the mothership drop naval units onto the water, split off hovering forward bases, and relocate itself (as Titans do in BF2142). Its position is game state from the start.
 - **No land link between mothership and island.** Everything reaches the island by air or sea, and so will the eventual mothership assault.
 - **The mothership in each view:** a simple base object in the command views; a detailed, futuristic, multifunctional space in first person (air units launched from internal catapults, carryalls loading in hangars, ships dropped from below). The interior is a view: the simulation only knows where and when a unit appears.
 - **Forward bases:** the mothership can detach two pieces of itself that fly quickly to a point on the map and become hovering forward bases, as huge as the mothership.
 - **Scale is emphasised:** the mothership should look like it could host a whole force (within reason).
-- **The island battle is over capture points** (radar arrays, launch platforms). Capturing one gives static defences and a forward spawn point.
-- **Win condition (for now): tickets.** Holding points earns tickets; the first side to reach the target wins.
+- **The island battle is over capture points** (radar arrays, launch platforms). A forward spawn point for a held one is also planned. See "Capture points" below.
+- **Win condition (for now):** a match ends when one side holds every capture point, the enemy's home point included. (Tickets are set aside.)
 - **Later:** a mothership assault, in the style of Battlefield 2142's Titan mode (holding points lets you take the fight to the enemy mothership), possibly including infiltrating it in first person. So the mothership should become a unit with separate parts (hangars, production bays, carryall pads, forward-base pieces) that each have their own health, rather than one health bar.
-- **Every unit can capture a point.** (Capture rules, zone and bubble are being worked out: `docs/brainstorm.md`.)
 - **Maps will be joined by land** eventually (bridges, a new map, or naval ferries); the current atoll's two islands are not.
-- **Snowballing is a known risk.** Points are not the economy (yet) for that reason, and the defences and forward spawn they give must not make a held point too hard to retake.
+- **Snowballing is a known risk.** Points are not the economy (yet) for that reason, and what a held point gives must not make it too hard to retake.
+
+## Match start (Decided)
+- **A match starts clean:** no units are standing on the map.
+- **A short preparation phase** (a tunable length) comes first, in two parts. **First, squads:** the commander creates all the groupings they will give tasks to. **Second, the map:** they send squads to capture points, draw scout routes, create operations and assign squads to them.
+- **The opening is built instantly,** carryalls included. All units start at the mothership and have to be delivered.
+- **Each squad gets as many carryalls as it takes to carry all of it.** Squadrons fly themselves.
+- **Two opening limits:** a large opening budget of money, and a limited number of carryalls (both tunables). The carryall limit is the opening's only: after it, the mothership's four carryall pads are what there is.
+- **Opening scouting:** a scout run is an operation, typically one or two jets on routes meant to see as much as possible before being shot down.
+- **While in development** the normal play mode drops straight into the level; a pause menu button starts a match trial with the preparation phase.
+
+## Capture points (Decided)
+- **Every point starts neutral, home points included.** Who to send is the commander's call: perhaps one unit for the home point next door; or the enemy gambles on a run at it, and it needs defending.
+- **Points give no static defences.** Defence is units the commander places and manages.
+- **Anti-air is a mobile ground unit** (to be built).
+- **Ground units capture** by standing in the zone round a point; more of them are faster, with a small bonus each.
+- **A captured point raises a bubble shield** over its zone. It is huge to detect: seen from anywhere with a line of sight, and once found the enemy commander keeps seeing it.
+- **Nothing shoots through a bubble** (the rule for the first trial). Units inside can still be detected. It makes a natural place to gather for an attack or to station a guard.
+- **A held point has a steady supply line** bringing units, and later perhaps other supplies.
+- **Taking a point needs a determined attack:** a small pick at it should let the defender recover quickly.
+- **Holding points further in speeds reinforcement:** a carryall flying to a held point is faster, and it lands and drops its load by itself.
+- **The points joined by land form a lattice:** sending units to one of your points and on toward the next one along it should take only one or two commands.
+- **Carryall boarding:** an empty one lands on F, units are ordered aboard, it lifts off when full, and F drops them off.
 
 ## Economy (Leaning: flat income, no harvesting)
 - **Both sides get the same flat income per minute.** No resource harvesting and no economy micro. The skill is in how the income is spent: which units go into which squads, and later how much goes into forward bases, to suit the commander's strategy and the battlefield's needs. Think Clash Royale more than C&C.
@@ -55,8 +77,10 @@ The reference level is the battlefield level (`levels/atoll/`, built by `docs/pl
 ## Squads (Decided: a command group; the rest is open, `docs/brainstorm.md`)
 - **The unit is the core of the game; a squad is a command and control group** of separate units. In the RTS view each unit can still be micro'd on its own, or taken over in first person.
 - **Shared engagement and awareness:** when one member detects or engages an enemy, the whole squad knows it and engages. (No lone unit fighting a tank formation because only one tank was in its range.)
-- A squad usually has one job: scouting, patrol, guard duty, a hail-mary covert operation. A big battle over a control point is rarely just one squad. What else a squad is stays open: build nothing more on it yet.
-- **Fully custom, with presets:** the commander composes a squad from unit types, or starts from a preset (fireteam, anti-air, motorized division, covert insertion, and so on). The rule is one squad per carryall; a less granular strategy may call for bigger single squads.
+- A squad usually has one job: scouting, patrol, guard duty, a hail-mary covert operation. A big battle over a control point is rarely just one squad. Squads and squadrons are what operations are assigned to ("Operations"); what else a squad is stays open.
+- **Fully custom, with presets:** the commander composes a squad from unit types, or starts from a preset (fireteam, anti-air, motorized division, covert insertion, and so on). **A squad can be any size;** one too big for a carryall takes several.
+- **Forming one in the field:** a key makes the selected units a squad. Another key, with a unit selected, selects the rest of its squad or squadron too.
+- **Squadrons:** a grouping of flying units is a **squadron**, not a squad (we don't say "flight" for a group). **A squadron always flies in a V.**
 - Squads are produced on the mothership in several parallel production lines, paid from the income.
 - Squads are also the natural unit the strategist hands to company commanders ("Roles") and the AI's squad layer ("Commander AI").
 
@@ -116,7 +140,9 @@ Fixed per match and per map. **The atoll is a night map by default,** not a diff
 
 ## Operations (Decided)
 The commander's tool for planned actions, and how first-person players find something worth doing.
-- **An operation is an ordered list of phases**, each with markers and an order: go here, then proceed there, sneak round here, scout here, attack here. A richer version of RA3's queued (shift) orders.
+- **An operation is a sequence of orders** (its steps or phases), each with markers: go here, then proceed there, sneak round here, scout here, attack here. A richer version of RA3's queued (shift) orders. A scout run is an operation too.
+- **The commander creates it, saves it and assigns squads and squadrons to it,** and controls each operation on its own, for battle tasks beyond routine pushing. This works in the preparation phase and during the match.
+- **A direct order to a squad on an operation pauses the operation for it** until the commander resumes it.
 - **Forces:** units already on the battlefield, assigned to it, or a **new strike team** launched from the mothership, which may include carryalls, jets and other units.
 - **AI units carry it out**; first-person players join any role through the operations menu (above, "Roles").
 
@@ -185,6 +211,7 @@ A perspective camera that orbits a focus point on the ground. Tunables: `CameraS
 ## Flight (Decided)
 Build order: `docs/plans/flight.md`.
 - **First-person flight is a main source of fun** and where many later mechanics live, so it gets real feel work.
+- **The VTOL's jet flight is far faster than its hover,** and it uses it on move orders from the RTS view.
 - **Between Ace Combat and a sim:** arcade controls on our own simple aerodynamics (speed, angle of attack, lift, drag, gravity, stall). Planes can crash, though not easily: there's a learning curve.
 - **Two models:** RTS and AI flyers fly a cheap, always-safe autopilot model on the air layer of the map; an inhabited flyer runs the full flight model. The full model's wider envelope is the reward for flying in person.
 - **Always from the cockpit:** no chase camera. A dynamic helmet-style HUD (horizon, pitch ladder, flight path marker, angle of attack).

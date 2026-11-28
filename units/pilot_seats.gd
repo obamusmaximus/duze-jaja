@@ -5,6 +5,8 @@ extends RefCounted
 ## it idles where it is (a fixed wing circles). A seat ends by itself when its unit dies or leaves the world.
 ## A seated player can hand the unit to the autopilot (to land at an airfield): it flies by its orders again while
 ## the seat stays theirs, and takes the controls back on `release_autopilot` once it is clear of any pad.
+## Taking a seat as a squadron's leader drops the other members' orders; while the player has the controls they
+## follow in a V (`SquadronWing`).
 ## Changed only through the `CommandIssuer`, which owns it. Simulation.
 
 ## Why a seat ended.
@@ -54,7 +56,8 @@ func can_inhabit(unit: Unit) -> bool:
 
 
 ## `team` takes over `unit`. False for another team's unit, one that can't be inhabited, or a team already seated.
-func enter(team: int, unit: Unit) -> bool:
+## `lead_wing`: the rest of its squadron leaves its orders to follow it.
+func enter(team: int, unit: Unit, lead_wing: bool = false) -> bool:
 	if not can_inhabit(unit) or unit.team != team or _units.has(team):
 		return false
 	var brain := PilotBrain.new()
@@ -63,6 +66,8 @@ func enter(team: int, unit: Unit) -> bool:
 	brain.setup(unit)
 	_brains[team] = brain
 	_units[team] = unit
+	if lead_wing and unit.squad != null and unit.squad.squadron:
+		_lead_squadron(unit)
 	unit.orders.clear()
 	unit.navigator.stop()
 	unit.weapon.target = null # No shooting on its own while a player flies it.
@@ -82,6 +87,15 @@ func enter(team: int, unit: Unit) -> bool:
 	if _auto.get(team) != true:
 		_take_controls(team)
 	return true
+
+
+## The other members drop what they were doing (those on a pad take off): idle, they follow `leader`.
+func _lead_squadron(leader: Unit) -> void:
+	leader.squad.led_id = leader.id
+	for id: int in leader.squad.unit_ids:
+		var other: Unit = leader.registry.get_unit(id)
+		if other != null and other != leader:
+			other.orders.clear()
 
 
 ## Whether the unit `team` inhabits is flying on the autopilot.
@@ -188,6 +202,8 @@ func _release(team: int, reason: Release) -> void:
 		unit.explorer.flying_again.disconnect(_on_explorer_flying)
 	unit.died.disconnect(_on_unit_died)
 	unit.full_rate = false
+	if unit.squad != null and unit.squad.led_id == unit.id:
+		unit.squad.led_id = 0
 	unit.movement.end_flight()
 	unit.set_brain(unit.brain)
 	brain.queue_free()

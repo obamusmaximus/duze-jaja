@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://menus/pause_menu.gd" id="1_pause"]
 [ext_resource type="PackedScene" path="res://debug/tuning/tuning_panel.tscn" id="2_tuning"]
+[ext_resource type="Script" path="res://ui/layout/screen_fit.gd" id="3_fit"]
+[ext_resource type="Script" path="res://debug/test_units/test_units_button.gd" id="4_units"]
+[ext_resource type="Script" path="res://menus/trial_button.gd" id="5_trial"]
+[ext_resource type="Script" path="res://debug/terrain_edit/terrain_edit_button.gd" id="6_edit"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -17,13 +21,14 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.051, 0.051, 0.063, 0.7)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="Container" parent="."]
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("3_fit")
 
 [node name="MainPanel" type="PanelContainer" parent="Center"]
 unique_name_in_owner = true
@@ -52,15 +57,39 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "RESUME"
 
+[node name="TrialButton" type="Button" parent="Center/MainPanel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "START MATCH TRIAL"
+script = ExtResource("5_trial")
+
+[node name="TerrainEditButton" type="Button" parent="Center/MainPanel/Margin/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "EDIT TERRAIN"
+script = ExtResource("6_edit")
+
 [node name="OptionsButton" type="Button" parent="Center/MainPanel/Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "OPTIONS"
 
+[node name="ControlsButton" type="Button" parent="Center/MainPanel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CONTROLS"
+
 [node name="TuningButton" type="Button" parent="Center/MainPanel/Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "TUNING (DEBUG)"
+
+[node name="TestUnitsButton" type="Button" parent="Center/MainPanel/Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "TEST UNITS (DEBUG)"
+script = ExtResource("4_units")
 
 [node name="QuitButton" type="Button" parent="Center/MainPanel/Margin/Column"]
 unique_name_in_owner = true
@@ -110,6 +139,32 @@ size_flags_vertical = 1
 max_value = 1.0
 step = 0.05
 value = 1.0
+
+[node name="UiScaleRow" type="HBoxContainer" parent="Center/OptionsPanel/Margin/Column"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/OptionsPanel/Margin/Column/UiScaleRow"]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+text = "UI SCALE"
+
+[node name="UiScaleSlider" type="HSlider" parent="Center/OptionsPanel/Margin/Column/UiScaleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+min_value = 0.6
+max_value = 2.0
+step = 0.05
+value = 1.0
+
+[node name="UiScaleValue" type="Label" parent="Center/OptionsPanel/Margin/Column/UiScaleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+theme_type_variation = &"LabelNumber"
+text = "100%"
+horizontal_alignment = 2
 
 [node name="FullscreenCheck" type="CheckButton" parent="Center/OptionsPanel/Margin/Column"]
 unique_name_in_owner = true

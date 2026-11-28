@@ -14,6 +14,8 @@ signal view_changed(view: View)
 var view: View = View.RTS
 ## Another view has the screen (`hand_over`).
 var held: bool = false
+## The view is kept as it is: the player's view keys do nothing (the preparation phase).
+var locked: bool = false
 
 var _stats: BirdsEyeStats
 var _rts_rig: CameraRig
@@ -41,7 +43,7 @@ func setup(stats: BirdsEyeStats, rts_rig: CameraRig, birds: BirdsEye, light: Wor
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if held or flying():
+	if locked or held or flying():
 		return # Another view has the screen, or a flight finishes first.
 	if event.is_action_pressed(&"toggle_strategy_view"):
 		switch_to(View.RTS if view == View.BIRDS_EYE else View.BIRDS_EYE)

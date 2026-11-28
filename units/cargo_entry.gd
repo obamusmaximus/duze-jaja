@@ -8,6 +8,8 @@ var unit_type: UnitStats
 var health: float
 ## The squad it belongs to (`SquadRegistry`), 0 for none.
 var squad_id: int = 0
+## A replacement guard supply is sending to its squad (`GuardSupply`).
+var supply: bool = false
 
 
 func _init(id: int, type: UnitStats, current_health: float = -1.0) -> void:

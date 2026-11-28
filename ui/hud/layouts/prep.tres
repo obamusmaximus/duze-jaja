@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HudLayout" format=3]
+
+[ext_resource type="Script" path="res://ui/hud/hud_placement.gd" id="1_place"]
+[ext_resource type="Script" path="res://ui/hud/hud_layout.gd" id="2_layout"]
+[ext_resource type="PackedScene" path="res://match/prep/prep_squads_module.tscn" id="3_squads"]
+[ext_resource type="PackedScene" path="res://match/prep/prep_bar_module.tscn" id="4_bar"]
+[ext_resource type="PackedScene" path="res://ui/hud/modules/operations_module.tscn" id="5_operations"]
+
+[sub_resource type="Resource" id="Resource_squads"]
+script = ExtResource("1_place")
+module = ExtResource("3_squads")
+section = 3
+
+[sub_resource type="Resource" id="Resource_bar"]
+script = ExtResource("1_place")
+module = ExtResource("4_bar")
+section = 1
+
+[sub_resource type="Resource" id="Resource_operations"]
+script = ExtResource("1_place")
+module = ExtResource("5_operations")
+section = 5
+
+[resource]
+script = ExtResource("2_layout")
+bands = 0
+sides_first = true
+placements = Array[ExtResource("1_place")]([SubResource("Resource_squads"), SubResource("Resource_bar"), SubResource("Resource_operations")])

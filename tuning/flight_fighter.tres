@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1_stats")
+cruise_speed = 76.0
+brake_drag = 28.0
+steer_turn_response = 0.9

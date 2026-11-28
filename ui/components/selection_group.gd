@@ -13,6 +13,7 @@ var _team: int
 var _portrait := UnitPortrait.new()
 var _name := HudModule.label("", &"LabelHeading")
 var _count := HudModule.label("", &"LabelCaption")
+var _squads := HudModule.label("", &"LabelCaption")
 var _chips := VBoxContainer.new()
 var _grid := GridContainer.new()
 var _cards: Array[SelectionCard] = []
@@ -36,6 +37,8 @@ func setup(selection: Selection, stats: UiStats, team: int) -> void:
 	sheet.add_theme_constant_override(&"separation", UiTokens.UNIT)
 	sheet.add_child(_name)
 	sheet.add_child(_count)
+	_squads.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sheet.add_child(_squads)
 	sheet.add_child(_chips)
 	row.add_child(sheet)
 	add_child(row)
@@ -44,6 +47,7 @@ func setup(selection: Selection, stats: UiStats, team: int) -> void:
 	_grid.add_theme_constant_override(&"v_separation", UiTokens.UNIT)
 	add_child(_grid)
 	_build_cards()
+	_show_squads()
 	_show_main()
 	_selection.main_changed.connect(_show_main)
 
@@ -82,6 +86,24 @@ func _build_cards() -> void:
 			card.double_clicked.connect(_selection.set_units.bind(card.units))
 		_grid.add_child(card)
 		_cards.append(card)
+
+
+## Which squads and squadrons the selected units are in, with how many of each, and how many are in none.
+func _show_squads() -> void:
+	var counts: Dictionary = {}
+	var loose: int = 0
+	for unit: Unit in _selection.units:
+		if unit.squad != null:
+			counts[unit.squad] = int(counts.get(unit.squad, 0)) + 1
+		else:
+			loose += 1
+	var parts := PackedStringArray()
+	for squad: SquadRecord in counts:
+		parts.append("%s ×%d" % [squad.tag(), counts[squad]])
+	if loose > 0 and not parts.is_empty():
+		parts.append("NO SQUAD ×%d" % loose)
+	_squads.text = "  ·  ".join(parts)
+	_squads.visible = not parts.is_empty()
 
 
 func _show_main() -> void:

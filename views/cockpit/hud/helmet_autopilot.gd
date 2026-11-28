@@ -21,9 +21,7 @@ func _draw() -> void:
 
 
 func _hint(at: Vector2, action: StringName, does: String) -> void:
-	var keys: Array[InputEvent] = InputMap.action_get_events(action)
-	if not keys.is_empty():
-		text(at + Vector2(0.0, 66.0), "%s  %s" % [keys[0].as_text().replace(" - Physical", "").to_upper(), does])
+	text(at + Vector2(0.0, 66.0), "%s  %s" % [KeyBindings.short_text(action), does])
 
 
 func _doing() -> String:
@@ -32,6 +30,8 @@ func _doing() -> String:
 	var order: Order = hud.unit.orders.current()
 	if order != null and order.kind == Order.Kind.DELIVER:
 		return "DEPLOYING"
+	if order != null and order.kind == Order.Kind.PICKUP:
+		return "BOARDING"
 	if hud.unit.landing == null: # A jetpack type uses no pads.
 		return ""
 	match hud.unit.landing.phase:

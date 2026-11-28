@@ -66,8 +66,17 @@ static func make_mesh(surfaces: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	for role: int in surfaces:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[role])
-		mesh.surface_set_material(mesh.get_surface_count() - 1, WorldMaterials.ground(role as WorldMaterials.Role))
+		mesh.surface_set_name(mesh.get_surface_count() - 1, str(role))
+	paint(mesh)
 	return mesh
+
+
+## Gives each surface of a `make_mesh()` mesh its role's material (the role is the surface's name, which is saved with
+## a baked mesh; the material isn't).
+static func paint(mesh: ArrayMesh) -> void:
+	for surface: int in mesh.get_surface_count():
+		var role: int = mesh.surface_get_name(surface).to_int()
+		mesh.surface_set_material(surface, WorldMaterials.ground(role as WorldMaterials.Role))
 
 
 static func _triangle(positions: Dictionary, normals: Dictionary, colors: Dictionary, stats: HeightmapStats,

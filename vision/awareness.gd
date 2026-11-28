@@ -37,8 +37,12 @@ func knows(unit: Unit, target: Unit, record: bool = true) -> bool:
 
 ## The deployed Explorer of the unit's team whose base area holds the unit, or null.
 func _base_of(unit: Unit) -> Unit:
-	for base: Unit in _vision.bases_of(unit.team):
-		if base.explorer.covers(unit.global_position):
+	# The list is as of this tick, and views ask after units have been freed.
+	for entry: Variant in _vision.bases_of(unit.team):
+		if not is_instance_valid(entry):
+			continue
+		var base: Unit = entry
+		if base.alive and base.explorer.covers(unit.global_position):
 			return base
 	return null
 

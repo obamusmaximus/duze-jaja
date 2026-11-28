@@ -58,6 +58,14 @@ func spend(team: int, amount: int) -> bool:
 	return true
 
 
+## Sets a bank outright (a match's opening: what is left of the opening budget).
+func set_bank(team: int, amount: int) -> void:
+	if _bank.has(team):
+		_bank[team] = maxi(amount, 0)
+		_fraction[team] = 0.0
+		bank_changed.emit(team)
+
+
 ## Adds credits, up to the bank cap.
 func deposit(team: int, amount: int) -> void:
 	if not _bank.has(team):

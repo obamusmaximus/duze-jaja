@@ -3,6 +3,14 @@ class_name Formation
 ## don't all head for one spot.
 
 
+## The place of the `index`th member of a squadron's V from its leader (0, the leader), flying along `forward`:
+## rows `back` apart, each a further `side` out, left and right by turns.
+static func v_offset(index: int, forward: Vector3, back: float, side: float) -> Vector3:
+	var row: int = (index + 1) / 2
+	var hand: float = -1.0 if index % 2 == 1 else 1.0
+	return -forward * (row * back) + forward.cross(Vector3.UP) * (hand * row * side)
+
+
 ## One destination per unit, in the order of `from` (the units' positions). Rows run across the travel direction,
 ## front row first; the units nearest the goal take the front row, sorted left to right within each row, so paths
 ## cross little.

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_stats")
-speed = 20.0
+speed = 30.0
 strafe_share = 0.5
 reverse_share = 0.4
 acceleration = 6.0

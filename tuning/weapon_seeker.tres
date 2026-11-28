@@ -5,10 +5,9 @@
 
 [resource]
 script = ExtResource("1_stats")
+damage_profile = ExtResource("2_damage")
 projectile = false
 pilot_fire = true
-fire_cue = &"laser_retro"
-hit_cue = &"hit_spark"
-effect_scale = 0.5
 muzzle_flash = false
-damage_profile = ExtResource("2_damage")
+fire_cue = &"laser_retro"
+effect_scale = 0.5

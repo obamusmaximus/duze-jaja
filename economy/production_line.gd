@@ -1,7 +1,8 @@
 class_name ProductionLine
 extends RefCounted
 ## One production line (a mothership bay): a queue of squads, the first one being built. Pure data stepped by
-## `Production` on the fixed tick; a job builds its units one by one into a carryall waiting on a pad.
+## `Production` on the fixed tick; a job builds its units one by one, a squad into a carryall waiting on a pad, a
+## squadron onto free helipads.
 
 class Job:
 	extends RefCounted
@@ -15,16 +16,23 @@ class Job:
 	var built: int = 0
 	## Seconds per build second of a unit (`EconomyStats.build_time_scale`).
 	var scale: float = 1.0
-	## Once the job has started: the carryall it loads (on a pad) and the squad being filled.
+	## Aircraft: no carryall, each one appears on a helipad as it finishes.
+	var squadron: bool = false
+	## A squadron's line is paused because every helipad is taken.
+	var waiting_for_pad: bool = false
+	## Once the job has started: the squad being filled, and the carryall a ground squad is loaded into (on a pad).
+	## A squadron has its record from its first aircraft.
 	var carryall: Carryall
 	var squad: SquadRecord
+	## Guard supply: the squad these are replacements for; null for a new squad.
+	var reinforce: SquadRecord
 	var _unit_left: float = -1.0
 
 	func progress() -> float:
 		return 1.0 - left / maxf(total, 0.001)
 
 	func started() -> bool:
-		return carryall != null
+		return squad != null
 
 	func done() -> bool:
 		return built >= types.size()

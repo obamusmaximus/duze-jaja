@@ -1,6 +1,6 @@
 class_name SquadSpec
 extends RefCounted
-## A squad as plain data: a name, a job and the unit type ids in it. What `produce` orders carry and what a preset
+## A squad (ground units) or squadron (aircraft) as plain data: a name, a job and the unit type ids in it. What `produce` orders carry and what a preset
 ## (`SquadStats`) turns into. Cost and build time are the sum over its units.
 
 enum Job { SCOUT, PATROL, GUARD, COVERT, ASSAULT }
@@ -29,6 +29,12 @@ func types() -> Array[UnitStats]:
 	return out
 
 
+## All aircraft: it is built onto the mothership's helipads and flies itself, instead of riding a carryall.
+func is_squadron() -> bool:
+	var units: Array[UnitStats] = types()
+	return not units.is_empty() and units.all(func(type: UnitStats) -> bool: return type.flying)
+
+
 func cost() -> int:
 	var total: int = 0
 	for type: UnitStats in types():
@@ -44,15 +50,24 @@ func build_seconds(scale: float) -> float:
 	return total * scale
 
 
-## "" if the squad may be built, else why not: empty, an unknown or uncarriable type, or more than the hold allows.
+## "" if it may be built, else why not: empty, an unknown type, ground units mixed with aircraft, a squadron over
+## `squadron_max`, or a squad with an uncarriable type or more than the hold allows.
 func validate(stats: EconomyStats) -> String:
 	if type_ids.is_empty():
 		return "empty squad"
-	var used: float = 0.0
+	var aircraft: int = 0
 	for id: String in type_ids:
 		var type: UnitStats = UnitCatalog.by_id(StringName(id))
 		if type == null:
 			return "unknown type"
+		if type.flying:
+			aircraft += 1
+	if aircraft > 0:
+		if aircraft < type_ids.size():
+			return "aircraft can't join ground units"
+		return "" if aircraft <= stats.squadron_max else "too many aircraft"
+	var used: float = 0.0
+	for type: UnitStats in types():
 		if Cargo.size_of(type) <= 0.0:
 			return "%s can't be carried" % type.display_name
 		used += Cargo.size_of(type)

@@ -7,3 +7,6 @@
 
 # Playtest logs (debug/playtest_log/)
 /playtest_logs/
+
+# Baked maps (levels/map_cache.gd), rebuilt by any run that finds them out of date
+/levels/*/baked/

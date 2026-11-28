@@ -17,7 +17,7 @@ var _list := VBoxContainer.new()
 var _empty := label("NO CARRYALLS LISTED", &"LabelMuted")
 var _lz_button := Button.new()
 var _exfil_button := Button.new()
-var _hint := label("", &"LabelMuted")
+var _hint := label("", &"LabelHint")
 ## Carryall ids and states shown in the list; a different list rebuilds the rows.
 var _shown: Array = []
 var _since_refresh: float = INF
@@ -29,7 +29,7 @@ func _title() -> String:
 
 func _build() -> void:
 	_fleet = get_tree().get_first_node_in_group(&"carryalls") as CarryallFleet
-	content.add_child(label("MARKERS", &"LabelMuted"))
+	content.add_child(SectionCaption.new("MARKERS"))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override(&"h_separation", UiTokens.UNIT)
@@ -37,7 +37,7 @@ func _build() -> void:
 	for kind: MapMarker.Kind in MARKERS:
 		grid.add_child(_tool_button(kind))
 	content.add_child(grid)
-	content.add_child(label("CARRYALLS", &"LabelMuted"))
+	content.add_child(SectionCaption.new("CARRYALLS"))
 	var frame := PanelContainer.new()
 	frame.theme_type_variation = &"PanelHatch"
 	frame.custom_minimum_size.y = UiTokens.px(16)
@@ -92,7 +92,8 @@ func _sync_tools() -> void:
 	for kind: MapMarker.Kind in _marker_buttons:
 		(_marker_buttons[kind] as Button).set_pressed_no_signal(context.tools.armed == kind)
 	if context.tools.armed != -1:
-		_hint.text = ("CLICK THE MAP TO PLACE %s · RIGHT CLICK CANCELS" % MapMarker.kind_label(context.tools.armed as MapMarker.Kind)).to_upper()
+		_hint.text = "Click the map to place %s · %s cancels" % [
+				MapMarker.kind_label(context.tools.armed as MapMarker.Kind), KeyBindings.short_text(&"order_click")]
 	else:
 		_hint.text = ""
 
@@ -167,7 +168,7 @@ func _exfil() -> void:
 	var centre: Vector3 = sum / float(group.size())
 	var carryall: Carryall = _fleet.closest_idle(context.team, centre)
 	if carryall == null:
-		_hint.text = "NO FREE CARRYALL"
+		_hint.text = "No free carryall"
 		return
 	_command_issuer().issue(Order.move(context.team, PackedInt32Array([carryall.unit.id]), centre))
 	_since_refresh = INF

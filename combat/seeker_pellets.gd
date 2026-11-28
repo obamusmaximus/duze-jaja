@@ -4,7 +4,7 @@ extends RefCounted
 ## `homing_delay`, then turns toward its enemy at up to `turn_rate`. Once its enemy is inside its turning circle (out
 ## of reach) it gives up and flies straight on; with `brake_into_turns` it slows into the turn instead, then speeds
 ## back up. One whose enemy is gone flies straight on too. A pellet stops on the ground, the sea, a building or a unit;
-## an enemy it touches takes the weapon's damage (`Shots.strike`); `lifetime` ends it. Stepped by `SeekerShotgun`.
+## a bubble stops it too, at its shell; an enemy it touches takes the weapon's damage (`Shots.strike`); `lifetime` ends it. Stepped by `SeekerShotgun`.
 ## Simulation; `PelletTracers` draws them.
 
 ## The World, Unit and Building layers.
@@ -77,6 +77,11 @@ func _fly(pellet: Pellet, delta: float, space: PhysicsDirectSpaceState3D) -> boo
 	_query.transform = Transform3D(Basis.IDENTITY, pellet.position)
 	_query.motion = motion
 	var fractions: PackedFloat32Array = space.cast_motion(_query)
+	var shell: float = _unit.registry.shield_crossing(pellet.position, pellet.position + motion)
+	if shell < INF and shell <= fractions[1]:
+		pellet.position += motion * shell
+		_unit.registry.shots.shot_hit.emit(pellet.position, stats.weapon, _unit, null)
+		return false
 	if fractions[1] < 1.0:
 		pellet.position += motion * fractions[1]
 		_hit(pellet, space)

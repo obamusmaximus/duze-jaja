@@ -96,6 +96,10 @@ func _apply() -> void:
 	_environment.fog_light_color = haze if stats.sky else UiTokens.WORLD_VOID
 	_environment.tonemap_exposure = stats.exposure
 	_environment.tonemap_white = stats.white
+	# The RTS and first-person grade; the bird's-eye view's copy sets its own (`BirdsEye`).
+	_environment.adjustment_enabled = true
+	_environment.adjustment_contrast = stats.contrast
+	_environment.adjustment_saturation = stats.saturation
 	applied.emit()
 
 

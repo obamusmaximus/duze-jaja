@@ -3,23 +3,28 @@ extends Node
 ## Debug: the heightmap authoring loop (`docs/mechanics/heightmap.md`, "Authoring"). Watches the source PNG and, when it
 ## is saved, re-imports it into the level's `TerrainHeights` in place; only the chunks whose samples changed rebuild.
 ## `debug_heightmap_reload` re-imports by hand, `debug_heightmap_save` writes the current heights (brush edits
-## included) back to the PNG, `debug_reference_layer` writes the Krita reference layer (`ReferenceLayer`). A PNG of a different size is refused: restart the level for that.
+## included) back to the PNG, `debug_reference_layer` writes the Krita reference layers (`ReferenceLayer`). A PNG of a different size is refused: restart the level for that.
 
 signal reloaded(area: Rect2)
 
-## File name `debug_reference_layer` writes the Krita reference layer under (next to the heightmap PNG; never imported).
-const REFERENCE_FILE: String = "reference_layer.png"
-const BATTLEFIELD: BattlefieldStats = preload("res://tuning/battlefield_default.tres")
+## Folder, next to the heightmap PNG, that `debug_reference_layer` writes the Krita reference layers into. It holds a
+## `.gdignore`, so Godot never imports what is in it.
+const REFERENCE_FOLDER: String = "painting"
 const MOTHERSHIP: MothershipStats = preload("res://tuning/mothership_default.tres")
 
 var _heights: TerrainHeights
 var _chunks: TerrainChunks
 var _stats: HeightmapStats
+var _battlefield: BattlefieldStats
+var _plan: LevelPlan
 var _mtime: int = 0
 var _since_poll: float = 0.0
 
 
-func setup(heights: TerrainHeights, chunks: TerrainChunks, stats: HeightmapStats) -> void:
+func setup(heights: TerrainHeights, chunks: TerrainChunks, stats: HeightmapStats, battlefield: BattlefieldStats,
+		plan: LevelPlan) -> void:
+	_battlefield = battlefield
+	_plan = plan
 	_heights = heights
 	_chunks = chunks
 	_stats = stats
@@ -41,9 +46,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_heightmap_reload"):
 		reload()
 	elif event.is_action_pressed(&"debug_reference_layer"):
-		var path: String = _stats.source_path.get_base_dir().path_join(REFERENCE_FILE)
-		var error: Error = ReferenceLayer.save(_heights, BATTLEFIELD, MOTHERSHIP, path)
-		print("Krita reference layer saved to %s (%s)" % [path, error_string(error)])
+		var folder: String = _stats.source_path.get_base_dir().path_join(REFERENCE_FOLDER)
+		var error: Error = ReferenceLayer.save(_heights, _battlefield, MOTHERSHIP, _plan, folder)
+		print("Krita reference layers saved to %s (%s)" % [folder, error_string(error)])
 	elif event.is_action_pressed(&"debug_heightmap_save"):
 		var error: Error = HeightmapImport.save_file(_heights, _stats.source_path)
 		_mtime = FileAccess.get_modified_time(_stats.source_path)
@@ -61,21 +66,34 @@ func reload() -> Rect2:
 		return Rect2()
 	var scaled: bool = not is_equal_approx(fresh.min_height, _heights.min_height) \
 			or not is_equal_approx(fresh.height_range, _heights.height_range)
-	var first: Vector2i = _heights.samples
-	var last := Vector2i(-1, -1)
-	for i: int in _heights.samples.x * _heights.samples.y:
-		if fresh.data.decode_u16(i * 2) != _heights.data.decode_u16(i * 2):
-			var at := Vector2i(i % _heights.samples.x, i / _heights.samples.x)
-			first = first.min(at)
-			last = last.max(at)
-	if last.x < 0 and not scaled:
+	var changed: Rect2i = _changed_samples(_heights.data, fresh.data, _heights.samples)
+	if not changed.has_area() and not scaled:
 		return Rect2()
 	_heights.min_height = fresh.min_height
 	_heights.height_range = fresh.height_range
 	_heights.data = fresh.data
 	var area: Rect2 = _heights.bounds()
 	if not scaled:
-		area = Rect2(_heights.origin + Vector2(first) * _heights.spacing, Vector2(last - first) * _heights.spacing)
+		area = Rect2(_heights.origin + Vector2(changed.position) * _heights.spacing,
+				Vector2(changed.size - Vector2i.ONE) * _heights.spacing)
 	_chunks.changed(area)
 	reloaded.emit(area)
 	return area
+
+
+## The box of samples that differ between two 16-bit maps of `samples` (empty for none). Whole rows are compared first,
+## so only edited rows are walked sample by sample.
+static func _changed_samples(old: PackedByteArray, fresh: PackedByteArray, samples: Vector2i) -> Rect2i:
+	var first: Vector2i = samples
+	var last := Vector2i(-1, -1)
+	var stride: int = samples.x * 2
+	for y: int in samples.y:
+		var a: PackedByteArray = old.slice(y * stride, (y + 1) * stride)
+		var b: PackedByteArray = fresh.slice(y * stride, (y + 1) * stride)
+		if a == b:
+			continue
+		for x: int in samples.x:
+			if a.decode_u16(x * 2) != b.decode_u16(x * 2):
+				first = first.min(Vector2i(x, y))
+				last = last.max(Vector2i(x, y))
+	return Rect2i(first, last - first + Vector2i.ONE) if last.x >= 0 else Rect2i()

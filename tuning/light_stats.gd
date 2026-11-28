@@ -70,3 +70,10 @@ extends Resource
 @export_range(0.2, 3.0, 0.05) var exposure: float = 0.75
 ## The brightness that maps to pure white (filmic tonemap). Higher keeps more detail in bright surfaces.
 @export_range(1.0, 16.0, 0.5) var white: float = 4.0
+
+@export_group("Grade")
+## Contrast of the RTS and first-person views, set to match the depth of colour in the bird's-eye view, which has
+## its own grade (`BirdsEyeStats`). Higher deepens the darks. 1 is ungraded.
+@export_range(0.5, 2.0, 0.01) var contrast: float = 1.25
+## Colour saturation of the same two views. 1 is ungraded.
+@export_range(0.0, 2.0, 0.01) var saturation: float = 1.35

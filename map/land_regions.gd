@@ -35,6 +35,14 @@ func label_all(walkable: PackedByteArray, size: Vector2i) -> void:
 		step(1 << 30)
 
 
+## Takes saved labels instead of labelling.
+func restore(saved: PackedInt32Array, saved_count: int, size: Vector2i) -> void:
+	_size = size
+	labels = saved
+	count = saved_count
+	running = false
+
+
 ## Starts a relabel from a snapshot of `walkable` (any pass in progress is dropped).
 func restart(walkable: PackedByteArray, size: Vector2i) -> void:
 	_size = size

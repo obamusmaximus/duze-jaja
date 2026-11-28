@@ -1,7 +1,7 @@
 class_name CockpitView
 extends Node3D
 ## View side: the first-person view of the unit the local player inhabits (`docs/mechanics/cockpit.md`). `inhabit`
-## (J) asks the `CommandIssuer` for the one selected unit, or to leave. Everything else follows the seat signals, so
+## (J) asks the `CommandIssuer` for the one selected unit (or a selected squadron's leader), or to leave. Everything else follows the seat signals, so
 ## leaving, dying and being removed all end the same way: it flies the camera into the cockpit and back out to the
 ## RTS view where the unit was, takes the other views and their input away through the `ViewSwitcher`, and starts and
 ## stops `PilotControls`. The camera sits at the unit's cockpit mount and turns with the airframe.
@@ -95,9 +95,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _issuer.seats.unit_id_of(_team) != 0:
 		_issuer.issue(Order.leave(_team))
 	elif state == State.OFF and not _views.flying():
-		var picked: Array[Unit] = _selection.units
-		if picked.size() != 1 or not _issuer.issue(Order.inhabit(_team, picked[0].id)):
+		if not _take_selection():
 			Sfx.play_ui(&"ui_error")
+
+
+## The one selected unit, flown alone; or, of a selected squadron, its leader with the rest following.
+func _take_selection() -> bool:
+	var picked: Array[Unit] = _selection.units
+	if picked.size() == 1:
+		return _issuer.issue(Order.inhabit(_team, picked[0].id))
+	var leader: Unit = SquadronWing.to_fly(picked, _issuer.seats)
+	return leader != null and _issuer.issue(Order.inhabit(_team, leader.id, true))
 
 
 func _process(delta: float) -> void:

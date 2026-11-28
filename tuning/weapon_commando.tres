@@ -7,8 +7,8 @@
 script = ExtResource("1_stats")
 max_range = 14.0
 cooldown = 1.2
+damage_profile = ExtResource("2_damage")
 fire_arc_deg = 45.0
 projectile = false
 fire_cue = &"laser_retro"
 hit_cue = &"hit_heavy"
-damage_profile = ExtResource("2_damage")

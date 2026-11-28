@@ -115,7 +115,7 @@ func integrate(delta: float) -> void:
 ## its first-person kit, from where it hovers.
 func start_flight(input: PilotInput) -> void:
 	if autopilot:
-		flight = PilotFlight.new(_body, input, autopilot.velocity, autopilot.orientation())
+		flight = PilotFlight.new(_body, input, autopilot.velocity, autopilot.orientation(), autopilot.in_jet_mode())
 	elif _body.jetpack != null:
 		_body.jetpack.reset()
 		_flat = Vector3.ZERO

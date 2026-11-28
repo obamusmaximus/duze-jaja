@@ -3,6 +3,10 @@ extends Node3D
 ## The base of a playable level: wires the match (map grid, paths, units, shots, command issuer) and the local
 ## player's RTS view (camera rig, selection, controls, shot view). `AtollLevel` builds on it.
 
+## The level is whole: its map, units and views exist and the match is running. A level that loads over several frames
+## emits it after its last step; wait for it (or `is_loaded`) before using a level you added.
+signal loaded
+
 ## The team the local player commands.
 const PLAYER_TEAM: int = 0
 const VISION_STATS: VisionStats = preload("res://tuning/vision_default.tres")
@@ -18,6 +22,7 @@ const VISION_STATS: VisionStats = preload("res://tuning/vision_default.tres")
 
 ## Detection: what each team knows of its enemies. Made once the map is built.
 var vision: Vision
+var is_loaded: bool = false
 ## What of the enemy the local player's views draw. Made with `vision`.
 var fog: FogView
 ## The ground the local player's team watches (null on a level without heightmap terrain).
@@ -72,6 +77,12 @@ func _ready() -> void:
 	if ambient_cue != &"":
 		Sfx.start_ambient(ambient_cue)
 		tree_exiting.connect(Sfx.stop_ambient)
+
+
+## Call once, at the end of the level's `_ready`.
+func _finish_loading() -> void:
+	is_loaded = true
+	loaded.emit()
 
 
 ## The player's team's coverage over the heightmap and its drawing on the ground, and its last-known marks. Needs `TerrainChunks`, whose chunk

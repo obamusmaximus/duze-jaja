@@ -5,4 +5,3 @@
 [resource]
 script = ExtResource("1_stats")
 hover_height = 14.0
-align_speed = 7.0

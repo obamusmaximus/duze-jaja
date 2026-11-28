@@ -43,7 +43,7 @@ func _build() -> void:
 	cancel.pressed.connect(func() -> void: _send(Order.cancel_explorer(context.team)))
 	_progress_row.add_child(cancel)
 	content.add_child(_progress_row)
-	content.add_child(label("HOLD", &"LabelMuted"))
+	content.add_child(SectionCaption.new("HOLD"))
 	content.add_child(_hold_label)
 	_hold_bar.warn_when_low = false
 	_hold_bar.fill_color = UiTokens.team_color(context.team)

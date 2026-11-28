@@ -94,8 +94,10 @@ func wanted_velocity(delta: float) -> Vector3:
 	var to_goal: Vector3 = _flat(goal - position)
 	var distance: float = to_goal.length()
 	var wing: FlightAutopilot = _unit.movement.autopilot
-	if wing != null and wing.is_fixed_wing():
+	if wing != null and wing.is_plane():
 		return _fly_over(wing, distance)
+	if wing != null and wing.in_jet_mode():
+		return wing.approach(goal) # It drops to the hover well before arriving (`FlightAutopilot.travel`).
 	if distance <= _reach:
 		_arrive()
 		return Vector3.ZERO

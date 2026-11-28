@@ -18,6 +18,8 @@ var paths: PathService
 var shots: Shots
 ## Detection and awareness (`vision.md`); null in a match without it, where every unit knows every enemy.
 var vision: Vision
+## The capture points, whose bubbles block fire; null on a level without them.
+var captures: CapturePoints
 
 var _next_id: int = 1
 var _tick: int = 0
@@ -124,3 +126,13 @@ func _forget(unit: Unit) -> void:
 	_by_id.erase(unit.id)
 	_units.erase(unit)
 	unit_removed.emit(unit)
+
+
+## How far along the line from `from` to `to` (0 to 1) a bubble blocks a shot, or INF if the way is open.
+func shield_crossing(from: Vector3, to: Vector3) -> float:
+	return captures.shot_crossing(from, to) if captures != null else INF
+
+
+## Whether a bubble stands between `from` and `to`.
+func is_shielded(from: Vector3, to: Vector3) -> bool:
+	return shield_crossing(from, to) < INF

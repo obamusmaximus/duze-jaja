@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitStats" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="UnitStats" format=3]
 
 [ext_resource type="Script" path="res://tuning/unit_stats.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://tuning/weapon_beam.tres" id="2_weapon"]
@@ -11,31 +11,35 @@
 script = ExtResource("1_stats")
 display_name = "Fighter"
 icon = ExtResource("4_icon")
-speed = 32.0
+speed = 64.0
 turn_rate = 75.0
 radius = 1.5
 height = 1.0
 flying = true
-cargo_class = 3
-cargo_size = 5.0
 flight_style = 1
-flight_acceleration = 10.0
-flight_min_speed = 18.0
+flight_acceleration = 18.0
+flight_min_speed = 30.0
+flight_arrive_radius = 16.0
+flight_orbit_radius = 60.0
+flight_max_bank_deg = 70.0
+flight_pass_break_distance = 20.0
+flight_pass_distance = 110.0
 flight_height = 28.0
 flight_min_clearance = 8.0
-flight_climb_rate = 14.0
-flight_max_bank_deg = 70.0
-model = ExtResource("3_model")
+flight_climb_rate = 24.0
 flight_model = ExtResource("5_flight")
 ability = ExtResource("6_ability")
+cargo_class = 3
+cargo_size = 5.0
+cost = 10
+build_time = 0.5
+model = ExtResource("3_model")
 model_scale = 1.9
-max_health = 100.0
+sensor_range = 90.0
+signature = 2.0
+armor = 3
 anti_air = true
 weapon = ExtResource("2_weapon")
 sight_range = 40.0
 leash_distance = 90.0
-armor = 3
-cost = 350
-build_time = 30.0
-sensor_range = 90.0
-signature = 2.0
+ai_strength = 150.0

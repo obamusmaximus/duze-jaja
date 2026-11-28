@@ -1,18 +1,18 @@
 class_name HudReveal
 extends RefCounted
-## The glitch trace of one HUD module (`hud_reveal.gdshader`): while it runs, the module and everything in it share
+## The glitch trace of one HUD module, or of the loading screen (`hud_reveal.gdshader`): while it runs, the module and everything in it share
 ## one shader material; whole, the material comes off so the settled HUD costs nothing; gone, the module is hidden
 ## (no room taken, no clicks). `HudSwap` drives `set_progress`.
 
 const SHADER: Shader = preload("res://ui/hud/hud_reveal.gdshader")
 
-var module: HudModule
+var module: Control
 var progress: float = 1.0
 var _material := ShaderMaterial.new()
 
 
 ## `side` is the screen edge the module is bound to (`SIDE_LEFT`, `SIDE_TOP`, `SIDE_RIGHT`, `SIDE_BOTTOM`).
-func _init(of: HudModule, side: Side) -> void:
+func _init(of: Control, side: Side) -> void:
 	module = of
 	_material.shader = SHADER
 	_material.set_shader_parameter(&"side", int(side))
@@ -26,6 +26,14 @@ func apply_stats(stats: UiStats) -> void:
 	_material.set_shader_parameter(&"jitter", stats.glitch_jitter)
 	_material.set_shader_parameter(&"head", stats.glitch_head)
 	_material.set_shader_parameter(&"flicker_rate", stats.glitch_flicker_rate)
+
+
+## Overrides the trace's shape, for a cover bigger than a HUD module (the loading screen).
+func set_trace(cell: Vector2, band: float, jitter: float, head: float) -> void:
+	_material.set_shader_parameter(&"cell", cell)
+	_material.set_shader_parameter(&"band", band)
+	_material.set_shader_parameter(&"jitter", jitter)
+	_material.set_shader_parameter(&"head", head)
 
 
 func set_progress(value: float) -> void:

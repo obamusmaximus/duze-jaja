@@ -14,12 +14,13 @@ const TUNING_DIR: String = "res://tuning/"
 ## Tab name to the stats classes shown on it.
 const TABS: Dictionary = {
 	"Camera": ["CameraStats", "CockpitStats"],
-	"Units": ["UnitStats", "WeaponStats", "DamageProfile", "BoostStats", "DeployStats", "FlightModeStats", "OrderStats", "CargoStats", "CarryallStats", "AirfieldStats", "PadStats", "ExplorerStats", "EconomyStats", "VisionStats"],
+	"Units": ["UnitStats", "WeaponStats", "DamageProfile", "BoostStats", "DeployStats", "FlightModeStats", "OrderStats", "OperationStats", "CargoStats", "CarryallStats", "AirfieldStats", "PadStats", "ExplorerStats", "EconomyStats", "MatchStats", "VisionStats"],
 	"Flight": ["FlightStats", "HoverStats", "HelmetHudStats"],
 	"Commando": ["JetpackStats", "SeekerShotgunStats", "TrackingStats", "JetHudStats"],
-	"Map": ["BattlefieldStats", "MothershipStats", "MapStats", "BirdsEyeStats", "HeightmapStats", "WaterStats", "WorldLookStats", "LightStats", "LampStats"],
+	"Map": ["BattlefieldStats", "CaptureStats", "MothershipStats", "MapStats", "BirdsEyeStats", "HeightmapStats", "WaterStats", "WorldLookStats", "LightStats", "LampStats"],
 	"Audio": ["AudioStats", "FlightSoundStats", "SfxCue", "FxStats"],
-	"Controls": ["PlayerControlStats", "StrategyControlStats", "UiStats"],
+	"Controls": ["PlayerControlStats", "StrategyControlStats", "OperationMapStats", "UiStats"],
+	"AI": ["AiStats"],
 	"Debug": ["PlaytestLogStats", "TimeScaleStats"],
 }
 ## Share of the viewport the panel takes, and the width below which the preview column is dropped.
@@ -42,6 +43,9 @@ func _ready() -> void:
 	_save_button.pressed.connect(_on_save_pressed)
 	_reset_button.pressed.connect(_on_reset_pressed)
 	_back_button.pressed.connect(back_pressed.emit)
+	get_viewport().size_changed.connect(func() -> void:
+		if visible:
+			fit_to_screen())
 
 
 ## Shows the panel, building the tabs the first time.

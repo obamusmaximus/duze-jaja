@@ -3,17 +3,18 @@
 The one place that says what the next session builds. It stays and is updated in place: when a step lands, tick it in its plan and move **Next step** below on. A new session starting work reads this, then the plan step it names, and nothing else from the plans.
 
 ## Next step
-**`match_flow.md` step 4: capture points and base areas** (still a one-line sketch: write it out with the user before building). Steps 1 to 3 and 5 (Vision v1: detection, awareness, known-only drawing, coverage overlay, last known) are done.
+**`match_trial.md` step 9: AI against AI** (step 8, the AI commander, is built: `ai_commander.md`). The user moved this plan ahead of the optimization work. After the plan: `optimization.md`, then `match_flow.md` step 4 (base areas, written out with the user first).
 
 ## Plans, in order
 | Plan | State |
 |---|---|
 | `groundwork.md` | Done. |
-| `battlefield.md` | Steps 0 to 10 done; step 11 (full-scale check) left, to run when there is a full match to check. |
+| `battlefield.md` | Done (step 11 run as a scripted stress test). |
+| `match_trial.md` | Active: a whole match against an AI commander. |
+| `optimization.md` | Waiting: what the stress test found, four steps. |
 | `explorer.md` | Done (built out of order at the user's request): the Explorer, flying forward base. |
 | `flight.md` | Done: air layer, inhabit (J), first-person flight model and HUD, unit abilities (F). |
-| `match_flow.md` | Active: the match-flow build order; next is step 4 (capture points). |
-| `threading.md` | Steps 1 and 2 done: the build chains run side by side. Step 3 (loading screen) only if the user asks. |
+| `match_flow.md` | Waiting: the match-flow build order; next is the rest of step 4 (base areas). |
 
 ## After the active plan
 Candidates are listed at the end of each plan ("After this plan") and in `backlog.md`. Pick the next plan with the user before writing it.

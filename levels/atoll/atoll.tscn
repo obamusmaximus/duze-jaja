@@ -32,6 +32,7 @@
 [ext_resource type="Script" path="res://map/map_grid.gd" id="map"]
 [ext_resource type="Script" path="res://units/unit_registry.gd" id="registry"]
 [ext_resource type="Script" path="res://debug/vision_view/vision_view.gd" id="debug_vision"]
+[ext_resource type="Script" path="res://debug/ai_view/ai_view.gd" id="debug_ai"]
 
 [node name="Atoll" type="Node3D"]
 script = ExtResource("level")
@@ -91,6 +92,9 @@ script = ExtResource("grid_view")
 [node name="DebugVisionView" type="Node3D" parent="."]
 script = ExtResource("debug_vision")
 
+[node name="DebugAiView" type="CanvasLayer" parent="."]
+script = ExtResource("debug_ai")
+
 [node name="Units" type="Node3D" parent="."]
 script = ExtResource("registry")
 
@@ -106,6 +110,7 @@ stats = ExtResource("order_stats")
 [node name="Hud" parent="." instance=ExtResource("hud")]
 
 [node name="BattlefieldReadout" type="CanvasLayer" parent="."]
+visible = false
 script = ExtResource("readout")
 stats = ExtResource("bf_stats")
 

@@ -12,6 +12,7 @@ class SquadSum:
 	var position_sum := Vector3.ZERO
 	var team: int = 0
 	var ids := PackedInt32Array()
+	var tag: String = ""
 	var level: float = 0.0
 	var known: bool = false
 
@@ -26,6 +27,8 @@ var levels := PackedFloat32Array()
 var knowns: Array[bool] = []
 ## The unit ids behind each figure (one for a unit or carryall, the members for a squad, none for a mothership).
 var members: Array[PackedInt32Array] = []
+## A squad or squadron figure's name ("SQD 3", "SQN 4"); empty for any other figure.
+var tags: PackedStringArray = PackedStringArray()
 
 
 func size() -> int:
@@ -40,6 +43,7 @@ func collect(units: UnitRegistry, tree: SceneTree) -> void:
 	levels.clear()
 	knowns.clear()
 	members.clear()
+	tags.clear()
 	if units == null:
 		return
 	## Squad id to its `SquadSum`.
@@ -55,6 +59,7 @@ func collect(units: UnitRegistry, tree: SceneTree) -> void:
 			if sum == null:
 				sum = SquadSum.new()
 				sum.team = unit.team
+				sum.tag = unit.squad.short_tag() if unit.squad != null else ""
 				sums[unit.squad_id] = sum
 			sum.ids.append(unit.id)
 			sum.position_sum += unit.global_position
@@ -64,14 +69,16 @@ func collect(units: UnitRegistry, tree: SceneTree) -> void:
 			_add(unit.global_position, Kind.UNIT, unit.team, 1, PackedInt32Array([unit.id]), unit.view_level, unit.in_view)
 	for sum: SquadSum in sums.values():
 		_add(sum.position_sum / float(sum.ids.size()), Kind.SQUAD, sum.team, sum.ids.size(), sum.ids, sum.level,
-				sum.known)
+				sum.known, sum.tag)
 	for node: Node in tree.get_nodes_in_group(&"motherships"):
 		var ship := node as Mothership
 		if ship != null:
 			_add(ship.global_position, Kind.MOTHERSHIP, ship.team, 1, PackedInt32Array(), 1.0, true)
 
 
-func _add(at: Vector3, kind: Kind, team: int, count: int, ids: PackedInt32Array, level: float, known: bool) -> void:
+func _add(at: Vector3, kind: Kind, team: int, count: int, ids: PackedInt32Array, level: float, known: bool,
+		tag: String = "") -> void:
+	tags.append(tag)
 	levels.append(level)
 	knowns.append(known)
 	members.append(ids)

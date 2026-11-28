@@ -14,7 +14,7 @@ var _tint_noise := FastNoiseLite.new()
 func setup(heights: TerrainHeights, stats: HeightmapStats) -> void:
 	_heights = heights
 	_stats = stats
-	_colors.resize(heights.samples.x * heights.samples.y)
+	_colors = PackedColorArray() # Made on the first bake: a baked map needs none until the ground changes.
 	_tint_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_tint_noise.fractal_octaves = 2
 	_tint_noise.seed = 11
@@ -31,6 +31,8 @@ func color_at(ix: int, iz: int) -> Color:
 
 ## Bakes the samples `area` (inclusive sample indices) from the current heights.
 func bake(area: Rect2i) -> void:
+	if _colors.is_empty():
+		_colors.resize(_heights.samples.x * _heights.samples.y)
 	for z: int in area.size.y:
 		for x: int in area.size.x:
 			var ix: int = area.position.x + x

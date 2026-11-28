@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitStats" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="UnitStats" format=3]
 
 [ext_resource type="Script" path="res://tuning/unit_stats.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://tuning/weapon_beam.tres" id="2_weapon"]
@@ -17,26 +17,27 @@ turn_rate = 140.0
 radius = 1.8
 height = 1.4
 flying = true
-cargo_class = 3
-cargo_size = 5.0
 flight_acceleration = 8.0
+jet_speed = 55.5
+flight_max_bank_deg = 30.0
 flight_height = 18.0
 flight_min_clearance = 6.0
 flight_climb_rate = 8.0
-flight_max_bank_deg = 30.0
-model = ExtResource("3_model")
 flight_model = ExtResource("5_flight")
-model_scale = 2.3
-max_health = 100.0
-weapon = ExtResource("2_weapon")
-sight_range = 28.0
 hover_flight = ExtResource("7_hover")
 ability = ExtResource("8_ability")
-armor = 3
-anti_air = true
-aim_tilt_deg = 45.0
-pilot_turret = true
+cargo_class = 3
+cargo_size = 5.0
 cost = 350
 build_time = 30.0
+model = ExtResource("3_model")
+model_scale = 2.3
 sensor_range = 80.0
 signature = 1.8
+armor = 3
+aim_tilt_deg = 45.0
+pilot_turret = true
+anti_air = true
+weapon = ExtResource("2_weapon")
+sight_range = 28.0
+ai_strength = 350.0

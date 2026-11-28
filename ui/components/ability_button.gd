@@ -18,7 +18,7 @@ func _init(cell_units: int) -> void:
 	_cell.custom_minimum_size = Vector2.ONE * UiTokens.px(cell_units)
 	_cell.focus_mode = Control.FOCUS_NONE
 	_cell.toggle_mode = true
-	_cell.text = "F"
+	_cell.clip_text = true
 	# Pressed state is set from `refresh`, not by the click.
 	_cell.pressed.connect(func() -> void:
 		_cell.set_pressed_no_signal(not _cell.button_pressed)
@@ -43,6 +43,7 @@ func refresh(units: Array[Unit], armed: bool) -> void:
 	visible = status != null
 	if status == null:
 		return
+	_cell.text = KeyBindings.short_text(&"unit_ability")
 	_name.text = status.stats.display_name.to_upper()
 	var words: String = status.text()
 	if armed:

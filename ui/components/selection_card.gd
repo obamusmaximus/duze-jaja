@@ -1,7 +1,7 @@
 class_name SelectionCard
 extends PanelContainer
 ## One bone card in the selection panel's grid. A type card: team stripe, type name, count and the type's combined
-## health. A unit card: the type's icon and that unit's health. An overflow card: "+N". The main type's card is ringed
+## health. A unit card: the type's icon, that unit's squad and its health. An overflow card: "+N". The main type's card is ringed
 ## orange (`PanelLightMain`). Reports clicks upward; it changes nothing itself.
 
 signal clicked
@@ -33,9 +33,17 @@ func _init(of_type: UnitStats, of_units: Array[Unit], team: int, side: int, per_
 		return
 	column.add_child(_stripe(UiTokens.team_color(team)))
 	if per_unit:
+		var face := HBoxContainer.new() # The icon, with the unit's squad beside it: the cards are too low to stack them.
+		face.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var icon := UnitIcon.new(type, UiTokens.BLACK)
-		icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		column.add_child(icon)
+		icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		face.add_child(icon)
+		if units[0].squad != null:
+			var squad_label := HudModule.label(units[0].squad.short_tag(), &"LabelCaptionDark")
+			squad_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			face.add_child(squad_label)
+		column.add_child(face)
 	else:
 		var name_label := HudModule.label(type.display_name.to_upper(), &"LabelCaptionDark")
 		name_label.clip_text = true

@@ -18,6 +18,8 @@ func _run() -> void:
 	await process_frame # Autoloads register.
 	var level: Node = (load(LEVEL) as PackedScene).instantiate()
 	root.add_child(level)
+	if not level.get(&"is_loaded"):
+		await level.loaded
 	for i: int in 60:
 		await physics_frame
 	var registry: UnitRegistry = level.get_node("Units")

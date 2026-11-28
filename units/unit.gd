@@ -31,6 +31,8 @@ var crash_cause: FlightCrash.Cause = FlightCrash.Cause.NONE
 var hover_height: float = 0.0
 ## The squad this unit belongs to (`SquadRegistry`); 0 for none.
 var squad_id: int = 0
+## That squad's record, which carries what its members are fighting; set with `squad_id` by the `SquadRegistry`.
+var squad: SquadRecord
 ## The type's ability and its charges (`stats.ability`); null for a type without one.
 var ability: UnitAbility
 ## Set by a running ability (1: none): the flight model's thrust, and the autopilot's top speed and acceleration.
@@ -99,6 +101,7 @@ func setup(new_id: int, unit_registry: UnitRegistry) -> void:
 	_apply_size()
 	stats.changed.connect(_apply_size)
 	health.damaged.connect(targeting.note_attacker)
+	health.damaged.connect(_report_attacker)
 	health.died.connect(die)
 
 
@@ -122,6 +125,14 @@ func think(delta: float) -> void:
 			weapon.cool(delta) # No firing under the afterburner.
 			return
 	weapon.step(delta)
+	if squad != null and weapon.target != null and weapon.target.alive and weapon.in_range(weapon.target):
+		squad.report_engaged(weapon.target.id)
+
+
+## Being hit is a fight the whole squad hears of.
+func _report_attacker(_amount: float, source_id: int) -> void:
+	if squad != null and source_id != 0:
+		squad.report_engaged(source_id)
 
 
 ## Hands movement to another brain (direct control); `set_brain(brain)` gives it back to the orders.
@@ -178,9 +189,10 @@ func hovers() -> bool:
 	return stats.flying or stats.jetpack != null
 
 
-## Whether this unit may target `other` at all: an enemy, and in the air only if this unit is anti-air.
+## Whether this unit may target `other` at all: an enemy, in the air only if this unit is anti-air, and on the ground
+## only if its type attacks ground units.
 func can_attack(other: Unit) -> bool:
-	return other != null and other.team != team and (not other.is_flying() or stats.anti_air)
+	return other != null and other.team != team and (stats.anti_air if other.is_flying() else stats.attacks_ground)
 
 
 ## The spot on the ground (or sea) under the unit; for a ground unit its position. A flyer's plate and ring sit here.
@@ -219,6 +231,16 @@ func crash(cause: FlightCrash.Cause) -> void:
 	if alive:
 		crash_cause = cause
 		die()
+
+
+## Taken aboard a hold: it leaves the match to ride on as data (`CargoEntry`). Not a death.
+func stow() -> void:
+	if not alive:
+		return
+	alive = false
+	collision_layer = 0
+	hide()
+	queue_free()
 
 
 func die(killer_id: int = 0) -> void:

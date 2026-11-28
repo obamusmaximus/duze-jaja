@@ -5,5 +5,3 @@
 [resource]
 script = ExtResource("1_stats")
 fire_cue = &"laser_retro"
-hit_cue = &"hit_spark"
-effect_scale = 1.0

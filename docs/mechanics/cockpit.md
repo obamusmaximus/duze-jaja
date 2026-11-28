@@ -6,7 +6,7 @@ The view of the unit the player inhabits. Design: `GAME_DESIGN.md` ("Flight", "V
 
 ## How it works
 - **View only.** `CockpitView` changes the game only through orders (`inhabit`, `leave`) and `CommandIssuer.pilot()`.
-- **J (`inhabit`)** takes the one selected unit from the RTS or bird's-eye view, or leaves. It does nothing during a V flight. More or fewer than one selected unit, or a refused order, plays the error cue.
+- **J (`inhabit`)** takes the one selected unit, or the leader of a selected squadron with the rest following (`units.md`, "Squads and squadrons"), from the RTS or bird's-eye view, or leaves. It does nothing during a V flight. Any other selection, or a refused order, plays the error cue.
 - **Everything follows the seat signals,** so J, death and removal end the same way, and an order issued by anything else opens the view too. States: off, entering, in, leaving. J while leaving does nothing.
 - **The switch** is its own `ViewTransition`, from an **anchor camera** (a still copy of whatever is on screen, with its environment) to the moving cockpit camera, or on the way out to the RTS camera. So it never snaps, from the bird's-eye view or when interrupted. Out lands in the RTS view centred on the ground under the unit, keeping the RTS yaw.
 - **`ViewSwitcher.hand_over()`** turns every rig and `RtsPlayer` off, reports the view as RTS (the strategy controls close), ignores V and B until `take_back()`, and keeps the far sea up for the horizon. Camera, selection, control groups, orders and health bars are off with it; half-made gestures and an armed attack-move are dropped.

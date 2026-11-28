@@ -56,6 +56,20 @@ func finish() -> void:
 	texture = ImageTexture.create_from_image(_image)
 
 
+## Instead of `compute()`: takes a saved map's texels (after `prepare()`; call `finish()` next). False if they aren't
+## this field's size.
+func restore(texels: PackedByteArray) -> bool:
+	if texels.size() != size.x * size.y * 8: # Two floats a texel.
+		return false
+	_image = Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGF, texels)
+	return true
+
+
+## The baked image's raw bytes, for a saved map.
+func texels() -> PackedByteArray:
+	return _image.get_data()
+
+
 ## Notes that the ground under `area` (world x, z) changed; the re-bake follows once changes stop.
 func mark_changed(area: Rect2) -> void:
 	_dirty = area if _dirty_for < 0.0 else _dirty.merge(area)

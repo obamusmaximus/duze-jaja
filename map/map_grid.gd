@@ -71,6 +71,51 @@ func build(area: Rect2) -> void:
 ## may run on a worker thread (after `TerrainHeights.prepare()`); then nothing else may touch the grid until it returns.
 ## The grid stays unbuilt until `publish()`.
 func compute(area: Rect2) -> void:
+	_begin(area)
+	var all := Rect2i(Vector2i.ZERO, size)
+	_computed_obstacles = _obstacles.size()
+	_sample(all)
+	_refresh(all)
+	regions.label_all(_walkable, size)
+
+
+## Instead of `compute()`: takes a saved map's grid, built from the same ground and settings (`MapCache` checks). Call
+## `publish()` next.
+func restore(bake: MapBake) -> void:
+	_begin(bake.grid_bounds)
+	_computed_obstacles = 0 # A saved grid has none: any added since is applied by `publish()`.
+	_heights = bake.grid_heights
+	_blocked = bake.grid_blocked
+	_walkable = bake.grid_walkable
+	for y: int in size.y:
+		_set_row_solids(y)
+	regions.restore(bake.region_labels, bake.region_count, size)
+
+
+## Puts the grid into `bake`. Only right after `compute()`, before any obstacle.
+func capture(bake: MapBake) -> void:
+	bake.grid_bounds = bounds
+	bake.grid_heights = _heights.duplicate()
+	bake.grid_blocked = _blocked.duplicate()
+	bake.grid_walkable = _walkable.duplicate()
+	bake.region_labels = regions.labels.duplicate()
+	bake.region_count = regions.count
+
+
+## Tells `astar` row `y`'s solid cells from the walkable bytes, a run at a time. (A fresh `astar` has none solid.)
+func _set_row_solids(y: int) -> void:
+	var row: PackedByteArray = _walkable.slice(y * size.x, (y + 1) * size.x)
+	var from: int = row.find(0)
+	while from >= 0:
+		var to: int = row.find(1, from)
+		if to < 0:
+			to = size.x
+		astar.fill_solid_region(Rect2i(from, y, to - from, 1), true)
+		from = row.find(0, to) if to < size.x else -1
+
+
+## Sizes the grid and `astar` over `area`, unbuilt.
+func _begin(area: Rect2) -> void:
 	_built = false
 	bounds = area
 	cell_size = stats.cell_size
@@ -86,13 +131,8 @@ func compute(area: Rect2) -> void:
 	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	astar.jumping_enabled = true
+	astar.jumping_enabled = stats.jump_point_search
 	astar.update()
-	var all := Rect2i(Vector2i.ZERO, size)
-	_computed_obstacles = _obstacles.size()
-	_sample(all)
-	_refresh(all)
-	regions.label_all(_walkable, size)
 
 
 ## The second part, on the main thread: the grid is now built and says so.
@@ -402,6 +442,7 @@ func _index(cell: Vector2i) -> int:
 
 ## A changed cell size, slope limit or clearance needs a full rebuild, done on the next physics tick.
 func _on_stats_changed() -> void:
+	astar.jumping_enabled = stats.jump_point_search
 	var shape := Vector3(stats.cell_size, stats.max_slope_deg, stats.path_clearance)
 	if _built and shape != _built_shape:
 		_rebuild_pending = true

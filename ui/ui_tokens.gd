@@ -34,11 +34,16 @@ const HUD_REFERENCE: Color = Color(HUD_LINE, 0.6)
 # Tones stacked between black and concrete (depth comes from tone, not effects).
 ## Raised dark surface: cards and modules on the black HUD.
 const GRAPHITE: Color = Color("#1E1E22")
-## Thin rules on dark: borders, dividers, minimap grid, hatching.
+## Thin rules on dark: borders, dividers, minimap grid.
 const RULE: Color = Color("#45454A")
+## Hatching lines on dark: quieter than a rule, so text on a hatched slot or disabled button stays readable.
+const HATCH: Color = Color("#2E2E34")
+## Secondary text on dark (captions, notes, section heads): at least 4.5:1 on a dark panel even where a bright map
+## shows through it (`debug/ui_check/`, contrast). Concrete stays for disabled text.
+const MUTED: Color = Color("#ADABA3")
 ## Opacity of the HUD's dark panel fills (graphite and black), so the map shows through. Text, borders, header
-## strips and buttons stay solid.
-const PANEL_ALPHA: float = 0.72
+## strips and buttons stay solid. High enough that muted text keeps 4.5:1 over the brightest ground.
+const PANEL_ALPHA: float = 0.86
 
 # The world palette: the roles models are coloured in (`WorldMaterials`, style guide "Prototyping rules"). Hull
 # tones reuse the bases, so the UI and the world share one set of neutrals; only nature adds its own tones, kept
@@ -113,6 +118,8 @@ const TEAM_COLORS: Array[Color] = [CYAN, VIOLET, ORANGE, GREEN]
 
 ## The base spacing unit in pixels at the 1920x1080 base size. Every margin and size is a multiple of it.
 const UNIT: int = 8
+## The space a centred menu keeps from the screen edge (`ScreenFit`), in base units.
+const SCREEN_MARGIN_UNITS: int = 12
 ## The one border weight, in pixels.
 const BORDER: int = 2
 ## The heavier bar on one edge that marks emphasis, in pixels.
@@ -138,6 +145,12 @@ const FACE_NUMBERS: Vector2i = Vector2i(70, 650)
 const FACE_WIDE: Vector2i = Vector2i(150, 850)
 ## Big figures (the match clock): tall, narrow and heavy.
 const FACE_DISPLAY: Vector2i = Vector2i(50, 900)
+## Running hints (a sentence in a narrow module): narrower than the text face so a hint takes few lines.
+const FACE_HINT: Vector2i = Vector2i(62, 550)
+## Extra space between letters of the condensed face, in pixels: upper-case narrow text reads better spaced.
+const CAPS_TRACKING: int = 1
+## Wider spacing for section heads, so they read as structure rather than as one more button.
+const SECTION_TRACKING: int = 3
 
 # The tool scale, for dense dev tools such as the tuning panel (`docs/plans/tuning_panel_redesign.md`). The HUD scale
 # above is sized to read in a small play window; tools run at full screen and need many rows. Nothing below 18.

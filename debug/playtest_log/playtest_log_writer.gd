@@ -34,7 +34,7 @@ static func to_plain(value: Variant) -> Variant:
 		TYPE_DICTIONARY:
 			var plain: Dictionary = {}
 			for key: Variant in value:
-				plain[String(key)] = to_plain(value[key])
+				plain[str(key)] = to_plain(value[key])
 			return plain
 		TYPE_ARRAY, TYPE_PACKED_VECTOR3_ARRAY, TYPE_PACKED_FLOAT32_ARRAY:
 			var items: Array = []

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AiStats" format=3]
+
+[ext_resource type="Script" path="res://tuning/ai_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://tuning/squad_stats.gd" id="1_squad"]
+[ext_resource type="Resource" path="res://tuning/squad_fireteam.tres" id="2_fireteam"]
+[ext_resource type="Resource" path="res://tuning/squad_motorized.tres" id="3_motorized"]
+[ext_resource type="Resource" path="res://tuning/squad_armor.tres" id="4_armor"]
+[ext_resource type="Resource" path="res://tuning/squad_antiair.tres" id="5_antiair"]
+[ext_resource type="Resource" path="res://tuning/squad_vtols.tres" id="6_vtols"]
+
+[resource]
+script = ExtResource("1_stats")
+presets = Array[ExtResource("1_squad")]([ExtResource("2_fireteam"), ExtResource("3_motorized"), ExtResource("4_armor"), ExtResource("6_vtols")])
+preset_weights = PackedFloat32Array(2, 3, 2, 1)
+antiair_preset = ExtResource("5_antiair")

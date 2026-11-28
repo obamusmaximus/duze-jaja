@@ -73,6 +73,17 @@ func mask() -> PackedByteArray:
 	return _mask.duplicate()
 
 
+## The highest ground traced, for a baked map to save with the mask.
+func peak() -> float:
+	return _peak
+
+
+## Takes a saved mask and its peak instead of tracing (after `setup`). Call `publish()` afterwards.
+func restore(saved: PackedByteArray, saved_peak: float) -> void:
+	_mask = saved
+	_peak = saved_peak
+
+
 ## Traces the whole map. Safe on a worker thread once the heights are decoded; call `publish()` afterwards.
 func bake_all() -> void:
 	var whole := Rect2i(Vector2i.ZERO, _heights.samples)

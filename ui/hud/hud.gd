@@ -4,9 +4,10 @@ extends CanvasLayer
 ## view: modules read the selection, units and camera and send nothing but camera jumps and orders through the
 ## issuer. Sizes come from `UiStats` (in base units); looks come from the project theme. Swap `layout` to move every
 ## module at once. A `strategy_layout` and a `flight_layout` make further HUDs for the strategy views and the first
-## person; `show_mode` swaps between them with a glitch trace (`HudSwap`).
+## person; `show_mode` swaps between them with a glitch trace (`HudSwap`). The view HUDs share one scale (the
+## smallest any of them needs to fit), so panels keep their size when the view changes.
 
-enum Mode { RTS, STRATEGY, FLIGHT }
+enum Mode { RTS, STRATEGY, FLIGHT, PREPARATION }
 
 @export var stats: UiStats
 @export var layout: HudLayout
@@ -21,8 +22,14 @@ var _swap := HudSwap.new()
 var _mode: Mode = Mode.RTS
 ## The armed map marker or landing zone; shared with the strategy views' controls.
 var tools := StrategyTools.new()
+## The operations map's view state; shared with the strategy views' controls.
+var planner := OperationPlanner.new()
 ## The command buttons' link to the RTS controls (`RtsPlayer.bind_hud`).
 var commands := HudCommands.new()
+## The match's operations and squads, for the planning views.
+var book := LiveOperationBook.new(self)
+
+var _context: HudContext
 
 
 ## `area` is the part of the ground (x, z) the map covers.
@@ -34,13 +41,18 @@ func setup(selection: Selection, team: int, area: Rect2, rig: CameraRig) -> void
 	context.rig = rig
 	context.stats = stats
 	context.tools = tools
+	context.planner = planner
 	context.commands = commands
+	context.book = book
+	_context = context
 	_swap.name = "Swap"
 	add_child(_swap)
 	_swap.setup(stats)
 	_build_frame(Mode.RTS, "Frame", layout, context)
 	_build_frame(Mode.STRATEGY, "StrategyFrame", strategy_layout, context)
 	_build_frame(Mode.FLIGHT, "FlightFrame", flight_layout, context)
+	get_viewport().size_changed.connect(_fit_frames)
+	_fit_frames()
 
 
 ## Swaps to the HUD of `mode`, tracing the outgoing modules out and the incoming ones in.
@@ -51,6 +63,39 @@ func show_mode(mode: Mode) -> void:
 	_swap.run(_frames[_mode], 0.0)
 	_swap.run(_frames[next], 1.0, stats.swap_delay)
 	_mode = next
+
+
+## Adds the preparation's HUD: its own book and planner, so the match's modules never see its plan. Returns its frame.
+func add_preparation(prep_layout: HudLayout, preparation: Preparation, prep_book: OperationBook,
+		prep_planner: OperationPlanner) -> HudFrame:
+	var context := HudContext.new()
+	context.selection = _context.selection
+	context.team = _context.team
+	context.area = _context.area
+	context.rig = _context.rig
+	context.stats = stats
+	context.tools = tools
+	context.commands = commands
+	context.book = prep_book
+	context.planner = prep_planner
+	context.preparation = preparation
+	_build_frame(Mode.PREPARATION, "PreparationFrame", prep_layout, context)
+	_fit_frames()
+	return _frames[Mode.PREPARATION]
+
+
+## Drops the preparation's HUD at once.
+func remove_preparation() -> void:
+	var frame: HudFrame = _frames.get(Mode.PREPARATION)
+	if frame == null:
+		return
+	_frames.erase(Mode.PREPARATION)
+	_swap.snap(frame, false)
+	frame.queue_free()
+	if _mode == Mode.PREPARATION:
+		_mode = Mode.RTS
+		_swap.snap(_frames[Mode.RTS], false)
+	_fit_frames()
 
 
 ## The screen rectangles the framed bands cover, so views can keep clear of them.
@@ -66,5 +111,17 @@ func _build_frame(mode: Mode, frame_name: String, frame_layout: HudLayout, conte
 	add_child(frame)
 	frame.build(frame_layout, context)
 	_frames[mode] = frame
+	frame.need_changed.connect(_fit_frames)
 	if mode != Mode.RTS:
 		_swap.snap(frame, false)
+
+
+## Scales the view HUDs by the one factor that fits them all; the preparation HUD (a planning screen) fits alone.
+func _fit_frames() -> void:
+	var shared: float = 1.0
+	for mode: Mode in _frames:
+		if mode != Mode.PREPARATION:
+			shared = minf(shared, (_frames[mode] as HudFrame).fit_factor())
+	for mode: Mode in _frames:
+		var frame: HudFrame = _frames[mode]
+		frame.fit(frame.fit_factor() if mode == Mode.PREPARATION else shared)

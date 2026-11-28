@@ -1,7 +1,7 @@
 class_name BattlefieldReadout
 extends CanvasLayer
 ## Debug: a corner readout for the scale reference level: frame time, the map's and the grid's size, how long the grid
-## took to build, and the travel time of the test flyer from each mothership to the atoll. Reads `BattlefieldStats`
+## took to build, and the travel time of the test flyer from a mothership. Reads `BattlefieldStats`
 ## live. Numbers for the "Measured" section of `docs/plans/battlefield.md`.
 
 const REFRESH_TIME: float = 0.25
@@ -40,11 +40,11 @@ func travel_time(metres: float) -> float:
 
 
 func _refresh() -> void:
-	var to_ring: float = maxf(stats.mothership_standoff - stats.ring_radius - stats.ring_width * 0.5, 0.0)
-	var to_island: float = maxf(stats.mothership_standoff - stats.big_island_size.x * 0.5, 0.0)
-	_label.text = "%d fps, %.1f ms/frame, %d draw calls\nmap %d x %d m, grid %d cells (built in %.0f ms)\nmothership to reef ring: %d m, %.1f s at %d m/s\nmothership to big island: %d m, %.1f s" % [
+	var to_home: float = Vector2(-stats.mothership_standoff, 0.0).distance_to(stats.airfield_west)
+	var to_middle: float = stats.mothership_standoff
+	_label.text = "%d fps, %.1f ms/frame, %d draw calls\nmap %d x %d m, grid %d cells (built in %.0f ms)\nmothership to own airfield: %d m, %.1f s at %d m/s\nmothership to map middle: %d m, %.1f s" % [
 		Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0),
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		int(stats.map_extent.x), int(stats.map_extent.y), grid_cells, grid_build_ms,
-		int(to_ring), travel_time(to_ring), int(stats.flyer_speed),
-		int(to_island), travel_time(to_island)]
+		int(to_home), travel_time(to_home), int(stats.flyer_speed),
+		int(to_middle), travel_time(to_middle)]

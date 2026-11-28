@@ -2,7 +2,7 @@ class_name PilotWeapon
 extends RefCounted
 ## The weapon of an inhabited unit, fired by hand from the pilot's controls: a beam along where the weapon points (the
 ## boresight, or for a turret type the pilot's view), bent onto the locked target when that is close enough to it. The
-## lock key takes the enemy nearest the pilot's crosshair. Nothing blocks the lock or the beam but ground, buildings and
+## lock key takes the enemy nearest the pilot's crosshair. A bubble stops the beam, not the lock. Nothing else blocks the lock or the beam but ground, buildings and
 ## (an unlocked beam only) other units; own units stop it unharmed. Uses the unit's `Weapon` for the cooldown. Held by
 ## `PilotFlight` and run every tick. Simulation.
 
@@ -102,16 +102,22 @@ func _fire(from: Vector3, along: Vector3, model: PilotModel) -> void:
 		var locked: Unit = target()
 		var wall: Dictionary = _blocker(from, locked.center())
 		var at: Vector3 = locked.center() if wall.is_empty() else wall["position"]
-		_unit.registry.shots.fire_beam(_unit, muzzle, at, locked if wall.is_empty() else null, true, stats)
+		var shell: float = _unit.registry.shield_crossing(from, at)
+		if shell < INF:
+			at = from.lerp(at, shell)
+		_unit.registry.shots.fire_beam(_unit, muzzle, at, locked if wall.is_empty() and shell == INF else null, true, stats)
 		return
 	var to: Vector3 = from + along.normalized() * stats.pilot_range
 	# The sea has no collision: the beam ends at its surface.
 	var struck_sea: bool = to.y < MapGrid.SEA_LEVEL and from.y > MapGrid.SEA_LEVEL
 	if struck_sea:
 		to = from.lerp(to, (from.y - MapGrid.SEA_LEVEL) / (from.y - to.y))
+	var shell: float = _unit.registry.shield_crossing(from, to)
+	if shell < INF:
+		to = from.lerp(to, shell)
 	var hit: Dictionary = _ray(from, to, SOLID_MASK | UNIT_MASK)
 	if hit.is_empty():
-		_unit.registry.shots.fire_beam(_unit, muzzle, to, null, struck_sea, stats)
+		_unit.registry.shots.fire_beam(_unit, muzzle, to, null, struck_sea or shell < INF, stats)
 		return
 	var other := hit["collider"] as Unit
 	if other != null and (not other.alive or not other.is_enemy_of(_unit.team)):

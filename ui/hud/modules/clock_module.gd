@@ -1,7 +1,7 @@
 class_name ClockModule
 extends HudModule
 ## HUD module: match time, a small caption and condensed figures on one line, no header. Counts game time (slows
-## with slow time), from when the HUD was built.
+## with slow time) from when the HUD was built; in a match trial, the match's time.
 
 var _elapsed: float = 0.0
 var _since_refresh: float = 0.0
@@ -23,5 +23,13 @@ func _process(delta: float) -> void:
 	_since_refresh += delta
 	if context != null and _since_refresh >= 1.0 / context.stats.readout_rate:
 		_since_refresh = 0.0
-		var seconds: int = floori(_elapsed)
+		var seconds: int = floori(_match_seconds())
 		_figures.text = "%02d:%02d" % [seconds / 60, seconds % 60]
+
+
+## In a match trial, the match's own time, which starts when preparation ends.
+func _match_seconds() -> float:
+	if get_tree().get_first_node_in_group(&"match_trial") == null:
+		return _elapsed
+	var rules := get_tree().get_first_node_in_group(&"match_rules") as MatchRules
+	return rules.seconds() if rules != null else 0.0

@@ -5,6 +5,7 @@ extends Node
 ## left click (orders themselves are right clicks); `order_stop` (S) stops; `unit_ability` (F, or the HUD's
 ## ability button) fires the main type's ability, or arms a targeted one for the next left click; a click on an own
 ## airfield or mothership pads with flyers selected lands them there, and `order_seek_airfield` (H) sends them to the nearest. Also the feedback: the cursor and a short marker where an order landed.
+## `squad_form` (G) makes the selection a squad and/or squadron.
 ## View side: it only reads the selection and sends orders.
 
 ## Confirm is acid green; hostile orders are safety orange (`UiTokens`).
@@ -63,6 +64,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"order_seek_airfield"):
 		seek_airfield()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"squad_form"):
+		_issuer.issue(Order.form_squad(_team, _selection.ids()))
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"order_stop"):
 		_issuer.issue(Order.stop(_team, _selection.ids()))
 		disarm()
@@ -119,6 +123,22 @@ func attack_move(point: Vector3) -> void:
 	_send(Order.attack_move(_team, _selection.ids(), point, _queued()), point, ATTACK_MOVE_COLOR)
 
 
+## Whether any selected unit could board `ride`, a carryall waiting on a pick-up.
+func can_board(ride: Unit) -> bool:
+	if ride.team != _team or ride.carryall == null or not ride.carryall.accepting():
+		return false
+	for unit: Unit in _selection.units:
+		if ride.carryall.can_board(unit):
+			return true
+	return false
+
+
+## A click on an own waiting carryall: the selected units that can, board it; the rest keep their orders.
+func board(ride: Unit) -> void:
+	attack_move_armed = false
+	_send(Order.board(_team, _selection.ids(), ride.id, _queued()), ride.ground_point(), MOVE_COLOR)
+
+
 ## Whether any selected unit can land on a helipad.
 func can_land() -> bool:
 	for unit: Unit in _selection.units:
@@ -165,6 +185,8 @@ func show_cursor(hovered: Unit, over_ground: bool, over_airfield: bool = false) 
 	var shape: Input.CursorShape = Input.CURSOR_ARROW
 	if ability_armed:
 		shape = Input.CURSOR_CROSS
+	elif hovered != null and not attack_move_armed and can_board(hovered):
+		shape = Input.CURSOR_POINTING_HAND
 	elif over_airfield and hovered == null and not attack_move_armed:
 		shape = Input.CURSOR_POINTING_HAND
 	elif not _selection.is_empty() and (hovered == null or hovered.is_enemy_of(_team)):

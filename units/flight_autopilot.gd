@@ -7,6 +7,8 @@ extends RefCounted
 ##   and hover.
 ## - Fixed-wing types only fly where the nose points, never slower than `flight_min_speed`, so they turn in arcs. With
 ##   nothing to do they orbit a point (anticlockwise seen from above, all of them, so they never meet head on).
+## - Hover types with a `jet_speed` (the VTOL) can also fly on their wings ("jet mode"), for as long as whoever
+##   drives them asks (`travel`, `request_jet`) on each decision.
 ## `UnitMovement` feeds it a decision (`command`) at the unit's rate and moves it every tick (`step`). Simulation.
 
 const GRAVITY: float = 9.8
@@ -25,6 +27,8 @@ const CREEP: float = 0.1
 ## a flyer may climb this steeply (metres up per metre flown), whatever its climb rate.
 const PULL_UP_SECONDS: float = 0.75
 const PULL_UP_SLOPE: float = 1.5
+## Jet mode starts only with the nose within this of the way to go (radians).
+const JET_ENTRY_ANGLE: float = PI / 6.0
 ## The share of the climb rate the look-ahead counts on.
 const CLIMB_MARGIN: float = 0.8
 ## Flyers never get closer to the ground than this, whatever the climb rate (metres). Not for landings.
@@ -53,6 +57,24 @@ var sink_rate: float = 0.0
 
 ## A fixed wing told to fly like a hover type (to land and take off).
 var _vtol: bool = false
+## A hover type in jet mode, and whether it has been asked for since the last decision.
+var _jet: bool = false
+var _jet_asked: bool = false
+## Set for one decision by a squadron's leader: how much wider it orbits (metres) and how fast, as a multiple of
+## its slowest speed, so the planes in its V can hold their places.
+var _widen: float = 0.0
+## Set for one decision by a squadron's V: fly no lower than this, so its members share a height.
+var _floor: float = -INF
+## A wingman behind a player (`station`): asked for this decision, and in force since the last one. Its leader's
+## height, climb rate and flat speed, how far past that or its own top speed it may go, and how slow a plane may fly.
+var _station_asked: bool = false
+var _on_station: bool = false
+var _station_height: float = 0.0
+var _station_climb: float = 0.0
+var _station_speed: float = 0.0
+var _station_overspeed: float = 1.0
+var _station_slow: float = 1.0
+var _orbit_pace: float = 1.0
 var _body: Unit
 var _stats: UnitStats
 var _air: AirLayer
@@ -68,6 +90,8 @@ var _target_yaw: float = NAN
 var _yaw_rate: float = 0.0
 ## The height to be at now to clear the ground under and ahead of the flyer, as of the last decision.
 var _cruise: float = 0.0
+## The same without a squadron's floor: what the ground alone asks of this flyer.
+var _own_cruise: float = 0.0
 ## The ground is about to be too close (as of the last decision).
 var _pull_up: bool = false
 ## What an idle fixed wing orbits, once it has one.
@@ -89,9 +113,105 @@ func _init(body: Unit, stats: UnitStats, air: AirLayer) -> void:
 	_cruise = altitude_for(_air.ground_height(body.global_position))
 
 
-## Whether it is flying as a fixed wing now.
+## Whether it is flying on its wings now: a fixed wing, or a hover type in jet mode.
 func is_fixed_wing() -> bool:
+	return is_plane() or _jet
+
+
+## A fixed-wing type flying as one: it can't stand (attack passes, orbits, arriving by passing over).
+func is_plane() -> bool:
 	return _has_wings() and not _vtol
+
+
+## A hover type that can fly on its wings.
+func has_jet() -> bool:
+	return not _has_wings() and _stats.jet_speed > 0.0
+
+
+func in_jet_mode() -> bool:
+	return _jet
+
+
+## The most it flies at as it is flying now, metres per second.
+func top_speed() -> float:
+	return _stats.jet_speed if _jet else _stats.speed
+
+
+## The most it can fly at on a long way, whichever way it flies now.
+func travel_speed() -> float:
+	return maxf(_stats.jet_speed, _stats.speed) if has_jet() else _stats.speed
+
+
+## Asks for jet mode on the way to `point`, where it wants to be hovering within `stop_distance`: only for a way
+## longer than `jet_min_distance`, and until it has to start braking. To be asked on every decision; no-op for a
+## type without jet mode.
+func travel(point: Vector3, stop_distance: float) -> void:
+	if not has_jet():
+		return
+	var to := Vector3(point.x - _body.global_position.x, 0.0, point.z - _body.global_position.z)
+	var distance: float = to.length() - stop_distance
+	var braking: float = jet_braking_distance()
+	if _jet:
+		_jet_asked = distance > braking
+	elif distance > maxf(_stats.jet_min_distance, braking) and _forward().angle_to(to) <= JET_ENTRY_ANGLE:
+		_jet_asked = true
+
+
+## Asks for jet mode for this decision, however near (keeping up with a squadron leader on its wings).
+func request_jet() -> void:
+	_jet_asked = has_jet()
+
+
+## How far out a hover type leaves jet mode, so as to be down to hover speed in time.
+func jet_braking_distance() -> float:
+	var shed: float = _stats.jet_speed * _stats.jet_speed - _stats.speed * _stats.speed
+	return maxf(shed, 0.0) / (2.0 * _stats.flight_acceleration * UnitNavigator.BRAKE_MARGIN) + _stats.jet_hover_margin
+
+
+## What the ground ahead alone asked it to fly at, as of its last decision.
+func own_cruise_height() -> float:
+	return _own_cruise
+
+
+## For this decision: fly no lower than `height`.
+func keep_above(height: float) -> void:
+	_floor = maxf(_floor, height)
+
+
+## For this decision: hold `height` as a player's wingman, whatever its type's flight height (still clear of the
+## ground), climbing or diving with the leader's `climb` rate, with up to `overspeed` times the faster of its own top
+## speed and the leader's flat `speed`; a plane may slow to `slow` times its slowest.
+func station(height: float, climb: float, speed: float, overspeed: float, slow: float) -> void:
+	_station_asked = true
+	_station_height = height
+	_station_climb = climb
+	_station_speed = speed
+	_station_overspeed = overspeed
+	_station_slow = slow
+
+
+## The most it flies at now: its top speed, or more while keeping up with a player.
+func speed_limit() -> float:
+	if _station_asked or _on_station:
+		return maxf(top_speed(), _station_speed) * _station_overspeed
+	return top_speed()
+
+
+## For this decision: orbit `widen` metres wider and at `pace` times the slowest speed.
+func lead_formation(widen: float, pace: float) -> void:
+	_widen = widen
+	_orbit_pace = pace
+
+
+func _set_jet(on: bool) -> void:
+	if on == _jet:
+		return
+	if on:
+		_speed = maxf(_drive.dot(_forward()), 0.0)
+	else:
+		_drive = _forward() * _speed
+	_jet = on
+	_orbiting = false
 
 
 ## A fixed wing flies like a hover type while `on` (landing and takeoff), and flies on its wings again after.
@@ -119,14 +239,23 @@ func orientation() -> Basis:
 ## from other flyers.
 func command(wanted: Vector3, facing: Vector3, nudge: Vector3) -> void:
 	_nudge = nudge
+	_on_station = _station_asked
+	_station_asked = false
+	if has_jet():
+		_set_jet(_jet_asked and wanted.length_squared() > 0.0001)
+		_jet_asked = false
 	if is_fixed_wing():
 		_command_wing(wanted)
 	else:
 		_command_hover(wanted, facing)
-	_cruise = _cruise_height()
+	_own_cruise = _cruise_height()
+	_cruise = maxf(_own_cruise, _station_height if _on_station else _floor)
+	_floor = -INF
 	var soon: Vector3 = _body.global_position + Vector3(velocity.x, 0.0, velocity.z) * PULL_UP_SECONDS
 	var near: float = maxf(_air.ground_height(_body.global_position), _air.ground_height(soon))
 	_pull_up = _body.global_position.y < near + _stats.flight_min_clearance * 0.5
+	_widen = 0.0
+	_orbit_pace = 1.0
 
 
 ## Hover types: tilt the nose onto `target` while standing to fight it, if it is within the type's `aim_tilt_deg` of
@@ -145,14 +274,15 @@ func tilt_toward(target: Unit) -> void:
 func step(delta: float, altitude_override: float) -> void:
 	var yaw: float = _body.rotation.y
 	if not is_nan(_target_yaw):
-		_body.rotation.y = rotate_toward(yaw, _target_yaw, deg_to_rad(_stats.turn_rate) * delta)
+		var rate: float = _stats.jet_turn_rate if _jet else _stats.turn_rate
+		_body.rotation.y = rotate_toward(yaw, _target_yaw, deg_to_rad(rate) * delta)
 	_yaw_rate = angle_difference(yaw, _body.rotation.y) / delta
 	var acceleration: float = 0.0
 	var flat: Vector3
 	if is_fixed_wing():
 		var before: float = _speed
-		var wanted_speed: float = clampf(_target_velocity.length(), _stats.flight_min_speed, _stats.speed) \
-			* _body.speed_boost
+		var slowest: float = _stats.flight_min_speed * (_station_slow if _on_station else 1.0)
+		var wanted_speed: float = clampf(_target_velocity.length(), slowest, speed_limit()) * _body.speed_boost
 		_speed = move_toward(_speed, wanted_speed, _stats.flight_acceleration * _body.speed_boost * delta)
 		acceleration = (_speed - before) / delta
 		flat = _forward() * _speed
@@ -176,7 +306,13 @@ func step(delta: float, altitude_override: float) -> void:
 	if _pull_up and is_nan(altitude_override):
 		climb_limit = maxf(climb_limit, Vector2(flat.x, flat.z).length() * PULL_UP_SLOPE)
 	var sink: float = sink_rate if sink_rate > 0.0 else _stats.flight_climb_rate
-	var climb: float = clampf((wanted_height - position.y) / delta, -sink, climb_limit)
+	var climb: float = (wanted_height - position.y) / delta
+	if _on_station and is_nan(altitude_override):
+		# With the leader's climb or dive, closing the rest: its height is only read every other tick.
+		climb_limit = maxf(climb_limit, absf(_station_climb)) * _station_overspeed
+		sink = maxf(sink, absf(_station_climb)) * _station_overspeed
+		climb = _station_climb + (wanted_height - position.y) * HOLD_PULL
+	climb = clampf(climb, -sink, climb_limit)
 	if _easing:
 		var eased: float = move_toward(velocity.y, climb, TAKE_OVER_EASE * delta)
 		_easing = not is_equal_approx(eased, climb)
@@ -199,6 +335,10 @@ func take_over(with_velocity: Vector3, facing: Basis) -> void:
 	bank = angles.z
 	_body.set_attitude(pitch, bank)
 	_vtol = false
+	_jet = false
+	_jet_asked = false
+	_station_asked = false
+	_on_station = false
 	hold = Vector3.INF
 	sink_rate = 0.0
 	velocity = with_velocity
@@ -241,8 +381,8 @@ func approach(point: Vector3) -> Vector3:
 	var side: Vector3 = forward.cross(Vector3.UP) * radius
 	var tight: float = radius - EXTEND_SLACK
 	if to.distance_to(side) < tight or to.distance_to(-side) < tight:
-		return forward * _stats.speed
-	return to.normalized() * _stats.speed
+		return forward * speed_limit()
+	return to.normalized() * speed_limit()
 
 
 ## A fixed wing with nothing to do orbits `point` from now on (until it is given somewhere to go).
@@ -265,12 +405,12 @@ func orbit_centre() -> Vector3:
 
 
 func orbit_radius() -> float:
-	return maxf(_stats.flight_orbit_radius, turn_radius(_stats.flight_min_speed) * ORBIT_SLACK)
+	return maxf(_stats.flight_orbit_radius, turn_radius(_stats.flight_min_speed) * ORBIT_SLACK) + _widen
 
 
 ## The radius of the tightest turn at `speed`.
 func turn_radius(speed: float) -> float:
-	return speed / maxf(deg_to_rad(_stats.turn_rate), 0.01)
+	return speed / maxf(deg_to_rad(_stats.jet_turn_rate if _jet else _stats.turn_rate), 0.01)
 
 
 ## How far inside the map edge a destination must lie, so the flyer can stay on the map there.
@@ -279,10 +419,11 @@ func edge_margin() -> float:
 
 
 ## The usual altitude here, raised for hills ahead: each point ahead asks for its altitude less what can still be
-## climbed on the way, so the climb starts just early enough and no earlier.
+## climbed on the way, so the climb starts just early enough and no earlier. A player's wingman only needs the
+## minimum clearance.
 func _cruise_height() -> float:
 	var from: Vector3 = _body.global_position
-	var height: float = altitude_for(_air.ground_height(from))
+	var height: float = _least_height(_air.ground_height(from))
 	# Where it is about to go: its motion, or from a standstill where it is setting off to.
 	var course := Vector3(velocity.x, 0.0, velocity.z)
 	var wanted := Vector3(_target_velocity.x, 0.0, _target_velocity.z)
@@ -304,13 +445,18 @@ func _cruise_height() -> float:
 			turned += swing
 		point += course.rotated(Vector3.UP, turned) * spacing
 		var climbable: float = _stats.flight_climb_rate * CLIMB_MARGIN * spacing * i / speed
-		height = maxf(height, altitude_for(_air.ground_height(point)) - climbable)
+		height = maxf(height, _least_height(_air.ground_height(point)) - climbable)
 	return height
+
+
+func _least_height(ground: float) -> float:
+	return ground + _stats.flight_min_clearance if _on_station else altitude_for(ground)
 
 
 ## Hover types well below the height they need slow down and climb before going on (a hill rising from close by).
 func _climb_first() -> float:
-	var short: float = _cruise - _body.global_position.y - _stats.flight_min_clearance * 0.5
+	var needed: float = _own_cruise if _on_station else _cruise # Not for climbing to a player's height.
+	var short: float = needed - _body.global_position.y - _stats.flight_min_clearance * 0.5
 	return clampf(1.0 - short / maxf(_stats.flight_min_clearance, 1.0), CREEP, 1.0)
 
 
@@ -323,7 +469,7 @@ func _command_wing(wanted: Vector3) -> void:
 			# Nothing asked for a point: circle to the left, starting where the plane is.
 			var left: Vector3 = _forward().cross(Vector3.UP) * -orbit_radius()
 			orbit(_body.global_position + left)
-		_target_velocity = _orbit_direction() * _stats.flight_min_speed
+		_target_velocity = _orbit_direction() * _stats.flight_min_speed * _orbit_pace
 	_target_yaw = _yaw_of(_target_velocity)
 
 
@@ -332,7 +478,8 @@ func _command_hover(wanted: Vector3, facing: Vector3) -> void:
 	_target_velocity = Vector3.ZERO
 	if wanted.length_squared() > 0.0001:
 		facing = wanted
-		_target_velocity = wanted.limit_length(_stats.speed) * clampf(_forward().dot(wanted.normalized()), 0.0, 1.0)
+		var most: float = speed_limit() if _on_station else _stats.speed
+		_target_velocity = wanted.limit_length(most) * clampf(_forward().dot(wanted.normalized()), 0.0, 1.0)
 	_target_yaw = _yaw_of(facing) if facing.length_squared() > 0.0001 else NAN
 
 

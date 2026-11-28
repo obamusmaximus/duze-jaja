@@ -18,6 +18,6 @@ What a carrier can hold and how units take up room in it. Design: `GAME_DESIGN.m
 ## Tried and passed on
 
 ## Known issues
-- Units are loaded by production (one by one as they are built, `carryall.md`); the old demo carryalls on the atoll are gone, so a carryall exists only with a queued squad. Taking live units aboard isn't built. The carryall is a flyer, using `craft_cargoA` at `model_scale` 8, not yet checked against a tank's size.
+- Units are loaded by production (one by one as they are built, `carryall.md`); the old demo carryalls on the atoll are gone, so a carryall exists only with a queued squad. Live ground units board a carryall waiting on a pick-up (`carryall.md`). The carryall is a flyer, using `craft_cargoA` at `model_scale` 8, not yet checked against a tank's size.
 - The wedge parts of the prototypes (glacis plates) haven't been checked by eye.
 - The test units are spaced 9 m apart (was 3) so tanks don't overlap at the start, and each team's block grows away from the other's (before, the two blocks overlapped).

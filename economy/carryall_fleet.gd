@@ -108,7 +108,12 @@ func _deck_of(team: int) -> Airfield:
 ## A lost carryall takes whatever it held with it, and so does the squad aboard.
 func _on_died(_unit: Unit, carryall: Carryall) -> void:
 	_carryalls.erase(carryall)
+	var built_into: Dictionary = {} # Ids of the squads that were built into this one.
 	for squad: SquadRecord in squads.aboard_of(carryall.unit.team):
-		if squad.carryall_id == carryall.unit.id:
-			squads.disband(squad)
+		if squad.carrier_ids.has(carryall.unit.id):
+			built_into[squad.id] = true
+			squads.mark_deployed(squad.id, carryall.unit.id)
+	for entry: CargoEntry in carryall.unit.cargo.entries: # Boarded members and replacements.
+		if entry.supply or not built_into.has(entry.squad_id):
+			squads.lose_held(entry.squad_id, entry.supply)
 	changed.emit(carryall.unit.team)

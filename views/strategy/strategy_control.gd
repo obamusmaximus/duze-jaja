@@ -4,7 +4,8 @@ extends Node
 ## RTS player controls are off. Left click: put down the armed map marker, else pick the figure under the cursor
 ## (a squad, unit, carryall; own team only) and select its units through `Selection`; empty ground clears. Right
 ## click (without a drag, which pans): disarm, else take a marker away, else send the selection to the ground or at
-## an enemy figure. Owns the on-screen `StrategyOverlay` (markers, outlines). Picking is in screen space against the
+## an enemy figure. Hands the mouse to the operations map (`OperationMap`) first. Owns the on-screen `StrategyOverlay`
+## (markers, outlines). Picking is in screen space against the
 ## figures, so it needs no physics. View side: it changes the game only through the `CommandIssuer`.
 
 signal playtest_event(event: StringName, data: Dictionary)
@@ -19,6 +20,7 @@ var _tools: StrategyTools
 var _views: ViewSwitcher
 var _projector := StrategyProjector.new()
 var _overlay := StrategyOverlay.new()
+var _operation_map := OperationMap.new()
 var _units: UnitRegistry
 var _since_hover: float = INF
 var _right_down: bool = false
@@ -27,7 +29,8 @@ var _right_moved: bool = false
 
 
 func setup(team: int, selection: Selection, issuer: CommandIssuer, markers: MapMarkers, tools: StrategyTools,
-		views: ViewSwitcher, heights: TerrainHeights) -> void:
+		views: ViewSwitcher, heights: TerrainHeights, planner: OperationPlanner, captures: CapturePoints, plan: LevelPlan,
+		squads: SquadRegistry) -> void:
 	_team = team
 	_selection = selection
 	_issuer = issuer
@@ -43,11 +46,19 @@ func setup(team: int, selection: Selection, issuer: CommandIssuer, markers: MapM
 	layer.add_child(_overlay)
 	_overlay.setup(control_stats, _projector, selection, markers, tools, team)
 	_overlay.visible = false
+	_operation_map.name = "OperationMap"
+	add_child(_operation_map)
+	_operation_map.setup(team, selection, LiveOperationBook.new(self), planner, _projector, captures, plan, squads, squads_at, layer)
+	_operation_map.add_to_group(&"playtest_probe")
 	views.view_changed.connect(_on_view_changed)
 
 
 func overlay() -> StrategyOverlay:
 	return _overlay
+
+
+func operation_map() -> OperationMap:
+	return _operation_map
 
 
 func is_active() -> bool:
@@ -64,6 +75,7 @@ func _process(delta: float) -> void:
 	var on: bool = is_active()
 	if _overlay.visible != on:
 		_overlay.visible = on
+		_operation_map.set_shown(on)
 		_since_hover = INF
 	if not on:
 		return
@@ -72,11 +84,16 @@ func _process(delta: float) -> void:
 		_since_hover = 0.0
 		_overlay.refresh()
 		var over_hud: bool = get_viewport().gui_get_hovered_control() != null
-		_overlay.hover_index = -1 if over_hud else _pick(get_viewport().get_mouse_position())
+		var mouse: Vector2 = get_viewport().get_mouse_position()
+		_overlay.hover_index = -1 if over_hud else _pick(mouse)
+		_operation_map.hover(mouse, over_hud)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_active():
+		return
+	if _operation_map.handle(event):
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and _right_down:
 		if (event as InputEventMouseMotion).position.distance_to(_right_start) > control_stats.click_slop_px:
@@ -105,6 +122,8 @@ func _left_click(point: Vector2) -> void:
 	var index: int = _pick(point)
 	var adding: bool = Input.is_action_pressed(&"select_add")
 	if index < 0:
+		if _operation_map.left_click(point):
+			return
 		if not adding and _projector.ground_at(get_viewport(), point).is_finite():
 			_selection.clear()
 		return
@@ -127,6 +146,8 @@ func _left_click(point: Vector2) -> void:
 
 
 func _right_click(point: Vector2) -> void:
+	if _operation_map.right_click(point):
+		return
 	if _tools.armed != -1:
 		_tools.disarm()
 		return
@@ -157,6 +178,25 @@ func _place(kind: MapMarker.Kind, ground: Vector3) -> void:
 		_issuer.issue(Order.deliver(_team, _selection.ids(), ground))
 	if not Input.is_action_pressed(&"select_add"):
 		_tools.disarm()
+
+
+## The own squads at a screen point: a squad figure's, or those aboard a carryall figure (for the operations map).
+func squads_at(point: Vector2) -> PackedInt32Array:
+	_overlay.refresh()
+	var index: int = _pick(point)
+	var out := PackedInt32Array()
+	if index < 0 or _overlay.figures.teams[index] != _team:
+		return out
+	var units: Array[Unit] = _units_of(_overlay.figures.members[index])
+	for unit: Unit in units:
+		if unit.squad_id != 0 and not out.has(unit.squad_id):
+			out.append(unit.squad_id)
+	if _overlay.figures.kinds[index] == StrategyFigures.Kind.CARRYALL and not units.is_empty():
+		var registry: SquadRegistry = _operation_map.squad_registry()
+		for squad: SquadRecord in registry.of_team(_team):
+			if squad.aboard and squad.carrier_ids.has(units[0].id) and not out.has(squad.id):
+				out.append(squad.id)
+	return out
 
 
 ## The figure whose pick radius holds `point` and whose centre is nearest (scaled by that radius), or -1.

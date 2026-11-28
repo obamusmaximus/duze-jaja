@@ -20,7 +20,7 @@ enum ArmorType { INFANTRY, VEHICLE, TANK, AIRCRAFT, CARRYALL, EXPLORER, LIGHT_VE
 
 @export_group("Movement")
 ## Top speed on the ground, in metres per second.
-@export_range(0.5, 40.0, 0.1) var speed: float = 6.0
+@export_range(0.5, 120.0, 0.1) var speed: float = 6.0
 ## How fast the unit turns, in degrees per second. It moves slower while it faces away from where it wants to go.
 @export_range(10.0, 1440.0, 5.0) var turn_rate: float = 360.0
 ## How close (metres) to a move order's point counts as arrived.
@@ -57,8 +57,18 @@ enum ArmorType { INFANTRY, VEHICLE, TANK, AIRCRAFT, CARRYALL, EXPLORER, LIGHT_VE
 @export var flight_style: FlightStyle = FlightStyle.HOVER
 ## How fast a flyer gains and loses speed, in metres per second per second.
 @export_range(0.5, 100.0, 0.5) var flight_acceleration: float = 14.0
-## Fixed wing: the slowest it can fly, in metres per second (it orbits at this speed). Top speed is `speed`.
+## Fixed wing and jet mode: the slowest it flies on its wings, in metres per second (a fixed wing orbits at this
+## speed). A fixed wing's top speed is `speed`.
 @export_range(1.0, 100.0, 0.5) var flight_min_speed: float = 12.0
+## Hover types: top speed in jet mode, on their wings, in metres per second (`speed` stays the hover's). 0: no jet
+## mode. First-person flight takes its speeds from `flight_model` and `hover_flight`.
+@export_range(0.0, 150.0, 0.5, "suffix:m/s") var jet_speed: float = 0.0
+## Jet mode: how fast it turns, in degrees per second.
+@export_range(10.0, 360.0, 5.0) var jet_turn_rate: float = 60.0
+## Jet mode: a way shorter than this is flown in the hover.
+@export_range(0.0, 2000.0, 10.0, "suffix:m") var jet_min_distance: float = 300.0
+## Jet mode: how much earlier than its braking distance it drops back to the hover.
+@export_range(0.0, 300.0, 5.0, "suffix:m") var jet_hover_margin: float = 20.0
 ## Fixed wing: passing this close (metres, flat) to a move order's point counts as arrived.
 @export_range(1.0, 50.0, 0.5) var flight_arrive_radius: float = 8.0
 ## Fixed wing: radius of the circle it flies while idle, in metres (never tighter than it can turn).
@@ -134,6 +144,11 @@ enum ArmorType { INFANTRY, VEHICLE, TANK, AIRCRAFT, CARRYALL, EXPLORER, LIGHT_VE
 ## `EconomyStats.build_time_scale`).
 @export_range(0.5, 300.0, 0.5) var build_time: float = 10.0
 
+@export_group("AI")
+## How much one of this type is worth in a fight to the AI commander's estimates (`docs/mechanics/ai.md`): own
+## strength and the threat it reads are sums of this, scaled by health.
+@export_range(0.0, 5000.0, 5.0) var ai_strength: float = 100.0
+
 @export_group("Look")
 ## The imported model (.glb) shown for the unit. None: the placeholder cylinder with a nose.
 @export var model: PackedScene
@@ -163,6 +178,8 @@ enum ArmorType { INFANTRY, VEHICLE, TANK, AIRCRAFT, CARRYALL, EXPLORER, LIGHT_VE
 @export var pilot_turret: bool = false
 ## Can target flying units. Units without it never pick a flyer as a target, on their own initiative or by order.
 @export var anti_air: bool = false
+## Can target units that don't fly. Off: a pure anti-air type, which never picks a ground target.
+@export var attacks_ground: bool = true
 ## The unit's weapon (a WeaponStats .tres), or none.
 @export var weapon: WeaponStats
 ## How far the unit notices enemies, in metres: attack-move engages anything this close.
