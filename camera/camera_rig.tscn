@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://camera/camera_rig.gd" id="1_rig"]
-[ext_resource type="Resource" path="res://tuning/camera_default.tres" id="2_stats"]
+[ext_resource type="Resource" path="res://tuning/camera_rts.tres" id="2_stats"]
 [ext_resource type="Script" path="res://camera/camera_input.gd" id="3_input"]
 [ext_resource type="Script" path="res://camera/camera_pan.gd" id="4_pan"]
 [ext_resource type="Script" path="res://camera/camera_rotate.gd" id="5_rotate"]

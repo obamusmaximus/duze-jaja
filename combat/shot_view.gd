@@ -44,6 +44,7 @@ func setup(shots: Shots) -> void:
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_multimesh.mesh = sphere
 	_projectiles.multimesh = _multimesh
+	_projectiles.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # Written every frame.
 	_projectiles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_projectiles)
 	_tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -50,7 +50,7 @@ func marker_position(marker_name: String) -> Vector3:
 	return marker.global_position if marker != null else global_position
 
 
-## Which way is out over the side of the hull toward the middle of the map (x only; the long side faces the atoll).
+## Which way is out over the side of the hull toward the middle of the map (x only; the long side faces the land).
 func side_direction() -> Vector3:
 	return Vector3(-signf(global_position.x) if global_position.x != 0.0 else 1.0, 0.0, 0.0)
 

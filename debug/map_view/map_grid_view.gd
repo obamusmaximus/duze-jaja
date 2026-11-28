@@ -15,6 +15,7 @@ var _path_material := StandardMaterial3D.new()
 
 func _ready() -> void:
 	visible = false
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var tile := PlaneMesh.new()
 	var material := StandardMaterial3D.new()
@@ -53,18 +54,20 @@ func _process(_delta: float) -> void:
 	_draw_paths()
 
 
+## One buffer write for the whole grid: a transform per instance cost over a second on the isthmus.
 func _rebuild_tiles() -> void:
 	var tile := multimesh.mesh as PlaneMesh
 	tile.size = Vector2.ONE * _map.cell_size * 0.9
-	var transforms: Array[Transform3D] = []
+	var buffer := PackedFloat32Array()
 	for y: int in _map.size.y:
 		for x: int in _map.size.x:
 			var cell := Vector2i(x, y)
 			if not _map.is_walkable(cell):
-				transforms.append(Transform3D(Basis.IDENTITY, _map.cell_center(cell) + Vector3.UP * LIFT))
-	multimesh.instance_count = transforms.size()
-	for i: int in transforms.size():
-		multimesh.set_instance_transform(i, transforms[i])
+				var at: Vector3 = _map.cell_center(cell) + Vector3.UP * LIFT
+				buffer.append_array([1.0, 0.0, 0.0, at.x, 0.0, 1.0, 0.0, at.y, 0.0, 0.0, 1.0, at.z])
+	multimesh.instance_count = buffer.size() / 12
+	if not buffer.is_empty():
+		multimesh.buffer = buffer
 
 
 func _draw_paths() -> void:

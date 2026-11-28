@@ -1,11 +1,11 @@
 extends SceneTree
-## Debug: the standing benchmark (`docs/performance.md`). Headless, each team's ground units on the atoll ordered across
+## Debug: the standing benchmark (`docs/performance.md`). Headless, each team's test ground units (`TestUnitSpawner`) ordered across
 ## their own island for a fixed number of ticks, one summary line:
 ##   godot --headless --fixed-fps 60 --script res://debug/benchmark/benchmark.gd 2>&1 | grep BENCH
 ## Prints wall milliseconds per tick overall and in the unit loop, and how many units ended near their goal.
 
 const TICKS: int = 600
-const LEVEL: String = "res://levels/atoll/atoll.tscn"
+const LEVEL: String = "res://levels/isthmus/isthmus.tscn"
 ## A unit this close to its team's goal at the end counts as near it, metres.
 const NEAR: float = 60.0
 
@@ -20,6 +20,8 @@ func _run() -> void:
 	root.add_child(level)
 	if not level.get(&"is_loaded"):
 		await level.loaded
+	# Loaded, not named: naming the class would compile the level before the autoloads exist.
+	load("res://debug/test_units/test_unit_spawner.gd").spawn(level, load("res://tuning/test_units_default.tres"))
 	for i: int in 60:
 		await physics_frame
 	var registry: UnitRegistry = level.get_node("Units")

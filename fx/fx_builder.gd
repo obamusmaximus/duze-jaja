@@ -154,5 +154,6 @@ static func _curve(points: Array[Vector2]) -> CurveTexture:
 	for point: Vector2 in points:
 		curve.add_point(point)
 	var texture := CurveTexture.new()
+	texture.texture_mode = CurveTexture.TEXTURE_MODE_RED # Scale reads red only; RGB is a float format Metal lacks.
 	texture.curve = curve
 	return texture

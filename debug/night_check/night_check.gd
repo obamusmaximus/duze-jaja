@@ -1,12 +1,12 @@
 extends SceneTree
 ## Debug: night readability check (`docs/mechanics/debug_tools.md`, "Night check"). Takes the same fixed shots of the
-## atoll by day and by night with its own test units, and prints how much each unit stands out from what is behind
+## isthmus by day and by night with its own test units, and prints how much each unit stands out from what is behind
 ## it: the mean luminance contrast ratio, over the unit's own pixels, between the frame with the unit and the frame
 ## without it (1 is invisible). In the bird's-eye view the unit's blip is measured, not its model. Run with a window:
 ##   godot --resolution 1600x900 --script res://debug/night_check/night_check.gd -- [output folder]
 ## Saves each shot as a PNG (default folder `user://night_check`). Changes nothing in the project.
 
-const LEVEL: String = "res://levels/atoll/atoll.tscn"
+const LEVEL: String = "res://levels/isthmus/isthmus.tscn"
 const PRESETS: Dictionary = {
 	"night": "res://tuning/light_night.tres",
 	"day": "res://tuning/light_day.tres",
@@ -40,7 +40,7 @@ func _run() -> void:
 	if not args.is_empty():
 		_out = args[0]
 	DirAccess.make_dir_recursive_absolute(_out)
-	for path: String in ["res://tuning/camera_atoll.tres", "res://tuning/camera_birdseye.tres"]:
+	for path: String in ["res://tuning/camera_rts.tres", "res://tuning/camera_birdseye.tres"]:
 		load(path).set("edge_scroll_enabled", false)
 	_level = (load(LEVEL) as PackedScene).instantiate()
 	root.add_child(_level)
@@ -69,8 +69,8 @@ func _run() -> void:
 ## level's own units out of the shots.
 func _freeze() -> void:
 	_level.fog.reveal_all = true
-	_level._units.set_physics_process(false)
-	for unit: Node3D in _level._units.all_units():
+	_level.units.set_physics_process(false)
+	for unit: Node3D in _level.units.all_units():
 		unit.visible = false
 		unit.global_position.y -= 2000.0
 	var water: Resource = _level.get_node("Water").stats
@@ -140,7 +140,7 @@ func _spawn(type: String, team: int, at: Vector3, height: float = 0.0) -> void:
 	var stats: UnitStats = load("res://tuning/unit_%s.tres" % type)
 	var ground: float = maxf(_level.heights.height_at(at.x, at.z), 0.0)
 	var lift: float = height if height > 0.0 else (10.0 if stats.flying else 0.1)
-	var unit: Node3D = _level._units.spawn(stats, team, Vector3(at.x, ground + lift, at.z))
+	var unit: Node3D = _level.units.spawn(stats, team, Vector3(at.x, ground + lift, at.z))
 	unit.global_position = Vector3(at.x, ground + lift, at.z)
 	unit.rotation.y = 0.6
 	_subjects.append(unit)
@@ -225,7 +225,7 @@ func _birds_shot(preset: String) -> void:
 			_spawn(type, team, spots[place] + Vector3(team * 60.0 - 30.0, 0.0, 0.0), 20.0 if place == "sea" else 0.0)
 			_labels[-1] = "%s_%s" % [place, _labels[-1]]
 	_camera.current = false
-	_level._camera_rig.get_camera().make_current()
+	_level.camera_rig.get_camera().make_current()
 	_level.views.switch_to(ViewSwitcher.View.BIRDS_EYE)
 	await _wait(2.5)
 	_level.birds_eye.rig.focus_on((_lit + _shaded + _sea) / 3.0, true)
@@ -238,8 +238,8 @@ func _birds_shot(preset: String) -> void:
 
 func _rts_view(spot: Vector3) -> void:
 	_camera.current = false
-	_level._camera_rig.get_camera().make_current()
-	_level._camera_rig.focus_on(spot, true)
+	_level.camera_rig.get_camera().make_current()
+	_level.camera_rig.focus_on(spot, true)
 	await _wait(2.0)
 
 

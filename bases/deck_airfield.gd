@@ -3,7 +3,7 @@ extends Airfield
 ## Pads on a mothership's deck (`docs/mechanics/airfield.md`): its carryall pads, its helipads or its Explorer pad. The same pad
 ## handing, landing and repair as a ground `Airfield`, but there is no deck to build, nothing on the map grid and no
 ## platform on the air layer (flyers pass under the hull). Each pad has a gate beyond the hull's side toward the
-## atoll: a craft climbs there, slides in level over the deck, and leaves the same way. Placed once, where the
+## land: a craft climbs there, slides in level over the deck, and leaves the same way. Placed once, where the
 ## mothership hovers at level load. Simulation.
 
 var _ship: Mothership

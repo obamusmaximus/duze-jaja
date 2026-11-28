@@ -113,6 +113,16 @@ func _build_frame(mode: Mode, frame_name: String, frame_layout: HudLayout, conte
 	_frames[mode] = frame
 	frame.need_changed.connect(_fit_frames)
 	if mode != Mode.RTS:
+		_hide_once_measured(frame, mode)
+
+
+## Hidden two frames after it is built, not at once: its wrapping labels first settle at their real widths, so the
+## frame measures the room it needs with every module showing (a hidden HUD keeps its last measure, and a wrong one
+## shrinks every view's HUD through the shared scale).
+func _hide_once_measured(frame: HudFrame, mode: Mode) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(frame) and _mode != mode:
 		_swap.snap(frame, false)
 
 

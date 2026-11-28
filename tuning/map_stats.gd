@@ -1,7 +1,7 @@
 class_name MapStats
 extends Resource
 ## Tunable numbers for the map model and pathing (map/), held by the MapGrid and the PathService
-## (tuning/map_default.tres). Changing the cell size or slope limit live rebuilds the grid.
+## (`tuning/map_isthmus.tres`). Changing the cell size or slope limit live rebuilds the grid.
 
 @export_group("Grid")
 ## Side of one map cell, in metres. Smaller is finer paths but more cells to build and search.

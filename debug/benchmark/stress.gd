@@ -1,5 +1,5 @@
 extends SceneTree
-## Debug: the full-scale check (`docs/plans/battlefield.md` step 11). Loads the atoll, keeps both motherships producing,
+## Debug: the full-scale check (`docs/plans/battlefield.md` step 11). Loads the isthmus with test units, keeps both motherships producing,
 ## carryalls delivering, a `FIGHT_PER_TEAM`-a-side battle topped up on team 0's island and the level's other units
 ## moving, then measures. Everything it changes stays in memory.
 ##   godot --headless --fixed-fps 60 --script res://debug/benchmark/stress.gd 2>&1 | grep STRESS
@@ -8,7 +8,7 @@ extends SceneTree
 ## drives them by hand, so take totals from a run without it). `nocoverage` stops the coverage sweeps, to see what
 ## they cost the rest. `shots=<dir>` saves a screenshot of each rendered view.
 
-const LEVEL: String = "res://levels/atoll/atoll.tscn"
+const LEVEL: String = "res://levels/isthmus/isthmus.tscn"
 const FIGHT_PER_TEAM: int = 50
 const GROUND: Array[String] = ["unit_trooper.tres", "unit_rover.tres", "unit_ifv.tres", "unit_tank.tres"]
 ## Ticks before measuring, and measured (headless).
@@ -63,6 +63,8 @@ func _run() -> void:
 	if not _level.get(&"is_loaded"):
 		await _level.loaded
 	print("STRESS load_s=%.1f" % ((Time.get_ticks_msec() - load_started) / 1000.0))
+	# Loaded, not named: naming the class would compile the level before the autoloads exist.
+	load("res://debug/test_units/test_unit_spawner.gd").spawn(_level, load("res://tuning/test_units_default.tres"))
 	for i: int in 30:
 		await physics_frame
 	_registry = _level.get_node("Units")

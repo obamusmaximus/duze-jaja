@@ -7,3 +7,4 @@ script = ExtResource("1_stats")
 ramp_contrast = 1.2
 crest_tint = 0.12
 light_strength = 0.7
+near_size = 900.0

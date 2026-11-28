@@ -1,6 +1,6 @@
 class_name HeightmapStats
 extends Resource
-## Tunable numbers for the heightmap terrain (terrain/, tuning/heightmap_default.tres): how the ground is cut into
+## Tunable numbers for the heightmap terrain (terrain/, tuning/heightmap_isthmus.tres): how the ground is cut into
 ## chunks, how far each level of detail shows, how the surface roles are picked and how fast changes rebuild.
 
 @export_group("Samples")
@@ -10,7 +10,7 @@ extends Resource
 
 @export_group("Import")
 ## The heightmap PNG (16-bit greyscale) the level loads, watches and saves back to.
-@export_file("*.png") var source_path: String = "res://levels/atoll/heightmap.png"
+@export_file("*.png") var source_path: String = "res://levels/isthmus/heightmap.png"
 ## Height (metres) of a black pixel.
 @export_range(-500.0, 0.0, 1.0) var min_height: float = -50.0
 ## Metres from black to white: a white pixel is `min_height + height_range`. Sea level (0 m) is at grey

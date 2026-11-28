@@ -52,6 +52,15 @@ static func os_scale() -> float:
 	return clampf(snappedf(dpi / 96.0, 0.25), 1.0, 4.0)
 
 
+## The highest `GameSettings.ui_scale` that still grows the UI on this window: above it the UI would outgrow the
+## stretch, so it is the options slider's top end.
+func full_setting() -> float:
+	var root: Window = get_tree().root
+	var fill: float = minf(float(root.size.x) / maxf(root.content_scale_size.x, 1.0),
+			float(root.size.y) / maxf(root.content_scale_size.y, 1.0))
+	return fill / maxf(os_scale() * _stats.points_per_px, 0.01)
+
+
 ## The window's `content_scale_factor` for the current setting: the share of filling the window (1 is full).
 func fill_share() -> float:
 	var root: Window = get_tree().root

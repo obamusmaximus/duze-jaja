@@ -23,6 +23,7 @@ var _base_far: float = 0.0
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # Placed every frame on real time.
 	add_to_group(&"playtest_probe")
 	_input.setup(stats)
 	_pan.setup(stats, Vector2(global_position.x, global_position.z))

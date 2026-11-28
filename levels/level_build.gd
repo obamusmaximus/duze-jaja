@@ -32,14 +32,11 @@ func _init(tree: SceneTree, threaded: bool) -> void:
 	_threaded = threaded and OS.get_processor_count() >= 2
 
 
-## The saved map at `path` if it has `key`, else null, read by the resource loader's own thread (a load from a pool
-## task leaks an object). A coroutine.
+## The saved map at `path` if it has `key`, else null. Read on the main thread, a frame after the call so the loading
+## screen is drawn: a direct load takes a few hundred milliseconds, while `load_threaded_request` took seconds (its
+## meshes are made through the rendering server from another thread), and a load from a pool task leaks an object.
+## A coroutine.
 func load_bake(path: String, key: String) -> MapBake:
-	if _threaded and MapCache.may_load(path, key) \
-			and ResourceLoader.load_threaded_request(path, "", false, ResourceLoader.CACHE_MODE_IGNORE) == OK:
-		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			await _tree.process_frame
-		return MapCache.checked(ResourceLoader.load_threaded_get(path), key)
 	await _tree.process_frame
 	return MapCache.load_bake(path, key)
 

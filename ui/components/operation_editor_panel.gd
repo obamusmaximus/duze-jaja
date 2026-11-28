@@ -75,6 +75,7 @@ func setup(context: HudContext) -> void:
 func apply(stats: UiStats) -> void:
 	_steps_scroll.cap_units = stats.operation_list_units
 	_squads_scroll.cap_units = stats.operation_list_units * 2 / 3
+	_hint.custom_minimum_size.x = UiTokens.px(stats.command_panel_units) * 0.6 # Wraps from a width, not a word per line.
 
 
 func refresh() -> void:

@@ -38,6 +38,7 @@ func setup(selection: Selection, stats: UiStats, team: int) -> void:
 	sheet.add_child(_name)
 	sheet.add_child(_count)
 	_squads.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_squads.custom_minimum_size.x = UiTokens.px(stats.selection_width_units - stats.portrait_units) * 0.6 # Wraps from a width.
 	sheet.add_child(_squads)
 	sheet.add_child(_chips)
 	row.add_child(sheet)

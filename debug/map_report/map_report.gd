@@ -19,7 +19,7 @@ var _grid: MapGrid
 
 func _ready() -> void:
 	var started: int = Time.get_ticks_msec()
-	var level: AtollLevel = (load(LEVEL) as PackedScene).instantiate()
+	var level: BattlefieldLevel = (load(LEVEL) as PackedScene).instantiate()
 	add_child(level)
 	if not level.is_loaded:
 		await level.loaded
@@ -28,7 +28,7 @@ func _ready() -> void:
 	var land: Vector2 = _grid.size * _grid.cell_size
 	print("load %.1f s, grid %d x %d m at %.1f m = %.2f M cells" % [(Time.get_ticks_msec() - started) / 1000.0,
 			int(land.x), int(land.y), _grid.cell_size, _grid.size.x * _grid.size.y / 1000000.0])
-	var plan: LevelPlan = level._level_plan()
+	var plan: LevelPlan = level.make_plan()
 	_report_links(plan)
 	_report_crossings()
 	_report_sides(plan)

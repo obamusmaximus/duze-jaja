@@ -10,7 +10,7 @@ const VERSION: int = 1
 const FOLDER: String = "baked"
 ## The scripts whose code shapes the baked data.
 const BUILDERS: Array[String] = [
-	"res://levels/map_bake.gd", "res://levels/atoll/level_build.gd", "res://terrain/terrain_heights.gd", "res://terrain/heightmap_import.gd",
+	"res://levels/map_bake.gd", "res://levels/level_build.gd", "res://terrain/terrain_heights.gd", "res://terrain/heightmap_import.gd",
 	"res://terrain/heightmap_png.gd", "res://terrain/terrain_chunks.gd", "res://terrain/terrain_chunk_mesh.gd",
 	"res://terrain/terrain_light.gd", "res://terrain/terrain_shadow.gd", "res://water/shore_field.gd",
 	"res://map/map_grid.gd", "res://map/land_regions.gd"]

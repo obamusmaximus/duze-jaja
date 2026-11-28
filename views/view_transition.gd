@@ -28,6 +28,7 @@ func _ready() -> void:
 	camera = Camera3D.new()
 	camera.name = "FlightCamera"
 	camera.top_level = true
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # Moved every frame on real time.
 	add_child(camera)
 	camera.environment = _environment
 	set_process(false)

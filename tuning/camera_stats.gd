@@ -1,7 +1,7 @@
 class_name CameraStats
 extends Resource
 ## Tunable numbers for the RTS camera rig (free pan, rotation and zoom in the style of Red Alert 3 / C&C3, see
-## GAME_DESIGN.md "Camera"). One .tres per preset (tuning/camera_default.tres), held by the camera rig.
+## GAME_DESIGN.md "Camera"). One .tres per preset (`camera_rts.tres`, `camera_birdseye.tres`), held by the camera rig.
 ##
 ## The rig is a focus point on the ground that the camera orbits: yaw turns around it, `distance` is how far the
 ## camera sits from it, and pitch follows from the zoom (flatter when close, steeper when far).

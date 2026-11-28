@@ -66,6 +66,9 @@ func _build() -> void:
 func _apply() -> void:
 	custom_minimum_size.x = UiTokens.px(context.stats.command_panel_units)
 	_scroll.cap_units = context.stats.operation_list_units
+	# A wrapping label with no width is a word per line: hidden in another view's HUD it never gets laid out, and its
+	# height made the strategy HUD need 2.5 screens, which shrank every HUD to fit.
+	_hint.custom_minimum_size.x = UiTokens.px(context.stats.command_panel_units) * 0.6
 	_editor.apply(context.stats)
 
 

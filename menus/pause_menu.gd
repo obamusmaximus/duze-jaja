@@ -22,8 +22,10 @@ extends CanvasLayer
 @onready var _ui_scale_slider: HSlider = %UiScaleSlider
 @onready var _ui_scale_value: Label = %UiScaleValue
 
-## True while the UI scale slider is dragged: the menu rescales only on release, so it doesn't move under the cursor.
+## True while the UI scale slider is held: the menu rescales only on release, so it doesn't move under the cursor.
 var _scale_dragging: bool = false
+## The lowest UI scale setting the slider offers; its top is `UiScale.full_setting()`, the most that still grows.
+const UI_SCALE_MIN: float = 0.5
 
 
 func _ready() -> void:
@@ -32,12 +34,11 @@ func _ready() -> void:
 	_fullscreen_check.button_pressed = GameSettings.fullscreen
 	_volume_slider.value_changed.connect(_on_volume_changed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
-	_ui_scale_slider.value = GameSettings.ui_scale
+	_fit_ui_scale_range()
 	_ui_scale_slider.value_changed.connect(_on_ui_scale_changed)
 	_ui_scale_slider.drag_started.connect(func() -> void: _scale_dragging = true)
 	_ui_scale_slider.drag_ended.connect(_on_ui_scale_drag_ended)
-	get_tree().root.size_changed.connect(_show_ui_scale)
-	_show_ui_scale()
+	get_tree().root.size_changed.connect(_fit_ui_scale_range)
 	_resume_button.pressed.connect(resume)
 	_options_button.pressed.connect(_show_options.bind(true))
 	_back_button.pressed.connect(_show_options.bind(false))
@@ -114,24 +115,43 @@ func _on_fullscreen_toggled(pressed: bool) -> void:
 	GameSettings.apply()
 
 
+## A mouse press on the track sets the value before the drag starts, so a press counts as a drag too: only keys
+## apply at once.
 func _on_ui_scale_changed(value: float) -> void:
-	_ui_scale_value.text = "%d%%" % roundi(value * 100.0)
-	if not _scale_dragging:
-		_apply_ui_scale(value)
+	_ui_scale_value.text = _scale_text(value)
+	if not _scale_dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_apply_ui_scale(value, false)
 
 
 func _on_ui_scale_drag_ended(_changed: bool) -> void:
 	_scale_dragging = false
-	_apply_ui_scale(_ui_scale_slider.value)
+	_apply_ui_scale(_ui_scale_slider.value, true)
 
 
-func _apply_ui_scale(value: float) -> void:
+## Rescales the UI; with `keep_cursor`, the cursor follows the slider's knob to where the rescaled menu put it.
+func _apply_ui_scale(value: float, keep_cursor: bool) -> void:
 	GameSettings.ui_scale = value
 	UiScale.refresh()
-	_show_ui_scale()
+	_ui_scale_value.text = _scale_text(value)
+	if not keep_cursor:
+		return
+	await get_tree().process_frame # The menu lays out at the new scale.
+	var rect: Rect2 = _ui_scale_slider.get_global_rect()
+	var knob := Vector2(rect.position.x + rect.size.x * _ui_scale_slider.get_as_ratio(), rect.get_center().y)
+	Input.warp_mouse(get_viewport().get_final_transform() * knob)
 
 
-## The setting as a percentage, or FULL where it already fills the window (the most the UI grows).
-func _show_ui_scale() -> void:
-	var full: bool = UiScale.fill_share() >= 0.999
-	_ui_scale_value.text = "FULL" if full else "%d%%" % roundi(GameSettings.ui_scale * 100.0)
+## The slider spans from `UI_SCALE_MIN` to the most that still grows on this window; the setting is kept as it is
+## (a bigger window may allow more), only shown at the top when it's beyond.
+func _fit_ui_scale_range() -> void:
+	var full: float = maxf(UiScale.full_setting(), UI_SCALE_MIN + 0.05)
+	_ui_scale_slider.set_value_no_signal(UI_SCALE_MIN)
+	_ui_scale_slider.min_value = UI_SCALE_MIN
+	_ui_scale_slider.max_value = full
+	_ui_scale_slider.set_value_no_signal(minf(GameSettings.ui_scale, full))
+	_ui_scale_value.text = _scale_text(_ui_scale_slider.value)
+
+
+## The setting as a percentage, or FULL at the top of the slider (the most the UI grows on this window).
+func _scale_text(value: float) -> String:
+	return "FULL" if value >= _ui_scale_slider.max_value - 0.001 else "%d%%" % roundi(value * 100.0)

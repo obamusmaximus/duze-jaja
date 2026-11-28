@@ -1,7 +1,7 @@
 class_name LightStats
 extends Resource
 ## Tunable numbers for a level's light and air (`WorldLight`): the sun, the ambient light, the haze that distance
-## fades into, and the exposure. One .tres per preset (`light_day.tres`, `light_night.tres`, `light_void.tres`); levels share presets
+## fades into, and the exposure. One .tres per preset (`light_day.tres`, `light_night.tres`); levels share presets
 ## instead of setting up their own light. Colours are palette roles (`UiTokens.WORLD_SKY`, `WORLD_HAZE`, `WORLD_SUN`,
 ## `WORLD_VOID`, and their `WORLD_NIGHT_*` versions picked by `night`), not tunables.
 

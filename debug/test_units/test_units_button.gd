@@ -1,11 +1,10 @@
 class_name TestUnitsButton
 extends Button
-## Debug: a pause menu button that puts the test units back on a level that starts without them (the isthmus), for
-## feel passes. Works once per level load, on the level in the group `test_unit_host` (its `spawn_test_units`). How
-## many of each come is the Test units group of `tuning/battlefield_default.tres` (Map tab); where they go is the
-## level's own.
+## Debug: a pause menu button that puts test units on the battlefield, which starts without them, for feel passes
+## (`TestUnitSpawner`). Works once per level load, on the level in the group `test_unit_host`. How many of each:
+## `tuning/test_units_default.tres` (Debug tab).
 
-const COUNTS: BattlefieldStats = preload("res://tuning/battlefield_default.tres")
+const COUNTS: TestUnitStats = preload("res://tuning/test_units_default.tres")
 
 var _used: bool = false
 
@@ -21,9 +20,9 @@ func refresh() -> void:
 
 
 func _spawn() -> void:
-	var host: Node = get_tree().get_first_node_in_group(&"test_unit_host")
+	var host := get_tree().get_first_node_in_group(&"test_unit_host") as BattlefieldLevel
 	if host == null or _used:
 		return
-	host.call(&"spawn_test_units", COUNTS)
+	TestUnitSpawner.spawn(host, COUNTS)
 	_used = true
 	disabled = true
