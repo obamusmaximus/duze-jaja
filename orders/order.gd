@@ -4,7 +4,7 @@ extends RefCounted
 ## so it can go over the network and into saves later. Sent through `CommandIssuer.issue()`, the only way in.
 
 enum Kind { MOVE, ATTACK, ATTACK_MOVE, STOP, PRODUCE, CANCEL, DELIVER, MARKER, CLEAR_MARKER, INHABIT, LEAVE, ABILITY, LAND, BUILD_EXPLORER, CANCEL_EXPLORER, LOAD_EXPLORER, PICKUP, BOARD, FORM_SQUAD,
-		SAVE_OPERATION, END_OPERATION, PAUSE_OPERATION, RESUME_OPERATION, GO_OPERATION, OPENING }
+		SAVE_OPERATION, END_OPERATION, PAUSE_OPERATION, RESUME_OPERATION, GO_OPERATION, OPENING, ESCORT }
 
 ## How a carryall puts its cargo down. Only landing exists so far; para-drop falls back to it.
 enum DeliveryMode { LAND, PARADROP }
@@ -15,7 +15,7 @@ var team: int = 0
 var unit_ids: PackedInt32Array = PackedInt32Array()
 ## Ground point for move and attack-move.
 var target_position: Vector3 = Vector3.ZERO
-## Unit id for attack; 0 for none.
+## Unit id for attack and escort (the ward); 0 for none.
 var target_unit_id: int = 0
 ## Add after the orders already queued (a waypoint) instead of replacing them.
 var queued: bool = false
@@ -72,6 +72,12 @@ static func attack_move(by_team: int, ids: PackedInt32Array, point: Vector3, add
 
 static func attack(by_team: int, ids: PackedInt32Array, target_id: int, add_to_queue: bool = false) -> Order:
 	return _make(Kind.ATTACK, by_team, ids, Vector3.ZERO, target_id, add_to_queue)
+
+
+## Units `ids` escort the own unit `ward_id`: they follow it (a squadron in its V round it), fight known enemies that
+## come within their `escort_leash` of it and come back to it. Done when it dies or lands on a mothership pad.
+static func escort(by_team: int, ids: PackedInt32Array, ward_id: int, add_to_queue: bool = false) -> Order:
+	return _make(Kind.ESCORT, by_team, ids, Vector3.ZERO, ward_id, add_to_queue)
 
 
 static func stop(by_team: int, ids: PackedInt32Array) -> Order:

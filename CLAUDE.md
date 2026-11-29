@@ -58,7 +58,7 @@ Game-specific terms. Use them consistently in code, comments and conversation. E
 - **[`pathing.md`]** map grid (map model), cell, clearance, path service, shared path, navigator, separation (soft collision), crowd arrival, stuck, map change
 - **[`vision.md`]** scanner overlay (the umbrella term for detection, fog of war, coverage and last known), observer, sensor (range), signature, detect, line of sight, contact (level, known), last known
 - **[`combat.md`]** health, weapon, fire arc, targeting, doomed (overkill), shots, return fire, hold ground, leash
-- **[`orders.md`]** order, `CommandIssuer`, order queue, group move, waypoint, attack-move
+- **[`orders.md`]** order, `CommandIssuer`, order queue, group move, waypoint, attack-move, escort (ward)
 - **[`operations.md`]** operation, step, assigned squad, the go, pause, route helper
 - **[`match.md`]** match trial, opening (plan), opening budget, guard supply, supply run, winner
 - **[`ai.md`]** AI commander, think, picture, strength, threat, defence, goal (hold, push), staging spot, the go, garrison, squad role (free, busy, committed, garrison), journal

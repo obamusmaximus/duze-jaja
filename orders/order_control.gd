@@ -5,6 +5,7 @@ extends Node
 ## left click (orders themselves are right clicks); `order_stop` (S) stops; `unit_ability` (F, or the HUD's
 ## ability button) fires the main type's ability, or arms a targeted one for the next left click; a click on an own
 ## airfield or mothership pads with flyers selected lands them there, and `order_seek_airfield` (H) sends them to the nearest. Also the feedback: the cursor and a short marker where an order landed.
+## A right click on an own unit that isn't selected escorts it, when flyers are selected or it is a carryall or Explorer.
 ## `squad_form` (G) makes the selection a squad and/or squadron.
 ## View side: it only reads the selection and sends orders.
 
@@ -139,6 +140,20 @@ func board(ride: Unit) -> void:
 	_send(Order.board(_team, _selection.ids(), ride.id, _queued()), ride.ground_point(), MOVE_COLOR)
 
 
+## Whether a click on `ward` would escort it: an own unit outside the selection, with flyers selected or a carryall
+## or Explorer clicked.
+func can_escort(ward: Unit) -> bool:
+	if ward.team != _team or ward.selected or attack_move_armed:
+		return false
+	if ward.carryall != null or ward.explorer != null:
+		return true
+	return _selection.units.any(func(unit: Unit) -> bool: return unit.is_flying())
+
+
+func escort(ward: Unit) -> void:
+	_send(Order.escort(_team, _selection.ids(), ward.id, _queued()), ward.ground_point(), MOVE_COLOR)
+
+
 ## Whether any selected unit can land on a helipad.
 func can_land() -> bool:
 	for unit: Unit in _selection.units:
@@ -185,7 +200,7 @@ func show_cursor(hovered: Unit, over_ground: bool, over_airfield: bool = false) 
 	var shape: Input.CursorShape = Input.CURSOR_ARROW
 	if ability_armed:
 		shape = Input.CURSOR_CROSS
-	elif hovered != null and not attack_move_armed and can_board(hovered):
+	elif hovered != null and not attack_move_armed and (can_board(hovered) or can_escort(hovered)):
 		shape = Input.CURSOR_POINTING_HAND
 	elif over_airfield and hovered == null and not attack_move_armed:
 		shape = Input.CURSOR_POINTING_HAND

@@ -15,7 +15,7 @@ signal removed(operation: Operation)
 ## Orders that, from anyone but the runner, detach the squads they reach until they are done. An ability only does so for
 ## a carryall (its ability replaces its orders).
 const DIRECT: Array[Order.Kind] = [Order.Kind.MOVE, Order.Kind.ATTACK, Order.Kind.ATTACK_MOVE, Order.Kind.STOP,
-		Order.Kind.DELIVER, Order.Kind.PICKUP, Order.Kind.LAND, Order.Kind.BOARD, Order.Kind.ABILITY]
+		Order.Kind.DELIVER, Order.Kind.PICKUP, Order.Kind.LAND, Order.Kind.BOARD, Order.Kind.ABILITY, Order.Kind.ESCORT]
 
 var stats: OperationStats
 
@@ -193,6 +193,9 @@ func _run(operation: Operation) -> void:
 	var move := PackedInt32Array()
 	var deliver := PackedInt32Array()
 	var escort_only: bool = not _has_ground(operation)
+	var flying: Array[Unit] = _flying_carriers(operation, now)
+	var escorts: Dictionary = {} # Carryall id to the squadron members to send to escort it.
+	var escorting: int = 0 # Squadrons spread over the carryalls in turn.
 	var active: int = 0
 	var done: bool = true
 	for squad_id: int in operation.slots:
@@ -201,9 +204,17 @@ func _run(operation: Operation) -> void:
 		if slot.is_off() or squad == null:
 			continue
 		active += 1
+		if squad.squadron and not flying.is_empty():
+			_escort_squad(slot, squad, flying[escorting % flying.size()], escorts)
+			escorting += 1
+			done = false
+			continue
 		# Every squad is stepped, done or not, so none waits for another to get its orders.
 		var finished: bool = _step_squad(operation, now, slot, squad, escort_only, move, deliver)
 		done = done and finished
+	for ward_id: int in escorts:
+		if not (escorts[ward_id] as PackedInt32Array).is_empty():
+			_send(operation, Order.escort(operation.team, escorts[ward_id], ward_id))
 	if not deliver.is_empty():
 		_send(operation, Order.deliver(operation.team, deliver, now.position))
 	if not move.is_empty():
@@ -298,6 +309,42 @@ func _step_squad(operation: Operation, now: OperationStep, slot: Operation.Slot,
 			# Done when the point is the team's (above). Aircraft alone can't take it, so for them arriving is enough.
 			return arrived and (point == null or escort_only)
 	return arrived
+
+
+## The carryalls flying (or about to fly) the operation's ground squads to this step, which its squadrons escort
+## instead of flying the step on their own. None at a wait or land step.
+func _flying_carriers(operation: Operation, now: OperationStep) -> Array[Unit]:
+	var out: Array[Unit] = []
+	if now.kind == OperationStep.Kind.WAIT_GO or now.kind == OperationStep.Kind.LAND:
+		return out
+	var squadrons: bool = false
+	for squad_id: int in operation.slots:
+		var squad: SquadRecord = _squads.get_squad(squad_id)
+		squadrons = squadrons or (squad != null and squad.squadron and not operation.slot(squad_id).paused)
+	if not squadrons:
+		return out
+	for squad_id: int in operation.slots:
+		var squad: SquadRecord = _squads.get_squad(squad_id)
+		if squad == null or squad.squadron or operation.slot(squad_id).paused:
+			continue
+		for carrier: Unit in _carriers(squad):
+			if not _is_building(carrier) and not out.has(carrier):
+				out.append(carrier)
+	return out
+
+
+## A squadron escorts `ward` while it carries the ground squads: the members not already on it are added to
+## `escorts`. Its step order is given afresh once nothing is carried any more.
+func _escort_squad(slot: Operation.Slot, squad: SquadRecord, ward: Unit, escorts: Dictionary) -> void:
+	var ids: PackedInt32Array = escorts.get(ward.id, PackedInt32Array())
+	for unit: Unit in _members(squad):
+		slot.sent.erase(unit.id)
+		if _issuer.seats.is_inhabited(unit) or squad.led_id != 0:
+			continue
+		var order: Order = unit.orders.current()
+		if order == null or order.kind != Order.Kind.ESCORT or order.target_unit_id != ward.id:
+			ids.append(unit.id)
+	escorts[ward.id] = ids
 
 
 ## Aircraft land and the step is done once all are down. One a player flies isn't waited for.

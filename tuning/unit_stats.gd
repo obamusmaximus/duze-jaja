@@ -192,6 +192,11 @@ enum ArmorType { INFANTRY, VEHICLE, TANK, AIRCRAFT, CARRYALL, EXPLORER, LIGHT_VE
 @export_range(0.0, 100.0, 0.5) var leash_distance: float = 10.0
 ## Seconds between searches for targets. Searches are spread over the units, not all on one tick.
 @export_range(0.05, 2.0, 0.05) var scan_interval: float = 0.25
+## Escorting: it goes after enemies within this of the unit it escorts (metres, flat), and gives one up once it is
+## farther than this plus its weapon reach from that unit, then flies or walks back to it.
+@export_range(10.0, 1000.0, 5.0, "suffix:m") var escort_leash: float = 150.0
+## Escorting, when not in a squadron's V: how close it keeps to the unit it escorts (metres, edge to edge).
+@export_range(1.0, 200.0, 1.0, "suffix:m") var escort_distance: float = 15.0
 
 @export_group("Sound and effects")
 ## Sound cue played to the player when the unit is selected (a `SfxCue` id).
