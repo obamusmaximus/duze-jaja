@@ -4,7 +4,7 @@ Loaded into every session through `CLAUDE.md`, so keep it short (about 600 words
 
 **Playtesting:** the user playtests thoroughly after every feature. If they don't mention a feature, it works as intended. Don't label things "not playtested".
 
-_Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tuning panel)_
+_Last updated: 2026-11-29 (artillery unit)_
 
 ## Mechanics (docs in `docs/mechanics/`)
 | Mechanic | Doc | Where it stands |
@@ -16,11 +16,11 @@ _Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tu
 | Bird's-eye view | `birds_eye.md` | Built (V): post pass, clouds, blips, strategy picking. |
 | Cockpit (first person) | `cockpit.md` | Built (J); helmet HUD; feel pass pending. |
 | Flight model | `flight_model.md` | Jet and hover; feel passes pending. |
-| Units, squads, squadrons | `units.md` | Built; flyers on the air layer, abilities (F). |
+| Units, squads, squadrons | `units.md` | Built; flyers on the air layer, abilities (F); artillery (orbital strike on team-detected targets, rear rank, Overclock). |
 | Orders | `orders.md` | Built. |
 | Pathing | `pathing.md` | Built; land regions; map changes. |
 | Vision (scanner overlay) | `vision.md` | Detection, fog view, coverage, last known; feel pass pending. |
-| Combat | `combat.md` | Built; damage by armor type. |
+| Combat | `combat.md` | Built; damage by armor type; orbital strike (artillery). |
 | RTS controls | `rts_controls.md` | Built. |
 | Cargo | `cargo.md` | Built. |
 | Economy and production | `economy.md` | Built. |

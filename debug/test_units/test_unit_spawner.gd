@@ -4,7 +4,8 @@ extends RefCounted
 ## spread over each team's island, carryalls full of troopers, a row of fighters and VTOLs, commandos by the airfield
 ## and Explorers with a demo hold. How many: `TestUnitStats`; where: the level's `BattlefieldStats`, Test unit spots.
 
-const GROUND_TYPES: Array[String] = ["unit_trooper", "unit_rover", "unit_ifv", "unit_tank", "unit_flak"]
+const GROUND_TYPES: Array[String] = ["unit_trooper", "unit_rover", "unit_ifv", "unit_tank", "unit_flak",
+	"unit_artillery"]
 ## What each test Explorer carries: 20 troopers, 4 IFVs, a tank and a VTOL (40 of its 40).
 const EXPLORER_HOLD: Array[Array] = [["unit_trooper", 20], ["unit_ifv", 4], ["unit_tank", 1], ["unit_vtol", 1]]
 ## Spacing of further carryalls, Explorers and flyers, metres.

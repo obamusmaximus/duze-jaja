@@ -13,7 +13,7 @@ const TABS: Array[Array] = [
 		["Unit types", ["UnitStats"]],
 		["Weapons", ["WeaponStats"]],
 		["Damage against armor", ["DamageProfile"]],
-		["Abilities", ["BoostStats", "DeployStats", "FlightModeStats"]],
+		["Abilities", ["BoostStats", "DeployStats", "FlightModeStats", "OverclockStats"]],
 		["Squad presets", ["SquadStats"]],
 		["Holds", ["CargoStats"]],
 		["Orders, squads and squadrons", ["OrderStats"]]]],

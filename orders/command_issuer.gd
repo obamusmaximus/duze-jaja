@@ -195,7 +195,8 @@ func _send_to_airfields(units: Array[Unit], order: Order) -> Array[Unit]:
 func _move_group(units: Array[Unit], order: Order) -> void:
 	if units.is_empty():
 		return
-	var slots: PackedVector3Array = Formation.slots(_positions(units), order.target_position, _spacing(units))
+	var slots: PackedVector3Array = Formation.slots(_positions(units), order.target_position, _spacing(units),
+		_rear(units))
 	for i: int in units.size():
 		var point: Vector3 = slots[i]
 		var autopilot: FlightAutopilot = units[i].movement.autopilot
@@ -449,6 +450,15 @@ func _positions(units: Array[Unit]) -> PackedVector3Array:
 	for unit: Unit in units:
 		points.append(unit.global_position)
 	return points
+
+
+## Which of `units` take the rear rows of a group move (`UnitStats.rear_rank`).
+func _rear(units: Array[Unit]) -> PackedByteArray:
+	var flags := PackedByteArray()
+	flags.resize(units.size())
+	for i: int in units.size():
+		flags[i] = 1 if units[i].stats.rear_rank else 0
+	return flags
 
 
 func _spacing(units: Array[Unit]) -> float:

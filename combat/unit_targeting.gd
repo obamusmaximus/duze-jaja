@@ -6,7 +6,8 @@ extends Node
 ## - `in_range`: the best enemy in weapon range: the last attacker first (return fire), then enemies not already
 ##   doomed by shots in flight (no overkill), nearest first.
 ## - `in_sight`: the nearest enemy within `sight_range`.
-## Only enemies the unit knows of count (awareness, `vision.md`): an unseen attacker gets no return fire. Between
+## Only enemies the unit knows of count (awareness, `vision.md`): an unseen attacker gets no return fire. An orbital
+## weapon (`WeaponStats.orbital`, artillery) takes any enemy its team knows for `in_range` (spotters). Between
 ## searches a pick is dropped once the team loses it.
 
 ## Held as ids; the properties resolve them (null once the unit is gone).
@@ -67,6 +68,7 @@ func _scan() -> void:
 	if _weapon.has_weapon():
 		search = maxf(search, _weapon.stats.max_range + _unit.stats.radius + 2.0)
 	_registry.units_near(_unit.global_position, search, _found)
+	var team_wide: bool = _weapon.has_weapon() and _weapon.stats.orbital
 	var best_score: float = INF
 	var nearest: float = INF
 	for other: Unit in _found:
@@ -75,8 +77,12 @@ func _scan() -> void:
 		var distance: float = _unit.global_position.distance_to(other.global_position)
 		var sightable: bool = distance < nearest and distance <= _unit.stats.sight_range
 		var rangeable: bool = _weapon.in_range(other)
-		if not (sightable or rangeable) or not _unit.knows(other):
+		if not (sightable or rangeable) or not _unit.team_knows(other):
 			continue
+		if not team_wide and not _unit.knows(other):
+			continue
+		if team_wide and sightable and not _unit.knows(other):
+			sightable = false
 		if sightable:
 			nearest = distance
 			in_sight = other

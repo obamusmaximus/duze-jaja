@@ -41,6 +41,8 @@ enum ArmorType { INFANTRY, VEHICLE, TANK, AIRCRAFT, CARRYALL, EXPLORER, LIGHT_VE
 ## Seconds without progress toward the next waypoint before the unit re-paths (twice at most), then gives up and
 ## counts as arrived.
 @export_range(0.2, 10.0, 0.1) var stuck_seconds: float = 1.5
+## Takes the rear rows when a group moves (artillery): behind every unit without it, whatever the travel direction.
+@export var rear_rank: bool = false
 
 @export_group("Body")
 ## Radius of the body, in metres: collision, selection ring and formation spacing.
