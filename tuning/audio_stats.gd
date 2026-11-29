@@ -29,3 +29,19 @@ const KEY: Array[StringName] = [&"sfx_db", &"ui_db", &"ambient_db", &"music_db"]
 @export_range(4, 64, 1) var world_voices: int = 32
 ## UI and flat sounds that can play at once.
 @export_range(2, 32, 1) var flat_voices: int = 12
+
+@export_group("Commander alerts")
+## Seconds an enemy must have been out of contact before finding it again counts as new (and alerts again).
+@export_range(0.0, 600.0, 5.0) var contact_fresh_after: float = 60.0
+## Seconds after an "enemies detected" alert before another plays near it.
+@export_range(0.0, 120.0, 1.0) var contact_cooldown: float = 20.0
+## Seconds after an "under attack" alert before another plays near it.
+@export_range(0.0, 120.0, 1.0) var attack_cooldown: float = 15.0
+## Seconds after a "unit lost" alert before another plays near it.
+@export_range(0.0, 120.0, 1.0) var lost_cooldown: float = 8.0
+## Metres: an alert of the same kind within this distance of a cooling one is grouped with it (stays silent).
+@export_range(0.0, 500.0, 5.0) var alert_group_radius: float = 60.0
+## Seconds that must pass between any two alerts of one kind, wherever they are (a fight on two fronts).
+@export_range(0.0, 30.0, 0.5) var alert_kind_gap: float = 4.0
+## Seconds that must pass between any two alerts at all, so they never talk over each other.
+@export_range(0.0, 10.0, 0.1) var alert_any_gap: float = 1.2

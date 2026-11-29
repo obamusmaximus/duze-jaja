@@ -33,7 +33,7 @@ _Last updated: 2026-11-29 (carryall deploy rework)_
 | Match trial | `match.md` | Preparation, openings, supply, winning. |
 | AI commander | `ai.md` | Built; plays every non-player team in a trial; keeps a baseline of flak (production share, garrisons). |
 | UI and HUD | `ui.md` | Tokens, theme, RTS and strategy HUDs; UI scale slider works across its range. |
-| Audio and effects | `audio.md` | Built. |
+| Audio and effects | `audio.md` | Built; commander alerts (detected, under attack, unit lost); Space jump not bound. |
 | Lamps | `lamps.md` | Built. |
 | Props (model fit) | `props.md` | `ModelFit` for unit models. |
 | Debug tools | `debug_tools.md`, `../playtest_log.md` | Tuning panel (tabs by area, key settings, favourites, search), pause menu, playtest log, slow time. |

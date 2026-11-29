@@ -25,6 +25,8 @@ var vision: Vision
 var is_loaded: bool = false
 ## What of the enemy the local player's views draw. Made with `vision`.
 var fog: FogView
+## The local player's alert sounds and where the latest happened (null on a silent level).
+var alerts: CommanderAlerts
 ## The ground the local player's team watches (null on a level without heightmap terrain).
 var coverage: CoverageMap
 
@@ -71,6 +73,10 @@ func _ready() -> void:
 		_build_coverage()
 	if _game_sound:
 		_game_sound.setup(shots, units, issuer, selection, PLAYER_TEAM)
+		alerts = CommanderAlerts.new()
+		alerts.name = "CommanderAlerts"
+		add_child(alerts)
+		alerts.setup(units, vision, issuer.seats, PLAYER_TEAM)
 	if _combat_effects:
 		_combat_effects.setup(shots, units)
 	Sfx.attach_listener(camera_rig)
