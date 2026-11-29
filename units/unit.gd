@@ -38,6 +38,8 @@ var ability: UnitAbility
 ## Set by a running ability (1: none): the flight model's thrust, and the autopilot's top speed and acceleration.
 var thrust_boost: float = 1.0
 var speed_boost: float = 1.0
+## The weapon's cooldown runs this many times faster (an `OverclockStats` ability).
+var reload_boost: float = 1.0
 ## The hold, for a type with `stats.cargo` (a carryall); null otherwise.
 var cargo: Cargo
 ## The carryall behaviour (pad, delivery, side gunners), for a type with `stats.carryall`; null otherwise.

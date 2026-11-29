@@ -8,7 +8,7 @@ const KEY: Array[StringName] = [&"max_range", &"cooldown", &"fire_arc_deg", &"pr
 
 @export_group("Shot")
 ## Reach, in metres from the unit's edge to the target's edge.
-@export_range(0.5, 200.0, 0.5) var max_range: float = 12.0
+@export_range(0.5, 400.0, 0.5) var max_range: float = 12.0
 ## Seconds between shots.
 @export_range(0.05, 20.0, 0.05) var cooldown: float = 1.0
 ## What a hit does to each armor type. None: `DamageProfile.FALLBACK` to everything.
@@ -30,6 +30,22 @@ const KEY: Array[StringName] = [&"max_range", &"cooldown", &"fire_arc_deg", &"pr
 @export_range(0.02, 2.0, 0.01) var beam_width: float = 0.16
 ## How long a beam stays on screen, fading, in seconds.
 @export_range(0.02, 1.0, 0.01) var beam_seconds: float = 0.18
+
+@export_group("Orbital strike")
+## On: the weapon calls a ray down from orbit instead of firing a shot. It may target any enemy its *team* detects
+## within `max_range` (spotters), not only what the unit knows itself, and the ray lands after `strike_delay`.
+@export var orbital: bool = false
+## Seconds from the call (the telegraph on the ground) to the ray landing.
+@export_range(0.0, 10.0, 0.05) var strike_delay: float = 1.6
+## Enemy ground units within this many metres of where the ray lands take the hit (centre to edge).
+@export_range(0.0, 30.0, 0.5) var strike_radius: float = 4.0
+## Share of the target's motion over the delay the call leads it by: 0 aims where it is, 1 where it will be if it
+## keeps going.
+@export_range(0.0, 1.0, 0.05) var strike_lead: float = 0.6
+## How long the ray stays on screen once it lands, in seconds. Look only.
+@export_range(0.05, 3.0, 0.05) var strike_seconds: float = 0.7
+## Width of the drawn ray, in metres. Look only.
+@export_range(0.2, 20.0, 0.1) var strike_width: float = 3.0
 
 @export_group("First person")
 ## A player flying the unit fires it by hand (left mouse) and can lock targets (R). Off: it is silent in first person.

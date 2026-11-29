@@ -34,9 +34,13 @@ func in_range(other: Unit) -> bool:
 	return stats != null and _flat_distance(other) <= reach_to(other) and not is_shielded(other)
 
 
-## Whether a bubble stands between the two.
+## Whether a bubble stands between the two (for an orbital strike: between the sky and the target).
 func is_shielded(other: Unit) -> bool:
-	return _unit.registry != null and _unit.registry.is_shielded(_unit.center(), other.center())
+	if _unit.registry == null:
+		return false
+	if stats != null and stats.orbital:
+		return _unit.registry.is_shielded(other.center() + Vector3.UP * Shots.STRIKE_HEIGHT, other.center())
+	return _unit.registry.is_shielded(_unit.center(), other.center())
 
 
 ## The centre-to-centre distance at which `other` is in range.
@@ -74,10 +78,10 @@ func reload() -> void:
 	_cooldown = stats.cooldown
 
 
-## Only the cooldown runs (a unit that may not fire this tick).
+## Only the cooldown runs (a unit that may not fire this tick), faster under `Unit.reload_boost`.
 func cool(delta: float) -> void:
 	if _cooldown > 0.0:
-		_cooldown -= delta
+		_cooldown -= delta * _unit.reload_boost
 
 
 func step(delta: float) -> void:
@@ -91,7 +95,10 @@ func step(delta: float) -> void:
 	if not in_range(aim) or not in_arc(aim):
 		return
 	reload()
-	_shots.fire(_unit, aim, stats)
+	if stats.orbital:
+		_shots.call_strike(_unit, aim, stats)
+	else:
+		_shots.fire(_unit, aim, stats)
 
 
 func _flat_distance(other: Unit) -> float:

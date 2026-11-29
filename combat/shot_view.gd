@@ -3,7 +3,7 @@ extends Node3D
 ## Visual only: every projectile in flight drawn by one MultiMesh (one draw call), and instant shots as tracer lines
 ## that fade quickly, all in one ImmediateMesh. Beam weapons draw a wider ribbon turned to face the camera, whose near
 ## end stays with the shooter while it fades. Fire from a unit out of view (`FogView`) isn't drawn: it would give its
-## place away.
+## place away. Orbital strikes are drawn by its child `OrbitalStrikeView`.
 
 const PROJECTILE_RADIUS: float = 0.12
 const PROJECTILE_COLOR: Color = UiTokens.ORANGE
@@ -32,6 +32,10 @@ var _seen_sources: Dictionary = {}
 func setup(shots: Shots) -> void:
 	_shots = shots
 	shots.fired.connect(_on_fired)
+	var strikes := OrbitalStrikeView.new()
+	strikes.name = "OrbitalStrikes"
+	add_child(strikes)
+	strikes.setup(shots)
 	var sphere := SphereMesh.new()
 	sphere.radius = PROJECTILE_RADIUS
 	sphere.height = PROJECTILE_RADIUS * 2.0

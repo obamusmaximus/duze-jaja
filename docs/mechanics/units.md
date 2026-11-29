@@ -27,6 +27,7 @@ Units as simulation objects: identity, parts, movement. Design: `GAME_DESIGN.md`
 - **Speeds:** `speed` is a fixed wing's top speed and a hover type's in the hover; `jet_speed` the jet mode's. First person has its own (`flight_model`, `hover_flight`).
 - **Test flyers:** `tuning/unit_fighter.tres` (fixed wing, fast, fragile, anti-air) and `unit_vtol.tres` (hover, slower, tougher), placed by the pause menu's Test units button (`TestUnitSpawner`), with their own icons. Both carry the beam (`combat.md`).
 - **Anti-air:** `UnitStats.anti_air` and `attacks_ground` (Combat). `Unit.can_attack(other)` is the one rule: an enemy, in the air only if anti-air, on the ground only if the type attacks ground. Targeting, attack orders (refused for ground units, the rest of a selection still goes) and the attack brain all use it. Units that aren't anti-air never pick a flyer. (The pilot's beam hits air too.)
+- **Artillery** (`unit_artillery.tres`, `units/models/artillery_proto.gd`, placeholder: a six-wheeled truck with an upturned uplink dish): ground only, machinery cargo. Its weapon calls down the orbital ray on any enemy its **team** detects within reach (`combat.md`, "Orbital strike"), so it needs spotters; its own sensor is short. `rear_rank`: it takes the rear of group moves (`orders.md`). In the unit catalog, the Explorer yard, the test spawn and the Fire support squad preset (two artillery, four troopers).
 - **Flak** (`unit_flak.tres`, `units/models/flak_proto.gd`, placeholder): the mobile, carriable anti-air vehicle; air only. Its own sensor is shorter than its gun's reach but sees an aircraft's signature that far; beyond that it needs squad awareness. In the unit catalog, the Explorer yard, the test spawn and the Anti-air squad preset.
 
 - **Cargo:** `UnitStats` cargo class, size and optional hold; `Unit.cargo`. See `cargo.md`.
@@ -58,6 +59,7 @@ A command group (`GAME_DESIGN.md`, "Squads"): ground units make a **squad**, air
 - **Deploy** (`DeployStats`, the Explorer's and the carryall's): `explorer.md`, `carryall.md`.
 - **Hover / jet** (`FlightModeStats`, the VTOL): switches the inhabited flyer's control type (`flight_model.md`). Usable only from the cockpit; in the RTS view it reads busy (the autopilot picks jet mode itself).
 - **Boost** (`BoostStats`, `tuning/ability_boost_fighter.tres`, the fighter's test ability): sets `Unit.thrust_boost` (flight model) and `speed_boost` (autopilot top speed and acceleration) while it runs.
+- **Overclock** (`OverclockStats`, `tuning/ability_overclock_artillery.tres`, the artillery's): sets `Unit.reload_boost`, so the weapon's cooldown runs `reload_scale` times faster while it lasts.
 - Not yet: a real targeted ability (the arming and clicks are built, tested with a stand-in), and aiming one from the cockpit (F there skips targeted abilities).
 
 - **Lamps:** `UnitLook` gives each unit a `LampSet` on its airframe (`lamps.md`).

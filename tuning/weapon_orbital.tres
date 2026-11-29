@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponStats" format=3]
+
+[ext_resource type="Script" path="res://tuning/weapon_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://tuning/damage_orbital.tres" id="2_damage"]
+
+[resource]
+script = ExtResource("1_stats")
+max_range = 250.0
+cooldown = 7.0
+damage_profile = ExtResource("2_damage")
+fire_arc_deg = 180.0
+projectile = false
+orbital = true
+strike_width = 5.0
+fire_cue = &"laser_large"
+hit_cue = &"hit_heavy"
+effect_scale = 2.5

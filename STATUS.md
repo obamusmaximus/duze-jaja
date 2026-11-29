@@ -16,11 +16,11 @@ _Last updated: 2026-11-29 (carryall deploy rework)_
 | Bird's-eye view | `birds_eye.md` | Built (V): post pass, clouds, blips, strategy picking. |
 | Cockpit (first person) | `cockpit.md` | Built (J); helmet HUD; feel pass pending. |
 | Flight model | `flight_model.md` | Jet and hover; feel passes pending. |
-| Units, squads, squadrons | `units.md` | Built; flyers on the air layer, abilities (F). |
+| Units, squads, squadrons | `units.md` | Built; flyers on the air layer, abilities (F); artillery (orbital strike on team-detected targets, rear rank, Overclock). |
 | Orders | `orders.md` | Built; escort order (right-click an own unit), squadrons escort carried squads in operations and AI drops. |
 | Pathing | `pathing.md` | Built; land regions; map changes. |
 | Vision (scanner overlay) | `vision.md` | Detection, fog view, coverage, last known; feel pass pending. |
-| Combat | `combat.md` | Built; damage by armor type. |
+| Combat | `combat.md` | Built; damage by armor type; orbital strike (artillery). |
 | RTS controls | `rts_controls.md` | Built. |
 | Cargo | `cargo.md` | Built. |
 | Economy and production | `economy.md` | Built. |

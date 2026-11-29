@@ -13,8 +13,9 @@ static func v_offset(index: int, forward: Vector3, back: float, side: float) -> 
 
 ## One destination per unit, in the order of `from` (the units' positions). Rows run across the travel direction,
 ## front row first; the units nearest the goal take the front row, sorted left to right within each row, so paths
-## cross little.
-static func slots(from: PackedVector3Array, target: Vector3, spacing: float) -> PackedVector3Array:
+## cross little. Units flagged in `rear` (1; artillery, `UnitStats.rear_rank`) take the rows behind all the others.
+static func slots(from: PackedVector3Array, target: Vector3, spacing: float,
+		rear := PackedByteArray()) -> PackedVector3Array:
 	var count: int = from.size()
 	var result := PackedVector3Array()
 	result.resize(count)
@@ -33,9 +34,13 @@ static func slots(from: PackedVector3Array, target: Vector3, spacing: float) -> 
 	var right: Vector3 = forward.cross(Vector3.UP)
 	var columns: int = ceili(sqrt(float(count)))
 	var rows: int = ceili(float(count) / columns)
-	# Units by how far forward they are, frontmost first.
+	# Units by how far forward they are, frontmost first; the rear rank after all the rest.
 	var order: Array = range(count)
-	order.sort_custom(func(a: int, b: int) -> bool: return from[a].dot(forward) > from[b].dot(forward))
+	var back: Callable = func(i: int) -> bool: return i < rear.size() and rear[i] != 0
+	order.sort_custom(func(a: int, b: int) -> bool:
+		if back.call(a) != back.call(b):
+			return back.call(b)
+		return from[a].dot(forward) > from[b].dot(forward))
 	var placed: int = 0
 	for row: int in rows:
 		var in_row: int = mini(columns, count - placed)
