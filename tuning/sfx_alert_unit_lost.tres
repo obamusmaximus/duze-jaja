@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SfxCue" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tuning/sfx_cue.gd" id="1_cue"]
+[ext_resource type="AudioStream" path="res://assets/synth/alert_unit_lost.wav" id="2_s"]
+
+[resource]
+script = ExtResource("1_cue")
+id = &"alert_unit_lost"
+streams = Array[AudioStream]([ExtResource("2_s")])
+volume_db = -6.0
+pitch_min = 1.0
+pitch_max = 1.0
+positional = false
+max_voices = 1
+min_interval = 0.5

@@ -145,6 +145,15 @@ def main() -> None:
     write("flight_engine", engine_loop(), 0.6)
     write("flight_wind", noise_loop(5.0, 0.22, 0.02, 13), 0.6)
     write("stall_warning", stall_warning_loop(), 0.55)
+    # Commander alerts (RTS and bird's-eye views): primitive, distinct from each other and from the order chirps.
+    # Enemies detected: two bright rising radar pings.
+    ping = tone(880, 1320, 0.09, "sine", 2.0)
+    write("alert_contact", ping + silence(0.06) + ping, 0.6)
+    # Our units under attack: three urgent low pulses, alternating pitch.
+    write("alert_under_attack", tone(440, 440, 0.1, "square", 1.2) + silence(0.04) + tone(587, 587, 0.1, "square", 1.2)
+          + silence(0.04) + tone(440, 440, 0.14, "square", 1.5), 0.55)
+    # Unit lost: two falling tones, the second lower and longer.
+    write("alert_unit_lost", tone(660, 494, 0.14, "tri", 1.5) + silence(0.03) + tone(440, 262, 0.3, "tri", 2.0), 0.6)
     print("wrote", sorted(p.name for p in OUT.iterdir()))
 
 
