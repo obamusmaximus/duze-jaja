@@ -6,7 +6,7 @@ extends Node
 ## drops it, on the ground adds the armed kind after the picked step; a right click on a step deletes it. Capture
 ## steps sit on capture points, and with the route helper on a capture also takes the points on the way. Otherwise:
 ## with squads selected, a click on a capture point saves a quick operation (deliver, capture, guard); a click on a
-## route picks its operation. Owns the `OperationOverlay`. A view: it changes operations only through its
+## route picks its operation. Owns the `OperationOverlay`, and the RTS view's `SelectedOperationLines`. A view: it changes operations only through its
 ## `OperationBook`.
 
 signal playtest_event(event: StringName, data: Dictionary)
@@ -30,6 +30,7 @@ var _squads: SquadRegistry
 ## Own squads at a screen point: `func(point: Vector2) -> PackedInt32Array` (from `StrategyControl`).
 var _squads_at: Callable
 var _overlay := OperationOverlay.new()
+var _lines := SelectedOperationLines.new()
 var _layout := RouteLayout.new()
 var _drag_step: int = -1
 var _drag_start := Vector2.ZERO
@@ -53,6 +54,11 @@ func setup(team: int, selection: Selection, new_book: OperationBook, new_planner
 	layer.move_child(_overlay, 0) # Under the markers and outlines.
 	_overlay.setup(self, projector, team)
 	_overlay.visible = false
+	_lines.name = "SelectedOperationLines"
+	layer.add_child(_lines)
+	layer.move_child(_lines, 0)
+	_lines.setup(self, projector, selection)
+	_lines.visible = false
 
 
 func set_shown(on: bool) -> void:
@@ -62,6 +68,11 @@ func set_shown(on: bool) -> void:
 		hover_point = -1
 		hover_step = -1
 		hover_leg = -1
+
+
+## The RTS view's lines for the selected units' operations and their squadmates' brackets.
+func set_lines_shown(on: bool) -> void:
+	_lines.visible = on
 
 
 func captures() -> CapturePoints:

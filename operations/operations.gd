@@ -2,8 +2,8 @@ class_name Operations
 extends Node
 ## The match's operations and the runner that carries them out on the fixed tick (`docs/mechanics/operations.md`): it
 ## turns each operation's current step into ordinary orders for its squads, through the `CommandIssuer`, and moves on
-## once all of them are done with it. An order from anyone else to a squad (or to the carryall holding it) pauses the
-## operation for that squad. Players and AI change operations only with orders (`Order.save_operation` and the like),
+## once all of them are done with it. An order from anyone else to a squad (or to the carryall holding it) detaches
+## that squad until those orders are done; then it rejoins at the current step. Players and AI change operations only with orders (`Order.save_operation` and the like),
 ## which the issuer hands to the methods here. Simulation: add it to the tree, then call `setup`. Group `operations`.
 ## A playtest probe (event `operation`).
 
@@ -12,7 +12,7 @@ signal playtest_event(event: StringName, data: Dictionary)
 signal changed(operation: Operation)
 signal removed(operation: Operation)
 
-## Orders that, from anyone but the runner, pause the operation for the squads they reach. An ability only does so for
+## Orders that, from anyone but the runner, detach the squads they reach until they are done. An ability only does so for
 ## a carryall (its ability replaces its orders).
 const DIRECT: Array[Order.Kind] = [Order.Kind.MOVE, Order.Kind.ATTACK, Order.Kind.ATTACK_MOVE, Order.Kind.STOP,
 		Order.Kind.DELIVER, Order.Kind.PICKUP, Order.Kind.LAND, Order.Kind.BOARD, Order.Kind.ABILITY]
@@ -137,7 +137,10 @@ func pause(team: int, id: int, squad_ids: PackedInt32Array) -> bool:
 	if not operation.is_done():
 		_stop(operation, running)
 	for squad_id: int in running:
-		operation.slot(squad_id).paused = true
+		var slot: Operation.Slot = operation.slot(squad_id)
+		slot.paused = true
+		slot.detached = false
+		slot.waiting_on.clear()
 	_report(operation, "pause")
 	changed.emit(operation)
 	return true
@@ -186,6 +189,7 @@ func _run(operation: Operation) -> void:
 	var now: OperationStep = operation.current()
 	if now == null:
 		return
+	_rejoin(operation)
 	var move := PackedInt32Array()
 	var deliver := PackedInt32Array()
 	var escort_only: bool = not _has_ground(operation)
@@ -194,7 +198,7 @@ func _run(operation: Operation) -> void:
 	for squad_id: int in operation.slots:
 		var slot: Operation.Slot = operation.slot(squad_id)
 		var squad: SquadRecord = _squads.get_squad(squad_id)
-		if slot.paused or squad == null:
+		if slot.is_off() or squad == null:
 			continue
 		active += 1
 		# Every squad is stepped, done or not, so none waits for another to get its orders.
@@ -212,6 +216,30 @@ func _run(operation: Operation) -> void:
 		slot.restart()
 	_report(operation, "done" if operation.is_done() else "step")
 	changed.emit(operation)
+
+
+## Detached squads whose direct orders are all done (every unit they wait for idle, dead or gone) rejoin: they get the
+## current step's order afresh.
+func _rejoin(operation: Operation) -> void:
+	var any: bool = false
+	for slot: Operation.Slot in operation.slots.values():
+		if not slot.detached or _busy(slot.waiting_on):
+			continue
+		slot.detached = false
+		slot.waiting_on.clear()
+		slot.restart()
+		any = true
+	if any:
+		_report(operation, "rejoined")
+		changed.emit(operation)
+
+
+func _busy(ids: PackedInt32Array) -> bool:
+	for id: int in ids:
+		var unit: Unit = _registry.get_unit(id)
+		if unit != null and unit.alive and not unit.orders.is_idle():
+			return true
+	return false
 
 
 ## Whether `squad` is done with the step. Adds to `move` and `deliver` the units that need the step's order now.
@@ -314,12 +342,12 @@ func _send(operation: Operation, order: Order) -> void:
 	_issuer.issue(order)
 
 
-## Stops the units on the map of the squads in `squad_ids` that aren't paused.
+## Stops the units on the map of the squads in `squad_ids` that are on the operation (detached ones keep their orders).
 func _stop(operation: Operation, squad_ids: PackedInt32Array) -> void:
 	var ids := PackedInt32Array()
 	for squad_id: int in squad_ids:
 		var squad: SquadRecord = _squads.get_squad(squad_id)
-		if squad != null and not operation.slot(squad_id).paused:
+		if squad != null and not operation.slot(squad_id).is_off():
 			ids.append_array(squad.unit_ids)
 	if not ids.is_empty():
 		_send(operation, Order.stop(operation.team, ids))
@@ -328,7 +356,7 @@ func _stop(operation: Operation, squad_ids: PackedInt32Array) -> void:
 func _on_issued(order: Order) -> void:
 	if order.from_operation != 0 or not DIRECT.has(order.kind):
 		return
-	var reached: Dictionary = {} # Squad ids.
+	var reached: Dictionary = {} # Squad id to the ordered units it now waits for.
 	for id: int in order.unit_ids:
 		var unit: Unit = _registry.get_unit(id)
 		if unit == null or unit.team != order.team or _issuer.seats.is_inhabited(unit):
@@ -336,18 +364,33 @@ func _on_issued(order: Order) -> void:
 		if order.kind == Order.Kind.ABILITY and unit.carryall == null:
 			continue
 		if unit.squad_id != 0:
-			reached[unit.squad_id] = true
+			_note_reached(reached, unit.squad_id, unit.id)
 		if unit.carryall != null:
 			for entry: CargoEntry in unit.cargo.entries:
 				if entry.squad_id != 0:
-					reached[entry.squad_id] = true
+					_note_reached(reached, entry.squad_id, unit.id)
 	for squad_id: int in reached:
 		var operation: Operation = operation_of(squad_id)
 		if operation == null or operation.is_done() or operation.slot(squad_id).paused:
 			continue
-		operation.slot(squad_id).paused = true
-		_report(operation, "paused_by_order")
-		changed.emit(operation)
+		var slot: Operation.Slot = operation.slot(squad_id)
+		var fresh: bool = not slot.detached
+		slot.detached = true
+		for id: int in reached[squad_id]:
+			if not slot.waiting_on.has(id):
+				slot.waiting_on.append(id)
+		if fresh:
+			_report(operation, "detached")
+			changed.emit(operation)
+
+
+static func _note_reached(reached: Dictionary, squad_id: int, unit_id: int) -> void:
+	if not reached.has(squad_id):
+		reached[squad_id] = PackedInt32Array()
+	var ids: PackedInt32Array = reached[squad_id]
+	if not ids.has(unit_id):
+		ids.append(unit_id)
+	reached[squad_id] = ids
 
 
 func _on_squad_removed(squad: SquadRecord) -> void:
@@ -360,7 +403,7 @@ func _on_squad_removed(squad: SquadRecord) -> void:
 func _has_ground(operation: Operation) -> bool:
 	for squad_id: int in operation.slots:
 		var squad: SquadRecord = _squads.get_squad(squad_id)
-		if squad != null and not squad.squadron and not operation.slot(squad_id).paused:
+		if squad != null and not squad.squadron and not operation.slot(squad_id).is_off():
 			return true
 	return false
 

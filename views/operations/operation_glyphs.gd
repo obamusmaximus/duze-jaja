@@ -32,17 +32,22 @@ static func kind_label(kind: OperationStep.Kind) -> String:
 	return String(OperationStep.Kind.keys()[kind])
 
 
-## An operation's state in a word or two, for the map and the panel.
+## An operation's state in a word or two, for the map and the panel, with how many squads direct orders have taken off
+## it for now ("· 2 DETACHED").
 static func state_text(operation: Operation) -> String:
 	if operation.is_done():
 		return "COMPLETE"
 	if operation.slots.is_empty():
 		return "NO SQUADS"
+	var detached: int = operation.detached_count()
+	var off: String = "" if detached == 0 else " · %d DETACHED" % detached
 	if operation.all_paused():
 		return "PAUSED"
+	if operation.slots.values().all(func(slot: Operation.Slot) -> bool: return slot.is_off()):
+		return "DETACHED" if detached == operation.slots.size() else "PAUSED" + off
 	if operation.waits_for_go() and not operation.go:
-		return "GUARDING" if operation.current().kind == OperationStep.Kind.GUARD else "AWAITING GO"
-	return "RUNNING"
+		return ("GUARDING" if operation.current().kind == OperationStep.Kind.GUARD else "AWAITING GO") + off
+	return "RUNNING" + off
 
 
 ## A step's mark at `at`: deliver a square with a drop chevron, move a ring, attack a ring with crosshair ticks, scout

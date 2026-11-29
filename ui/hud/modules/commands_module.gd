@@ -3,7 +3,7 @@ extends HudModule
 ## HUD module: the strategist's commands on the left of the strategy HUD. Map markers (attack, guard, gather,
 ## scout; they are placeholders for now, the game behaviour comes with the AI commander): a button arms one and the
 ## next ground click in the strategy view puts it down (`StrategyControl`). The carryall list from `CarryallFleet`
-## (state, click selects), SET LZ (arms the landing zone marker; selected loaded carryalls deliver there) and
+## (state; a click selects, Shift-click adds or takes out), SET LZ (arms the landing zone marker; selected loaded carryalls deliver there) and
 ## EXFIL NEAREST (the nearest idle empty carryall flies to the selection; picking units up is not built yet, so it
 ## only hovers there). A view: it sends only orders, through `CommandIssuer`.
 
@@ -123,7 +123,7 @@ func _refresh() -> void:
 			_list.add_child(row)
 	for row: Node in _list.get_children():
 		if row is Button:
-			(row as Button).set_pressed_no_signal(chosen.size() == 1 and chosen[0] == int(row.get_meta(&"unit_id")))
+			(row as Button).set_pressed_no_signal(chosen.has(int(row.get_meta(&"unit_id"))))
 	_exfil_button.disabled = _fleet == null or _command_issuer() == null or _exfil_group().is_empty()
 
 
@@ -140,12 +140,21 @@ func _command_issuer() -> CommandIssuer:
 	return _issuer
 
 
+## A click selects the carryall; with `select_add` (Shift) held it is added to the selection, or taken out if in it.
 func _select_carryall(unit_id: int) -> void:
 	var registry: UnitRegistry = _registry()
 	var unit: Unit = registry.get_unit(unit_id) if registry != null else null
-	if unit != null:
-		var one: Array[Unit] = [unit]
-		context.selection.set_units(one)
+	if unit == null:
+		return
+	var picked: Array[Unit] = [unit]
+	if Input.is_action_pressed(&"select_add"):
+		picked = context.selection.units
+		if picked.has(unit):
+			picked.erase(unit)
+		else:
+			picked.append(unit)
+	context.selection.set_units(picked)
+	_refresh()
 
 
 ## The selected units an exfil is for: not carryalls themselves.

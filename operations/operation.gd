@@ -1,18 +1,27 @@
 class_name Operation
 extends RefCounted
 ## One operation as data (`docs/mechanics/operations.md`): a name, ordered steps, the squads and squadrons assigned,
-## and how far it has got. The squads share one current step: it moves on when every one that isn't paused is done
-## with it. Changed only by `Operations`. Simulation.
+## and how far it has got. The squads share one current step: it moves on when every one that is on it (not paused or
+## detached) is done with it. Changed only by `Operations`. Simulation.
 
 
 ## One assigned squad's part.
 class Slot extends RefCounted:
-	## A direct order, or the commander, stopped the operation for this squad.
+	## The commander paused the operation for this squad: it holds until resumed.
 	var paused: bool = false
+	## A direct order took the squad off the operation until those orders are done (`waiting_on` all idle or gone);
+	## then it rejoins at the current step.
+	var detached: bool = false
+	## The units (members, or carryalls holding the squad) whose direct orders a detached squad waits for.
+	var waiting_on: PackedInt32Array = PackedInt32Array()
 	## Unit id to the physics frame it was last given the current step's order.
 	var sent: Dictionary = {}
 	## It was aboard a hold during the current step, so a deliver step is done once it is out.
 	var carried: bool = false
+
+	## Paused or detached: the runner leaves it be and the step doesn't wait for it.
+	func is_off() -> bool:
+		return paused or detached
 
 	func restart() -> void:
 		sent.clear()
@@ -56,6 +65,21 @@ func all_paused() -> bool:
 	return true
 
 
+## How many of its squads are detached by direct orders.
+func detached_count() -> int:
+	var count: int = 0
+	for each: Slot in slots.values():
+		if each.detached:
+			count += 1
+	return count
+
+
+## The squad is assigned and on the operation now (not paused, not detached).
+func runs(squad_id: int) -> bool:
+	var each: Slot = slot(squad_id)
+	return each != null and not each.is_off()
+
+
 func squad_ids() -> PackedInt32Array:
 	return PackedInt32Array(slots.keys())
 
@@ -66,8 +90,9 @@ func slot(squad_id: int) -> Slot:
 
 func to_dict() -> Dictionary:
 	var paused: Array = slots.keys().filter(func(key: int) -> bool: return slot(key).paused)
+	var detached: Array = slots.keys().filter(func(key: int) -> bool: return slot(key).detached)
 	return {
 		"id": id, "team": team, "name": name, "step": step,
 		"steps": steps.map(func(each: OperationStep) -> Dictionary: return each.to_dict()),
-		"squads": Array(squad_ids()), "paused": paused,
+		"squads": Array(squad_ids()), "paused": paused, "detached": detached,
 	}

@@ -32,6 +32,16 @@ const KEY: Array[StringName] = [&"point_radius_px", &"line_width", &"march_speed
 ## A leg shorter than this on screen (pixels) shows no length or insert handle.
 @export_range(20.0, 400.0, 5.0) var leg_label_min_px: float = 90.0
 
+@export_group("Selected unit")
+## Opacity in the bird's-eye view of the operation a selected unit is on (between the faint others and the picked one).
+@export_range(0.05, 1.0, 0.05) var selected_alpha: float = 0.7
+## Opacity of a selected unit's operation drawn in the RTS view.
+@export_range(0.05, 1.0, 0.05) var rts_line_alpha: float = 0.45
+## Half the size of the corner brackets round a selected unit's squadmates in the RTS view, pixels.
+@export_range(4.0, 40.0, 1.0) var squadmate_bracket_px: float = 11.0
+## How often the RTS view re-reads which operations and squadmates the selection has, times a second.
+@export_range(1.0, 30.0, 1.0) var selected_refresh_hz: float = 8.0
+
 @export_group("Editing")
 ## Radius of the insert handle in a leg's middle, and how near a click must be to use it, pixels.
 @export_range(4.0, 30.0, 1.0) var insert_radius_px: float = 9.0

@@ -73,6 +73,8 @@ func _on_view_changed(view: ViewSwitcher.View) -> void:
 
 func _process(delta: float) -> void:
 	var on: bool = is_active()
+	_operation_map.set_lines_shown(_views != null and _views.view == ViewSwitcher.View.RTS and not _views.held
+			and not _views.flying())
 	if _overlay.visible != on:
 		_overlay.visible = on
 		_operation_map.set_shown(on)

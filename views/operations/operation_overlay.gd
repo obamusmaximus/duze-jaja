@@ -3,7 +3,8 @@ extends Control
 ## Visual only: the operations map drawn over the bird's-eye view (`docs/mechanics/operations.md`, "The map"). Capture
 ## points as hexagons in their known owner's colour; every operation of the team as a route of step marks joined by
 ## legs (walked legs dashed, legs still to go marching chevrons in the next step's colour), its current step in
-## turning brackets, tethers from its squads; the others faint, the picked one and the draft bright. While editing:
+## turning brackets, tethers from its squads; the others faint (less so the selected units'), the picked one and the
+## draft bright. While editing:
 ## the picked step ringed, insert handles and lengths on the legs, and a rubber band from the insert point to a ghost
 ## of the armed step at the cursor. With squads selected, a hovered point previews the quick operation.
 ## Re-projected every frame, so it sticks to the map while the camera moves.
@@ -41,13 +42,19 @@ func _draw() -> void:
 	_draw_points(stats)
 	var book: OperationBook = _map.book
 	var editing: bool = planner.is_editing()
+	var chosen: PackedInt32Array = _map.selected_squads()
 	for operation: Operation in book.operations_of(_team):
 		if editing and operation.id == planner.draft.id:
 			continue
 		var bright: bool = not editing and operation.id == planner.picked_id
 		var step: int = operation.step if book.runs() else -1
-		_draw_route(stats, operation.steps, step, operation.squad_ids(), 1.0 if bright else stats.ghost_alpha,
-				operation.name, book.state_text(operation), bright)
+		var alpha: float = stats.ghost_alpha
+		if bright:
+			alpha = 1.0
+		elif _has_any(operation, chosen):
+			alpha = stats.selected_alpha
+		_draw_route(stats, operation.steps, step, operation.squad_ids(), alpha, operation.name,
+				book.state_text(operation), bright)
 	if editing:
 		var draft: OperationDraft = planner.draft
 		var live: Operation = book.get_operation(draft.id) if book.runs() and draft.id != 0 else null
@@ -221,6 +228,13 @@ func _draw_quick(stats: OperationMapStats) -> void:
 func _on_point(step: OperationStep) -> bool:
 	for point: CapturePoint in _map.captures().points:
 		if Vector2(point.position.x - step.position.x, point.position.z - step.position.z).length() < 1.0:
+			return true
+	return false
+
+
+static func _has_any(operation: Operation, squad_ids: PackedInt32Array) -> bool:
+	for squad_id: int in squad_ids:
+		if operation.slots.has(squad_id):
 			return true
 	return false
 
