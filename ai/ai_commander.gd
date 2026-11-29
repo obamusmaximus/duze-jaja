@@ -16,6 +16,7 @@ var opening_name: String = ""
 ## The latest picture, scored (null before the first think).
 var picture: AiPicture
 var army := AiArmy.new()
+var escorts := AiEscorts.new()
 var production: AiProduction
 var journal := AiJournal.new()
 ## Thinks so far.
@@ -84,6 +85,7 @@ func think() -> void:
 	AiStrategy.score(next, world, stats, army.cooldowns, _drop_ready(next))
 	picture = next
 	army.update(next, world, stats, journal)
+	escorts.update(army, next, world, journal)
 	production.update(next, world, stats, journal)
 	think_usec = Time.get_ticks_usec() - started
 	think_usec_max = maxi(think_usec_max, think_usec)

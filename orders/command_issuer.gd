@@ -96,6 +96,10 @@ func issue(order: Order) -> bool:
 				able += 1
 			if able == 0:
 				return false
+		Order.Kind.ESCORT:
+			units = _send_escorts(units, order)
+			if units.is_empty():
+				return false # No such own unit, or the units named were only the ward.
 		Order.Kind.DELIVER:
 			units = _loaded_carryalls(units)
 			if units.is_empty() or not _lands_on_land(order.target_position):
@@ -171,6 +175,27 @@ func _toggle_autopilot(order: Order) -> bool:
 	playtest_event.emit(&"order", {"kind": order.kind_name(), "unit": unit.id, "autopilot": seats.is_on_autopilot(order.team)})
 	issued.emit(order)
 	return true
+
+
+## Gives every unit but the ward its own escort order; a squadron's members share one order group (their V round the
+## ward). Returns them.
+func _send_escorts(units: Array[Unit], order: Order) -> Array[Unit]:
+	var sent: Array[Unit] = []
+	var ward: Unit = _registry.get_unit(order.target_unit_id)
+	if ward == null or not ward.alive or ward.team != order.team:
+		return sent
+	var wings: Dictionary = {} # Squad id to the order group its aircraft share.
+	for unit: Unit in units:
+		if unit == ward:
+			continue
+		var own: Order = order.for_unit(unit.id, Vector3.ZERO)
+		if unit.is_flying() and unit.squad != null:
+			if not wings.has(unit.squad_id):
+				wings[unit.squad_id] = _next_formation()
+			own.formation_id = wings[unit.squad_id]
+		_give(unit, own)
+		sent.append(unit)
+	return sent
 
 
 ## Gives each unit that uses pads its own land order, spreading them over the airfields' free pads. Returns them.

@@ -12,6 +12,9 @@ extends UnitBrain
 ## - Deliver (carryalls): the carryall flies, lands, unloads and lifts off (`Carryall.deliver`).
 ## - Pick up (carryalls): it lands, takes units aboard until full and lifts off (`Carryall.pick_up`).
 ## - Board: walks to a carryall on a pick-up, which takes it aboard; it stops if the carryall lifts off or leaves.
+## - Escort: keeps with its ward (a squadron in its V round it, others within `escort_distance`), fights known
+##   enemies within `escort_leash` of the ward and comes back to it (`EscortDuty`). Done when the ward dies or lands
+##   on a mothership pad. A plane circles a ward that stands.
 ## - Fixed wings can't stand: whenever one of the above has it fight, it makes attack passes (`AttackRun`).
 ## - Idle (no orders): holds its ground, faces and fires at enemies in range, the one that hit it last first. In a
 ##   squad or squadron it also goes to help a member that is fighting, then goes back (`SquadSupport`).
@@ -46,6 +49,7 @@ var _attack_run := AttackRun.new()
 var _support := SquadSupport.new()
 var _going_back: bool = false
 var _wing := SquadronWing.new()
+var _escort := EscortDuty.new()
 var _queue_clears: int = 0
 
 
@@ -126,6 +130,8 @@ func wanted_velocity(delta: float) -> Vector3:
 			return _finish() if waiting.delivery_finished else velocity
 		Order.Kind.BOARD:
 			return _board(order, delta)
+		Order.Kind.ESCORT:
+			return _escort_ward(order, delta)
 	return _finish()
 
 
@@ -139,6 +145,8 @@ func _start(order: Order) -> void:
 	_weapon.target = null
 	if _unit.carryall != null:
 		_unit.carryall.order_started(order)
+	if order != null and order.kind == Order.Kind.ESCORT:
+		_escort.reset(_unit)
 	if order == null:
 		_nav.stop()
 	elif order.kind in [Order.Kind.DELIVER, Order.Kind.PICKUP]:
@@ -168,6 +176,37 @@ func _board(order: Order, delta: float) -> Vector3:
 	_weapon.target = _targeting.in_range
 	# Stop a little inside the reach; the carryall takes it from there.
 	_nav.follow(ride.ground_point(), ride.carryall.boarding_reach(_unit) - ride.carryall.stats.board_reach * 0.5)
+	return _nav.wanted_velocity(delta)
+
+
+## Escort: fights what threatens the ward, else keeps with it, firing at what happens to be in range.
+func _escort_ward(order: Order, delta: float) -> Vector3:
+	var ward: Unit = _registry.get_unit(order.target_unit_id)
+	if _escort.over(ward):
+		return _finish()
+	var threat: Unit = _escort.threat(_unit, _weapon, ward, delta)
+	if threat != null:
+		return _fight(threat, delta)
+	_weapon.target = null
+	var wing: FlightAutopilot = _unit.movement.autopilot
+	var ward_wing: FlightAutopilot = ward.movement.autopilot
+	if wing != null and ward.is_flying() and (ward_wing != null or ward.movement.flight != null):
+		_nav.stop()
+		var ward_speed: float = (ward.movement.flight.model.velocity if ward.movement.flight != null else ward_wing.velocity).length()
+		_travel(ward.global_position, _unit.stats.escort_distance) # Far behind: back on its wings.
+		if ward_speed > _unit.stats.speed:
+			wing.request_jet() # A hover type keeps up with a faster ward on its wings.
+		if wing.is_plane() and ward_speed < SquadronWing.MOVING_SPEED:
+			_weapon.target = _targeting.in_range
+			wing.orbit(ward.global_position) # It can't stand by a ward that stands: it circles it.
+			return Vector3.ZERO
+		if order.formation_id != 0 and _unit.squad != null:
+			return _keep_station(ward, order.formation_id) # The squadron's V, with the ward at its point.
+	_weapon.target = _targeting.in_range
+	var at: Vector3 = ward.global_position if _unit.is_flying() else ward.ground_point()
+	var reach: float = _unit.stats.radius + ward.stats.radius + _unit.stats.escort_distance
+	_travel(at, reach)
+	_nav.follow(at, reach)
 	return _nav.wanted_velocity(delta)
 
 

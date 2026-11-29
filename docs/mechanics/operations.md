@@ -21,8 +21,9 @@ The commander's planned actions: ordered steps that squads and squadrons carry o
 | land | land (aircraft; ground squads skip it) | all are down |
 
 - **Squads in a hold:** whatever the step (but wait and land), their carryalls deliver them to its spot first, once none of them is still being built. The step's own order follows when they are all out. Guard supply's carryalls (`match.md`) are not waited for or flown by the runner.
+- **Escorts:** while any of its ground squads ride carryalls to a step (not a wait or land step), the operation's squadrons escort those carryalls, spread over them in turn (`Order.escort`, `orders.md`), and aren't done with the step; once nothing is carried they get the step's own order.
 - **Pace:** on an operation's move and attack-move (`Order.keep_pace`), each ground unit in a squad goes no faster than its squad's slowest on the map (`Order.pace`; not while fighting). Squadrons keep the V's own speeds (`units.md`).
-- **Direct orders:** any move, attack, attack-move, stop, deliver, pick-up, land or board that isn't the runner's pauses the operation for the squads it reaches, including a squad aboard an ordered carryall (a carryall's ability counts too). Inhabiting doesn't, nor do orders on the flown unit.
+- **Direct orders:** any move, attack, attack-move, stop, deliver, pick-up, land, board or escort that isn't the runner's pauses the operation for the squads it reaches, including a squad aboard an ordered carryall (a carryall's ability counts too). Inhabiting doesn't, nor do orders on the flown unit.
 - **Pause, resume, end:** a commander's pause (and ending) stops the squad's units on the map; carryalls finish what they are doing. A paused squad doesn't hold the others back; resumed, it joins at the current step.
 - **Resends:** a unit left idle short of the step (off a capture zone or guard spot, a carryall still loaded, an aircraft not down) gets the order again after `resend_delay`.
 - **Player-flown units** aren't waited for, unless the whole squad is flown (or a player leads the squadron): then the player being at the spot counts as arrived.

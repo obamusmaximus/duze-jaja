@@ -1,6 +1,6 @@
 # Combat
 
-Health, damage and armor, weapons, target finding, shots, how units fight under each order and the pilot's hand-fired weapon. Tunables, all on the Units tab: `WeaponStats` (`tuning/weapon_*.tres`), `DamageProfile` (`tuning/damage_*.tres`), `UnitStats` "Combat" (`max_health`, `armor`, `weapon`, `sight_range`, `leash_distance`, `scan_interval`, `aim_tilt_deg`, `pilot_turret`).
+Health, damage and armor, weapons, target finding, shots, how units fight under each order and the pilot's hand-fired weapon. Tunables, all on the Units tab: `WeaponStats` (`tuning/weapon_*.tres`), `DamageProfile` (`tuning/damage_*.tres`), `UnitStats` "Combat" (`max_health`, `armor`, `weapon`, `sight_range`, `leash_distance`, `scan_interval`, `escort_leash`, `escort_distance`, `aim_tilt_deg`, `pilot_turret`).
 
 **Scripts:** `tuning/damage_profile.gd`; `combat/health.gd`, `weapon.gd`, `pilot_weapon.gd`, `unit_targeting.gd`, `shots.gd`, `shot_view.gd`, `health_bars.gd`; `units/order_brain.gd` (behaviour by order), `units/attack_run.gd` (fixed-wing passes).
 
@@ -20,6 +20,7 @@ Health, damage and armor, weapons, target finding, shots, how units fight under 
   - Attack-move: fights anything within `sight_range`, chasing at most `leash_distance` from where the fight began. An enemy it gave up on is ignored unless it comes into range. Then it carries on to the point.
   - Idle: holds its ground, faces and fires at `in_range`. In a squad it also goes to help a member who is fighting (`units.md`, "Squads and squadrons").
   - Fixed-wing flyers (`units.md`) can't stand: fighting (attack or attack-move), they make **attack passes** (`AttackRun`): run in, firing when the target is in range and arc; break off within `flight_pass_break_distance` (or once past it in weapon reach); fly straight out to `flight_pass_distance`; come round again. At the map edge the way out swings back inside. Their attack-move leash, and a jet-mode type's (`units.md`), measures how far the **enemy** is from where the fight began, since passes swing wide and a jet coasts as it brakes. A squadron's shared target is leashed at `squadron_focus_reach` if that is longer. Idle, they keep circling and fire only at what crosses their arc. Hover flyers (VTOL) stop in range and fire.
+  - Escort: keeps with its ward and fights known enemies within `escort_leash` of it, then comes back (`orders.md`, "Escort"). Fixed wings make passes, as always.
   - Stop: clears the queue, leaving the unit idle.
 - **Views:** `ShotView` draws projectiles with one MultiMesh, tracers with one ImmediateMesh and beams with another (camera-facing ribbons, narrowed near the camera, the near end riding the shooter). `HealthBars` (in `RtsPlayer`) draws every damaged or selected unit's bar from one Control.
 - **`WeaponStats.muzzle_flash`** off leaves out the flash (a weapon fired from a first-person view). `Shots.strike` delivers a hit from something that flies on its own (seeker pellets).

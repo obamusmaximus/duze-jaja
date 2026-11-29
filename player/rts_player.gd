@@ -88,13 +88,17 @@ func _resolve_order(point: Vector2) -> void:
 		_order_at(unit, point)
 
 
-## Gives the selection an order at a screen point: attack an enemy there, else move (or attack-move when armed).
+## Gives the selection an order at a screen point: attack an enemy there, board or escort an own unit, else move (or
+## attack-move when armed).
 func _order_at(unit: Unit, point: Vector2) -> void:
 	if unit and unit.is_enemy_of(_team):
 		_orders.attack(unit)
 		return
 	if unit and not _orders.attack_move_armed and _orders.can_board(unit):
 		_orders.board(unit)
+		return
+	if unit and _orders.can_escort(unit):
+		_orders.escort(unit)
 		return
 	var ground: Vector3 = GroundPick.ground_point(get_viewport(), point)
 	if not ground.is_finite():

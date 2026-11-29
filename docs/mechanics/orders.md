@@ -2,7 +2,7 @@
 
 How players and AI change the game. Design: `GAME_DESIGN.md` ("Multiplayer and simulation"). Tunables: `OrderStats` (`tuning/order_default.tres`, Units tab). How units carry orders out (movement, fighting): `pathing.md`, `combat.md`. The clicks that make orders: `rts_controls.md`.
 
-**Scripts:** `orders/map_marker.gd`, `map_markers.gd`, `orders/order.gd`, `command_issuer.gd`, `formation.gd`, `order_queue.gd`, `pilot_input.gd`.
+**Scripts:** `orders/map_marker.gd`, `map_markers.gd`, `orders/order.gd`, `command_issuer.gd`, `formation.gd`, `order_queue.gd`, `pilot_input.gd`; escort: `units/escort_duty.gd`, `units/order_brain.gd` (`_escort_ward`), `orders/order_control.gd` (`can_escort`), `operations/operations.gd` (`_flying_carriers`), `ai/ai_escorts.gd`.
 
 ## How it works
 - **`Order`** is plain data: `kind` (move, attack, attack-move, stop and more below), issuing `team`, `unit_ids`, `target_position` or `target_unit_id`, `queued`. Never node references, so it can go over the network and into saves. Build one with `Order.move/attack/attack_move/stop()`.
@@ -11,6 +11,7 @@ How players and AI change the game. Design: `GAME_DESIGN.md` ("Multiplayer and s
 - **Group move (`Formation`):** a loose block around the clicked point, rows across the travel direction (group centre to the point), spaced by the largest unit diameter times `formation_spacing`. The units nearest the goal take the front row, sorted left to right in each row, so paths cross little.
 - **Squadrons:** aircraft of one squadron given a move or attack together get a shared `Order.formation_id` (set by the issuer; 0 means on its own), and a move places them in a V round the point (`units.md`, "Squads and squadrons").
 - **Carryalls:** `Order.pickup` (land and take units aboard) and `Order.board` (walk to a waiting carryall; refused unless one of the units can board it) are in `carryall.md`. A move onto a capture point the team holds is a capture run (`rush`, `capture.md`).
+- **Escort:** `Order.escort(team, ids, ward_id)`: the units follow an own unit (the **ward**, typically a carryall or the Explorer), fight known enemies within their type's `escort_leash` of it, and come back to it. Refused for a ward that isn't the team's or is gone; the ward itself is dropped from the units. A squadron's members share one order group and keep their V with the ward at its point (`SquadronWing.follow`); other flyers and ground units keep within `escort_distance` of it (`UnitStats` "Combat"). A hover type behind a faster ward flies on its wings; planes circle a ward that stands. The threat (`EscortDuty`, searched every `scan_interval` round the ward) is the known enemy nearest the ward that the unit can attack; it is given up once farther than the leash plus weapon reach from the ward. Done when the ward dies, or lands on a mothership pad after flying (a carryall escorted from its pad doesn't end it). **Input:** right-click an own unit that isn't selected, with flyers selected or on a carryall or Explorer (no key). **Operations:** while an operation's ground squads ride carryalls to a step, its squadrons escort those carryalls (spread over them) instead of flying the step alone, and get the step's order once nothing is carried (`operations.md`). A player's escort order pauses a squad's operation like any direct order.
 - **Inhabit and leave:** `Order.inhabit(team, unit_id, with_wing)` (`with_wing`: the unit's squadron follows it, `units.md`) and `Order.leave(team)` take and free the team's seat (`PilotSeats`, `units.md`, "Inhabiting"). Refused for another team's unit, one that can't be inhabited, a second seat, or leaving with none. **An inhabited unit takes no other unit orders** (it is dropped from them like another team's unit; the rest of a group still goes).
 - **Operations:** save, end, pause, resume and go orders go to `Operations`, whose runner orders squads through the same issuer (`operations.md`).
 - **Land:** `Order.land` sends flyers to a pad that takes them (airfields, mothership helipads and carryall pads); for the flown unit it toggles the seat autopilot (`airfield.md`).
@@ -18,9 +19,12 @@ How players and AI change the game. Design: `GAME_DESIGN.md` ("Multiplayer and s
 - **`OrderQueue`** (each unit) is the plain list of its orders, the first active; the unit's `OrderBrain` works through it (`combat.md`, "Behaviour by order") and calls `finish()` when an order is done.
 
 ## Settled
+- Headless (isthmus, scratchpad harness): a VTOL squadron escorting a carryall flying 600 m stays a mean 15 m from it, kills a trooper 45 m off its path in about 6 s (farthest 77 m out), returns to it, ignores one 300 m off, and goes idle when the carryall dies. Fighters do the same, circling the ward once it stands.
 
 ## Tried and passed on
 
 ## Known issues
+- Two squadrons escorting one ward take the same V places.
+- An escort only fights what its team knows of: a ward's attacker it can't see (out of every sensor) isn't answered.
 - Force-fire (Ctrl+click) isn't built.
 - Formation slots that land on blocked ground snap to the nearest walkable cell, so two units can share a spot (the crowd arrival rule settles them).

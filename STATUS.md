@@ -4,7 +4,7 @@ Loaded into every session through `CLAUDE.md`, so keep it short (about 600 words
 
 **Playtesting:** the user playtests thoroughly after every feature. If they don't mention a feature, it works as intended. Don't label things "not playtested".
 
-_Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tuning panel)_
+_Last updated: 2026-11-29 (escort order)_
 
 ## Mechanics (docs in `docs/mechanics/`)
 | Mechanic | Doc | Where it stands |
@@ -17,7 +17,7 @@ _Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tu
 | Cockpit (first person) | `cockpit.md` | Built (J); helmet HUD; feel pass pending. |
 | Flight model | `flight_model.md` | Jet and hover; feel passes pending. |
 | Units, squads, squadrons | `units.md` | Built; flyers on the air layer, abilities (F). |
-| Orders | `orders.md` | Built. |
+| Orders | `orders.md` | Built; escort order (right-click an own unit), squadrons escort carried squads in operations and AI drops. |
 | Pathing | `pathing.md` | Built; land regions; map changes. |
 | Vision (scanner overlay) | `vision.md` | Detection, fog view, coverage, last known; feel pass pending. |
 | Combat | `combat.md` | Built; damage by armor type. |
