@@ -40,8 +40,8 @@ static func catalogue(level: LevelPlan, team: int) -> Array[OpeningPlan]:
 static func two_fronts(level: LevelPlan, team: int) -> OpeningPlan:
 	var plan := OpeningPlan.new()
 	plan.name = "TWO FRONTS"
-	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4}))
-	var north: int = plan.add_group("North", SquadSpec.Job.ASSAULT, _types({IFV: 1, TROOPER: 4, ROVER: 1}))
+	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4, FLAK: 1}))
+	var north: int = plan.add_group("North", SquadSpec.Job.ASSAULT, _types({IFV: 1, FLAK: 1, TROOPER: 4, ROVER: 1}))
 	var south: int = plan.add_group("South armor", SquadSpec.Job.ASSAULT, _types({TANK: 2, FLAK: 1, TROOPER: 6}))
 	var support: int = plan.add_group("South support", SquadSpec.Job.ASSAULT, _types({FLAK: 2, TROOPER: 5}))
 	var lagoon: int = plan.add_group("Lagoon", SquadSpec.Job.COVERT, _types({TROOPER: 6}))
@@ -61,11 +61,11 @@ static func two_fronts(level: LevelPlan, team: int) -> OpeningPlan:
 static func narrows_push(level: LevelPlan, team: int) -> OpeningPlan:
 	var plan := OpeningPlan.new()
 	plan.name = "NARROWS PUSH"
-	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4}))
+	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4, FLAK: 1}))
 	var spear: int = plan.add_group("Spearhead", SquadSpec.Job.ASSAULT, _types({TANK: 3, FLAK: 2}))
 	var escort: int = plan.add_group("Escort", SquadSpec.Job.ASSAULT, _types({IFV: 2, TROOPER: 5}))
-	var south: int = plan.add_group("South", SquadSpec.Job.ASSAULT, _types({IFV: 1, TROOPER: 5, ROVER: 1}))
-	var lagoon: int = plan.add_group("Lagoon", SquadSpec.Job.COVERT, _types({TROOPER: 4}))
+	var south: int = plan.add_group("South", SquadSpec.Job.ASSAULT, _types({IFV: 1, FLAK: 1, TROOPER: 5, ROVER: 1}))
+	var lagoon: int = plan.add_group("Lagoon", SquadSpec.Job.COVERT, _types({TROOPER: 4, FLAK: 1}))
 	var scouts: int = plan.add_group("Scouts", SquadSpec.Job.SCOUT, _types({FIGHTER: 1}), false)
 	var strike: int = plan.add_group("Strike wing", SquadSpec.Job.ASSAULT, _types({FIGHTER: 3, VTOL: 3}))
 	plan.add_task("HOLD HOME", [home], _hold(level, team, [HOME]))
@@ -81,11 +81,11 @@ static func narrows_push(level: LevelPlan, team: int) -> OpeningPlan:
 static func southern_hammer(level: LevelPlan, team: int) -> OpeningPlan:
 	var plan := OpeningPlan.new()
 	plan.name = "SOUTHERN HAMMER"
-	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4}))
+	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4, FLAK: 1}))
 	var hammer: int = plan.add_group("Hammer", SquadSpec.Job.ASSAULT, _types({TANK: 2, FLAK: 1, TROOPER: 4}))
-	var anvil: int = plan.add_group("Anvil", SquadSpec.Job.ASSAULT, _types({IFV: 2, TROOPER: 6}))
-	var screen: int = plan.add_group("North screen", SquadSpec.Job.GUARD, _types({IFV: 1, TROOPER: 4, ROVER: 1}))
-	var lagoon: int = plan.add_group("Lagoon", SquadSpec.Job.COVERT, _types({TROOPER: 4}))
+	var anvil: int = plan.add_group("Anvil", SquadSpec.Job.ASSAULT, _types({IFV: 2, FLAK: 1, TROOPER: 6}))
+	var screen: int = plan.add_group("North screen", SquadSpec.Job.GUARD, _types({IFV: 1, FLAK: 1, TROOPER: 4, ROVER: 1}))
+	var lagoon: int = plan.add_group("Lagoon", SquadSpec.Job.COVERT, _types({TROOPER: 4, FLAK: 1}))
 	var cover: int = plan.add_group("Air cover", SquadSpec.Job.PATROL, _types({FIGHTER: 4}))
 	var gunships: int = plan.add_group("Gunships", SquadSpec.Job.ASSAULT, _types({VTOL: 2}))
 	plan.add_task("HOLD HOME", [home], _hold(level, team, [HOME]))
@@ -100,11 +100,11 @@ static func southern_hammer(level: LevelPlan, team: int) -> OpeningPlan:
 static func fast_spread(level: LevelPlan, team: int) -> OpeningPlan:
 	var plan := OpeningPlan.new()
 	plan.name = "FAST SPREAD"
-	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4}))
+	var home: int = plan.add_group("Home guard", SquadSpec.Job.GUARD, _types({TROOPER: 4, FLAK: 1}))
 	var north: int = plan.add_group("North riders", SquadSpec.Job.ASSAULT, _types({ROVER: 2, TROOPER: 4}))
-	var south: int = plan.add_group("South riders", SquadSpec.Job.ASSAULT, _types({ROVER: 2, TROOPER: 4}))
-	var middle: int = plan.add_group("Saddle team", SquadSpec.Job.ASSAULT, _types({IFV: 2, TROOPER: 4}))
-	var lagoon: int = plan.add_group("Lagoon", SquadSpec.Job.COVERT, _types({TROOPER: 4}))
+	var south: int = plan.add_group("South riders", SquadSpec.Job.ASSAULT, _types({ROVER: 2, FLAK: 1, TROOPER: 4}))
+	var middle: int = plan.add_group("Saddle team", SquadSpec.Job.ASSAULT, _types({IFV: 2, FLAK: 1, TROOPER: 4}))
+	var lagoon: int = plan.add_group("Lagoon", SquadSpec.Job.COVERT, _types({TROOPER: 4, FLAK: 1}))
 	var scouts: int = plan.add_group("Scouts", SquadSpec.Job.SCOUT, _types({FIGHTER: 2}), false)
 	var gunships: int = plan.add_group("Gunships", SquadSpec.Job.ASSAULT, _types({VTOL: 3}))
 	plan.add_task("HOLD HOME", [home], _hold(level, team, [HOME]))

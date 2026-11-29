@@ -46,6 +46,9 @@ const KEY: Array[StringName] = [&"enabled", &"think_interval", &"push_ratio", &"
 @export_range(0, 10, 1) var garrison_keep: int = 1
 ## Squads kept on each interior point (every linked neighbour is the team's) when others need squads.
 @export_range(0, 10, 1) var interior_keep: int = 0
+## Each point keeps at least this many ground squads with anti-air (flak), counting those `garrison_keep` and
+## `interior_keep` already keep, so a push doesn't strip the point's air defence.
+@export_range(0, 10, 1) var antiair_keep: int = 1
 
 @export_group("Push")
 ## Push target score: this, scaled down by distance and defence (below).
@@ -78,8 +81,12 @@ const KEY: Array[StringName] = [&"enabled", &"think_interval", &"push_ratio", &"
 @export var presets: Array[SquadStats] = []
 ## How often each preset is picked, relative to the others.
 @export var preset_weights: PackedFloat32Array = PackedFloat32Array()
-## Built instead when the enemy air it knows of passes `air_threat_share` of the enemy strength it knows of.
+## Built instead when the enemy air it knows of passes `air_threat_share` of the enemy strength it knows of, or while
+## its own ground anti-air is under `antiair_base_share`.
 @export var antiair_preset: SquadStats
+## Built anyway while its ground anti-air (flak, counting what is queued) is under this share of its ground strength,
+## whether or not it has seen enemy air: the baseline that makes a carryall's way in costly.
+@export_range(0.0, 1.0, 0.05) var antiair_base_share: float = 0.3
 @export_range(0.0, 1.0, 0.05) var air_threat_share: float = 0.3
 ## ... and only once the enemy air it knows of is at least this strong (a lone scout doesn't count).
 @export_range(0.0, 10000.0, 10.0) var air_threat_min: float = 600.0

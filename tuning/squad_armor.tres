@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://tuning/squad_stats.gd" id="1_stats"]
 [ext_resource type="Script" path="res://tuning/unit_stats.gd" id="2_unit"]
 [ext_resource type="Resource" path="res://tuning/unit_tank.tres" id="3"]
+[ext_resource type="Resource" path="res://tuning/unit_flak.tres" id="4_flak"]
 
 [resource]
 script = ExtResource("1_stats")
 display_name = "Armor spearhead"
 job = 4
-units = Array[ExtResource("2_unit")]([ExtResource("3")])
+units = Array[ExtResource("2_unit")]([ExtResource("3"), ExtResource("4_flak")])

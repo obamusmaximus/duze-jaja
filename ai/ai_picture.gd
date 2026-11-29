@@ -47,6 +47,8 @@ class SquadInfo extends RefCounted:
 	## None of it is on the map: it waits or rides in carryalls.
 	var aboard: bool = false
 	var strength: float = 0.0
+	## The part of `strength` that is ground anti-air (flak), on the map or aboard.
+	var anti_air: float = 0.0
 	## Its members' middle on the map, else its carryalls', else the mothership.
 	var position := Vector3.ZERO
 	var operation_id: int = 0
@@ -64,6 +66,9 @@ var points: Array[PointInfo] = []
 ## Squad id to `SquadInfo`.
 var squads: Dictionary = {}
 var own_strength: float = 0.0
+## Strength of the team's ground squads (on the map or aboard), and the part of it that is ground anti-air.
+var own_ground: float = 0.0
+var own_antiair: float = 0.0
 var enemy_strength: float = 0.0
 var enemy_air: float = 0.0
 var bank: int = 0
@@ -166,8 +171,11 @@ func _add_own_units(world: AiWorld, stats: AiStats) -> void:
 
 func _build_squads(world: AiWorld, stats: AiStats, goal_ops: Dictionary) -> void:
 	squads.clear()
+	own_ground = 0.0
+	own_antiair = 0.0
 	# What each squad has in holds, and where those carryalls are, in one pass over the team's carryalls.
 	var held: Dictionary = {} # Squad id to strength.
+	var held_air: Dictionary = {} # Squad id to ground anti-air strength.
 	var rides: Dictionary = {} # Squad id to a carryall position.
 	for unit: Unit in world.registry.all_units():
 		if not unit.alive or unit.team != team or unit.carryall == null:
@@ -176,6 +184,8 @@ func _build_squads(world: AiWorld, stats: AiStats, goal_ops: Dictionary) -> void
 			if entry.squad_id == 0 or entry.supply:
 				continue
 			held[entry.squad_id] = float(held.get(entry.squad_id, 0.0)) + AiWorld.entry_strength(entry)
+			if is_ground_antiair(entry.unit_type):
+				held_air[entry.squad_id] = float(held_air.get(entry.squad_id, 0.0)) + AiWorld.entry_strength(entry)
 			rides[entry.squad_id] = unit.global_position
 	for squad: SquadRecord in world.squads.of_team(team):
 		var info := SquadInfo.new()
@@ -186,8 +196,14 @@ func _build_squads(world: AiWorld, stats: AiStats, goal_ops: Dictionary) -> void
 		var middle := Vector3.ZERO
 		for unit: Unit in members:
 			info.strength += AiWorld.unit_strength(unit)
+			if is_ground_antiair(unit.stats):
+				info.anti_air += AiWorld.unit_strength(unit)
 			middle += unit.global_position
 		info.strength += float(held.get(squad.id, 0.0))
+		info.anti_air += float(held_air.get(squad.id, 0.0))
+		if not info.squadron:
+			own_ground += info.strength
+			own_antiair += info.anti_air
 		info.aboard = members.is_empty()
 		if not members.is_empty():
 			info.position = middle / float(members.size())
@@ -219,6 +235,11 @@ func _assign_role(world: AiWorld, stats: AiStats, info: SquadInfo, goal_ops: Dic
 		info.point = index
 	else:
 		info.role = Role.FREE
+
+
+## A ground unit that shoots aircraft (the flak).
+static func is_ground_antiair(type: UnitStats) -> bool:
+	return type != null and type.anti_air and not type.flying
 
 
 ## The point nearest `at` if within `radius`, else -1.

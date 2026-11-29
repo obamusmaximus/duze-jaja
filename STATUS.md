@@ -31,7 +31,7 @@ _Last updated: 2026-11-29 (carryall deploy rework)_
 | Capture points | `capture.md` | Built; radar towers (owner's sensor, sees machinery and aircraft far); no base areas or tickets. |
 | Operations | `operations.md` | Built, with the strategy-map editor; direct orders detach a squad until done, then it rejoins; selected units show their operation. |
 | Match trial | `match.md` | Preparation, openings, supply, winning. |
-| AI commander | `ai.md` | Built; plays every non-player team in a trial. |
+| AI commander | `ai.md` | Built; plays every non-player team in a trial; keeps a baseline of flak (production share, garrisons). |
 | UI and HUD | `ui.md` | Tokens, theme, RTS and strategy HUDs; UI scale slider works across its range. |
 | Audio and effects | `audio.md` | Built. |
 | Lamps | `lamps.md` | Built. |
