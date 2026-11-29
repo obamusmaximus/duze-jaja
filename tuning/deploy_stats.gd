@@ -2,7 +2,8 @@ class_name DeployStats
 extends AbilityStats
 ## The deploy ability (F) of the Explorer and the carryall. Explorer: deploy (sink to a low hover, raise the bubble,
 ## unload, become a base area), or pack up again when deployed (`units/explorer.gd`). Carryall: land where it is,
-## unload and fly back to a mothership pad, or empty, land to take units aboard (`units/carryall.gd`). The steps and timings are the unit's own stats; this
+## unload and stay set down, or lift off again when deployed; empty, land to take units aboard (`units/carryall.gd`).
+## The steps and timings are the unit's own stats; this
 ## only starts them. `tuning/ability_deploy_explorer.tres`, `tuning/ability_deploy_carryall.tres`.
 
 

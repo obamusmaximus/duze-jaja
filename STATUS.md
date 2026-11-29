@@ -4,7 +4,7 @@ Loaded into every session through `CLAUDE.md`, so keep it short (about 600 words
 
 **Playtesting:** the user playtests thoroughly after every feature. If they don't mention a feature, it works as intended. Don't label things "not playtested".
 
-_Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tuning panel)_
+_Last updated: 2026-11-29 (carryall deploy rework)_
 
 ## Mechanics (docs in `docs/mechanics/`)
 | Mechanic | Doc | Where it stands |
@@ -24,7 +24,7 @@ _Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tu
 | RTS controls | `rts_controls.md` | Built. |
 | Cargo | `cargo.md` | Built. |
 | Economy and production | `economy.md` | Built. |
-| Carryalls | `carryall.md` | Built; no para-drop or exfil yet. |
+| Carryalls | `carryall.md` | Built; F deploys and stays (F packs up, H to pads), searchlights, long ground sensor; no para-drop or exfil yet. |
 | Airfields and pads | `airfield.md` | Built. |
 | Explorer | `explorer.md` | Built; base mechanics not built. |
 | Commando | `commando.md` | Built; no fuel, F ability or jet sounds. |

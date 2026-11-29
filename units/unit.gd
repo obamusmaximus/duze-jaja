@@ -96,6 +96,8 @@ func setup(new_id: int, unit_registry: UnitRegistry) -> void:
 	_look.setup(stats, team)
 	if explorer != null:
 		_look.add_explorer(explorer)
+	if carryall != null:
+		_look.add_carryall(carryall)
 	if jetpack != null:
 		set_hover(jetpack.hover_height())
 	_apply_size()

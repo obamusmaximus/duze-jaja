@@ -31,19 +31,17 @@ var _frame: Node3D
 ## The hull's vertices in the frame's space, to put lights on its surface.
 var _hull: HullPoints
 var _top := Vector3.ZERO
-var _searchlights: Array[Dictionary] = []
+var _searchlights: Searchlights
 ## Drawn with every other lamp (`LampField`).
 var _lamps := LampSet.new()
 var _beam := MeshInstance3D.new()
 var _bubble := MeshInstance3D.new()
 var _bubble_material := ShaderMaterial.new()
 var _beam_material := ShaderMaterial.new()
-var _cone_material := ShaderMaterial.new()
 ## How lit the searchlights are, 0 to 1 (out while deployed).
 var _lit: float = 1.0
 ## How much of the unit the local view draws (`UnitLook`).
 var _view_fade: float = 1.0
-var _clock: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -53,7 +51,7 @@ func setup(explorer: Explorer, team: int, frame: Node3D) -> void:
 	_team = team
 	_frame = frame
 	_rng.seed = hash(explorer.unit.id) # Each Explorer sweeps its own way; view only, so any seed will do.
-	_clock = _rng.randf() * 100.0
+	_searchlights = Searchlights.new(frame, _rng.randi())
 	_bubble_material.shader = BUBBLE_SHADER
 	_bubble_material.set_shader_parameter(&"tint", UiTokens.team_color(team))
 	_beam_material.shader = BEAM_SHADER
@@ -62,8 +60,6 @@ func setup(explorer: Explorer, team: int, frame: Node3D) -> void:
 	# Bright all the way up: it ends where the bubble starts, with no gap.
 	_beam_material.set_shader_parameter(&"fade_from", 0.97)
 	_beam_material.set_shader_parameter(&"floor_light", 0.35)
-	_cone_material.shader = BEAM_SHADER
-	_cone_material.set_shader_parameter(&"tint", UiTokens.WORLD_SUN)
 	_frame.add_child(_lamps)
 	var sphere := SphereMesh.new()
 	sphere.radius = 1.0
@@ -105,14 +101,14 @@ func fit_to(model: Node3D) -> void:
 
 
 func _rebuild() -> void:
-	for light: Dictionary in _searchlights:
-		(light.pivot as Node3D).queue_free()
 	_searchlights.clear()
 	_lamps.clear()
 	if _hull == null:
 		return
+	var points: Array[Vector3] = []
 	for i: int in mini(_stats.searchlight_count, SEARCHLIGHT_DIRS.size()):
-		_searchlights.append(_make_searchlight(_hull.support(SEARCHLIGHT_DIRS[i])))
+		points.append(_hull.support(SEARCHLIGHT_DIRS[i]))
+	_searchlights.hang(points)
 	_hang_lamps()
 
 
@@ -132,79 +128,16 @@ func _hang_lamps() -> void:
 	_lamps.add(Vector3(0.0, tail.y, tail.z), UiTokens.WORLD_LAMP_WHITE, size, lamp_stats.tail_min_px)
 
 
-func _make_searchlight(at: Vector3) -> Dictionary:
-	var pivot := Node3D.new()
-	pivot.position = at
-	_frame.add_child(pivot)
-	var light := SpotLight3D.new()
-	light.light_color = UiTokens.WORLD_SUN
-	light.shadow_enabled = false
-	light.spot_attenuation = 0.0 # No fall-off with distance: a searchlight's pool is as bright at 80 m as at 30 m.
-	pivot.add_child(light)
-	var cone := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = 1.0
-	mesh.bottom_radius = 0.0
-	mesh.height = 1.0
-	mesh.radial_segments = 16
-	mesh.cap_top = false
-	mesh.cap_bottom = false
-	cone.mesh = mesh
-	cone.material_override = _cone_material
-	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	cone.rotation.x = -PI * 0.5 # Its +Y (the wide end) points down the light's -Z.
-	pivot.add_child(cone)
-	var speeds := Vector4(_rng.randf_range(0.6, 1.4), _rng.randf_range(0.6, 1.4), _rng.randf_range(1.5, 2.6),
-		_rng.randf_range(1.5, 2.6))
-	var phases := Vector4(_rng.randf() * TAU, _rng.randf() * TAU, _rng.randf() * TAU, _rng.randf() * TAU)
-	return {pivot = pivot, light = light, cone = cone, speeds = speeds, phases = phases}
-
-
 ## In step with the physics tick, so the lights move with the interpolated airframe.
 func _physics_process(delta: float) -> void:
-	_clock += delta
 	var flying: bool = _explorer.state == Explorer.State.FLYING or _explorer.state == Explorer.State.CLIMBING
 	var landing: Landing = _explorer.unit.landing
 	flying = flying and (landing == null or not landing.is_down()) # Out while it sits on the mothership's pad.
 	_lit = move_toward(_lit, 1.0 if flying else 0.0, delta / _stats.searchlight_fade_time)
-	_aim_searchlights()
+	_searchlights.tune(_stats.searchlight_reach, _stats.searchlight_sweep, _stats.searchlight_angle_deg,
+		_stats.searchlight_energy, _stats.searchlight_range, _stats.searchlight_beam_opacity)
+	_searchlights.aim(delta, _lit, _view_fade, _explorer.unit)
 	_place_beam_and_bubble()
-
-
-func _aim_searchlights() -> void:
-	var lit: bool = _lit > 0.001
-	var map: MapGrid = _explorer.unit.registry.map
-	var ground: float = _explorer.unit.ground_point().y
-	var below: Vector3 = _explorer.unit.global_position
-	var sweep: float = _clock * _stats.searchlight_sweep * TAU * 0.25
-	for light: Dictionary in _searchlights:
-		var pivot: Node3D = light.pivot
-		var spot: SpotLight3D = light.light
-		var cone: MeshInstance3D = light.cone
-		pivot.visible = lit
-		if not lit:
-			continue
-		var speeds: Vector4 = light.speeds
-		var phases: Vector4 = light.phases
-		# Two slow sweeps and two quicker wobbles per axis: a search pattern that never quite repeats.
-		var wander := Vector2(sin(sweep * speeds.x + phases.x) + 0.35 * sin(sweep * speeds.z + phases.z),
-			cos(sweep * speeds.y + phases.y) + 0.35 * cos(sweep * speeds.w + phases.w)) / 1.35
-		var origin: Vector3 = pivot.global_position
-		var side := Vector2(origin.x - below.x, origin.z - below.z) * 0.6 # Each light keeps to its own side.
-		var target := Vector3(origin.x + side.x + wander.x * _stats.searchlight_reach, ground,
-			origin.z + side.y + wander.y * _stats.searchlight_reach)
-		if map != null:
-			target.y = maxf(map.ground_height(target), MapGrid.SEA_LEVEL)
-		var to: Vector3 = target - origin
-		var length: float = maxf(to.length(), 1.0)
-		pivot.global_basis = Basis.looking_at(to / length, Vector3.FORWARD)
-		spot.spot_angle = _stats.searchlight_angle_deg
-		spot.spot_range = _stats.searchlight_range
-		spot.light_energy = _stats.searchlight_energy * _lit * _view_fade
-		var spread: float = tan(deg_to_rad(_stats.searchlight_angle_deg)) * length
-		cone.scale = Vector3(spread, length, spread)
-		cone.position = Vector3(0.0, 0.0, -length * 0.5)
-	_cone_material.set_shader_parameter(&"intensity", _stats.searchlight_beam_opacity * _lit * _view_fade)
 
 
 func _place_beam_and_bubble() -> void:
