@@ -50,7 +50,8 @@ func setup(registry: UnitRegistry, terrain: TerrainHeights, vision_stats: Vision
 
 func add_sensor(sensor: VisionSensor) -> void:
 	_sensors.append(sensor)
-	of_team(sensor.team)
+	if sensor.team != CapturePoint.NOBODY:
+		of_team(sensor.team)
 
 
 ## The picture of `team` (made on first use).
@@ -77,9 +78,10 @@ func reach_of(observer: Unit, air: bool = false) -> float:
 
 
 ## How far a sensor of range `reach` at height `eye_y` detects a target of `signature` whose top is at `target_y`.
-func detect_range(reach: float, signature: float, eye_y: float, target_y: float) -> float:
+## `cap` replaces `max_detect_range` (a radar tower's own; below 0: the usual).
+func detect_range(reach: float, signature: float, eye_y: float, target_y: float, cap: float = -1.0) -> float:
 	var above: float = clampf((eye_y - target_y) / stats.height_full, 0.0, 1.0)
-	return minf(reach * signature * (1.0 + stats.height_bonus * above), stats.max_detect_range)
+	return minf(reach * signature * (1.0 + stats.height_bonus * above), cap if cap >= 0.0 else stats.max_detect_range)
 
 
 ## Where a unit looks from, and is looked at: the top of its body.
@@ -132,7 +134,7 @@ func _physics_process(delta: float) -> void:
 	var every: int = maxi(roundi(stats.check_interval / delta), 1)
 	for unit: Unit in _units:
 		if unit.alive and unit.id % every == _tick % every:
-			_check(unit)
+			_check(unit, floori(float(_tick) / every))
 	for team: int in _teams:
 		var picture: TeamVision = _teams[team]
 		_advance(picture, delta)
@@ -169,18 +171,18 @@ func _rebuild_observers() -> void:
 		(_observers[team] as UnitSpatialHash).rebuild(by_team.get(team, empty))
 
 
-## Updates `seen` for `target` in every other team's picture.
-func _check(target: Unit) -> void:
+## Updates `seen` for `target` in every other team's picture. `turn` counts the target's checks (for sweeps).
+func _check(target: Unit, turn: int) -> void:
 	for team: int in _teams:
 		if team == target.team:
 			continue
 		var picture: TeamVision = _teams[team]
 		var contact: VisionContact = picture.contacts.get(target.id)
-		if contact != null and _still_sees(contact, target):
+		if contact != null and _still_sees(team, contact, target):
 			_saw(contact, target)
 			continue
 		var observer: Unit = null
-		var sensor: VisionSensor = _sensor_seeing(team, target)
+		var sensor: VisionSensor = _sensor_seeing(team, target, turn)
 		if sensor == null:
 			observer = _unit_seeing(team, target)
 		if sensor == null and observer == null:
@@ -203,18 +205,40 @@ func _saw(contact: VisionContact, target: Unit) -> void:
 	contact.yaw = target.global_rotation.y
 
 
-func _still_sees(contact: VisionContact, target: Unit) -> bool:
+func _still_sees(team: int, contact: VisionContact, target: Unit) -> bool:
 	if contact.sensor != null:
-		return _sees(contact.sensor.reach(), contact.sensor.eye(), target)
+		return contact.sensor.team == team and sensor_sees(contact.sensor, target) # A tower may have flipped.
 	var observer: Unit = _registry.get_unit(contact.observer_id) if contact.observer_id != 0 else null
 	return observer != null and detects(observer, target)
 
 
-func _sensor_seeing(team: int, target: Unit) -> VisionSensor:
+func _sensor_seeing(team: int, target: Unit, turn: int) -> VisionSensor:
 	for sensor: VisionSensor in _sensors:
-		if sensor.team == team and _sees(sensor.reach(), sensor.eye(), target):
+		if sensor.team != team or (turn + target.id) % maxi(sensor.sweep_checks(), 1) != 0:
+			continue
+		if sensor_sees(sensor, target):
 			return sensor
 	return null
+
+
+## Whether `sensor` detects `target` right now.
+func sensor_sees(sensor: VisionSensor, target: Unit) -> bool:
+	return sensor_sees_point(sensor, eye_of(target), target.stats)
+
+
+## Whether `sensor` would detect a unit of `type` whose look-at point is `at`: what it spots, its range and cap, and
+## the line of sight at its own step.
+func sensor_sees_point(sensor: VisionSensor, at: Vector3, type: UnitStats) -> bool:
+	if type != null and not sensor.spots(type):
+		return false
+	var eye: Vector3 = sensor.eye()
+	var signature: float = type.signature if type != null else 1.0
+	var limit: float = detect_range(sensor.reach(), signature, eye.y, at.y, sensor.max_range(stats.max_detect_range))
+	var dx: float = at.x - eye.x
+	var dz: float = at.z - eye.z
+	if dx * dx + dz * dz > limit * limit:
+		return false
+	return LineOfSight.clear(_terrain, eye, at, sensor.sight_step(stats.sight_step))
 
 
 func _unit_seeing(team: int, target: Unit) -> Unit:
@@ -299,7 +323,7 @@ func _spot_watched(team: int, record: LastKnown) -> bool:
 	var signature: float = record.type.signature if record.type != null else 1.0
 	var at: Vector3 = record.position + Vector3.UP * (height + stats.eye_lift)
 	for sensor: VisionSensor in _sensors:
-		if sensor.team == team and sees_point(sensor.reach(), sensor.eye(), at, signature):
+		if sensor.team == team and sensor_sees_point(sensor, at, record.type):
 			return true
 	observers_around(team, record.position, signature, _near)
 	for observer: Unit in _near:

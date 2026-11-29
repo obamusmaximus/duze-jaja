@@ -81,7 +81,7 @@ func _draw() -> void:
 			_line(middle - corner, middle + corner, UiTokens.ORANGE)
 	for sensor: VisionSensor in _vision.sensors():
 		if sensor.team == shown_team:
-			_ring(sensor.body.global_position, sensor.reach(), Color(UiTokens.team_color(shown_team), 0.6))
+			_ring(sensor.body.global_position if sensor.body != null else sensor.eye(), sensor.reach(), Color(UiTokens.team_color(shown_team), 0.6))
 	for node: Node in get_tree().get_nodes_in_group(&"units"):
 		var unit := node as Unit
 		if unit == null or not unit.alive or not unit.selected or unit.team != shown_team:

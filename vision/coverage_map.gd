@@ -146,7 +146,7 @@ func _begin_sweep() -> void:
 		_near[i] = []
 	_last = -1
 	for sensor: VisionSensor in _vision.sensors():
-		if sensor.team == team:
+		if sensor.team == team and sensor.watches_ground():
 			_add_observer(sensor.eye(), sensor.reach())
 	for unit: Unit in _registry.all_units():
 		if unit.alive and unit.team == team:

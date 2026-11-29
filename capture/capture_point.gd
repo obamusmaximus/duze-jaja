@@ -18,6 +18,8 @@ var progress: float = 0.0
 ## Teams that know of the owner's bubble: the owner, and each enemy that has had line of sight to it. A team that has
 ## found it keeps knowing until the point changes hands.
 var found_by: Dictionary = {}
+## Its radar tower: a sensor of the owner's (`CapturePoints` keeps its team in step).
+var tower: RadarTower
 ## Team to the index of its next observer to try (`CapturePoints`).
 var search_from: Dictionary = {}
 
