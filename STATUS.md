@@ -31,7 +31,7 @@ _Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tu
 | Capture points | `capture.md` | Built; no base areas or tickets. |
 | Operations | `operations.md` | Built, with the strategy-map editor. |
 | Match trial | `match.md` | Preparation, openings, supply, winning. |
-| AI commander | `ai.md` | Built; plays every non-player team in a trial. |
+| AI commander | `ai.md` | Built; plays every non-player team in a trial; keeps a baseline of flak (production share, garrisons). |
 | UI and HUD | `ui.md` | Tokens, theme, RTS and strategy HUDs; UI scale slider works across its range. |
 | Audio and effects | `audio.md` | Built. |
 | Lamps | `lamps.md` | Built. |

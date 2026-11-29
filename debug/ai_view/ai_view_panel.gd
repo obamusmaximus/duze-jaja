@@ -46,6 +46,8 @@ func _describe(ai: AiCommander) -> void:
 			ai.think_usec / 1000.0, ai.think_usec_max / 1000.0], UiTokens.OFF_WHITE)
 	_add("  strength own %d  enemy known %d (air %d)" % [roundi(picture.own_strength), roundi(picture.enemy_strength),
 			roundi(picture.enemy_air)], UiTokens.OFF_WHITE)
+	_add("  ground %d  flak %d (%d%%)" % [roundi(picture.own_ground), roundi(picture.own_antiair),
+			roundi(100.0 * picture.own_antiair / maxf(picture.own_ground, 1.0))], UiTokens.OFF_WHITE)
 	_add("GOALS", color)
 	if ai.army.goals.is_empty():
 		_add("  none", UiTokens.MUTED)

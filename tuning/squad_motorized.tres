@@ -4,9 +4,10 @@
 [ext_resource type="Script" path="res://tuning/unit_stats.gd" id="2_unit"]
 [ext_resource type="Resource" path="res://tuning/unit_ifv.tres" id="3"]
 [ext_resource type="Resource" path="res://tuning/unit_trooper.tres" id="4"]
+[ext_resource type="Resource" path="res://tuning/unit_flak.tres" id="5_flak"]
 
 [resource]
 script = ExtResource("1_stats")
 display_name = "Motorized division"
 job = 4
-units = Array[ExtResource("2_unit")]([ExtResource("3"), ExtResource("3"), ExtResource("4"), ExtResource("4"), ExtResource("4"), ExtResource("4")])
+units = Array[ExtResource("2_unit")]([ExtResource("3"), ExtResource("3"), ExtResource("5_flak"), ExtResource("4"), ExtResource("4"), ExtResource("4"), ExtResource("4")])

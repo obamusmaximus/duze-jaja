@@ -300,7 +300,7 @@ func _tier(squad: AiPicture.SquadInfo, picture: AiPicture, spare: Dictionary, sk
 
 
 ## Ground garrison squads beyond the strongest few of each point: `garrison_keep` on frontier (and unlinked) points,
-## `interior_keep` on interior ones.
+## `interior_keep` on interior ones, and enough squads with flak that `antiair_keep` of those kept have it.
 func _spare_garrisons(picture: AiPicture, stats: AiStats) -> Dictionary:
 	var out: Dictionary = {}
 	for info: AiPicture.PointInfo in picture.points:
@@ -311,7 +311,14 @@ func _spare_garrisons(picture: AiPicture, stats: AiStats) -> Dictionary:
 				ground.append(squad)
 		ground.sort_custom(func(a: AiPicture.SquadInfo, b: AiPicture.SquadInfo) -> bool: return a.strength > b.strength)
 		var keep: int = stats.interior_keep if info.linked and not info.frontier else stats.garrison_keep
-		for i: int in range(keep, ground.size()):
+		# The strongest `keep` stay, and so do squads with flak until `antiair_keep` of those kept have it.
+		var air_left: int = stats.antiair_keep
+		for i: int in ground.size():
+			var has_air: bool = ground[i].anti_air > 0.0
+			if i < keep or (has_air and air_left > 0):
+				if has_air:
+					air_left -= 1
+				continue
 			out[ground[i].id] = true
 	return out
 
