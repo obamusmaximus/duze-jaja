@@ -1,9 +1,10 @@
 class_name Carryall
 extends RefCounted
 ## What makes a flying unit with a hold a carryall (`docs/mechanics/carryall.md`): it sits on a mothership pad while its
-## squad is built into the hold, delivers by landing and unloading round itself (a delivery order, or its deploy
-## ability where it is), then flies back to land on a mothership pad (`Landing`, as any flyer does). Empty, its ability
-## lands it where it is to take ground units aboard (a pick-up order; they come with board orders) until it is full.
+## squad is built into the hold, delivers by landing and unloading round itself, then flies back to land on a
+## mothership pad (`Landing`, as any flyer does). Its deploy ability sets it down where it is, unloads and stays
+## there (seeing far into the air) until the ability again lifts it; empty, the ability lands it to take ground units
+## aboard (a pick-up order; they come with board orders) until it is full. A deployed carryall takes boarders too.
 ## Its side gunners
 ## (infantry aboard) shoot ground enemies. Simulation: the `Unit` steps it from `think`, and the `OrderBrain` asks it
 ## for the velocity of a delivery. On the autopilot a carryall only moves in x and z at its cruise height
@@ -11,11 +12,13 @@ extends RefCounted
 
 ## The carryall left a pad (a production line loading it stops, `Production`).
 signal took_off
+## A deploy or pick-up ended and it is back at cruise height (a pilot riding along gets the controls back).
+signal flying_again(unit: Unit)
 
 ## What the strategy view and the commander read: where a carryall stands in its work.
-enum State { IDLE, LOADING, DELIVERING, RETURNING, FOLLOWING, BOARDING }
-## `BOARD` is a pick-up's wait on the ground.
-enum Phase { FLY, DESCEND, UNLOAD, BOARD, LIFT }
+enum State { IDLE, LOADING, DELIVERING, RETURNING, FOLLOWING, BOARDING, DEPLOYED }
+## `BOARD` is a pick-up's wait on the ground, `DEPLOYED` a deploy's after unloading.
+enum Phase { FLY, DESCEND, UNLOAD, BOARD, DEPLOYED, LIFT }
 
 ## The smallest room a unit takes in a hold (infantry): with less than this free, the hold is full.
 const SMALLEST_SIZE: float = 1.0
@@ -31,6 +34,8 @@ var building: bool = false
 var delivery_finished: bool = false
 
 var _phase: Phase = Phase.FLY
+## The current delivery is a deploy (`Order.stay`): it stays set down after unloading.
+var _stay: bool = false
 var _land_point: Vector3 = Vector3.ZERO
 var _timer: float = 0.0
 var _unloaded: int = 0
@@ -69,7 +74,7 @@ func state() -> State:
 	if order == null:
 		return State.IDLE
 	if order.kind == Order.Kind.DELIVER:
-		return State.DELIVERING
+		return State.DEPLOYED if order.stay else State.DELIVERING
 	if order.kind == Order.Kind.PICKUP:
 		return State.BOARDING
 	return State.RETURNING if order.returning else State.FOLLOWING
@@ -95,14 +100,14 @@ func take_controls() -> void:
 	_deploy_squads()
 
 
-## Whether the ability (F) does anything now. On a pick-up: always. Else the carryall is in the air, not delivering,
-## and over ground it can set down on.
+## Whether the ability (F) does anything now. On a pick-up: always. Deployed: once it has unloaded (it packs up).
+## Else the carryall is in the air, not delivering, and over ground it can set down on.
 func can_use_ability() -> bool:
 	if building or unit.landing.holds_craft():
 		return false
 	var order: Order = unit.orders.current()
 	if order != null and order.kind == Order.Kind.DELIVER:
-		return false
+		return is_deployed()
 	if order != null and order.kind == Order.Kind.PICKUP:
 		return true
 	var map: MapGrid = unit.registry.map
@@ -112,23 +117,53 @@ func can_use_ability() -> bool:
 	return map.nearest_walkable(map.cell_of(unit.global_position), rings).x >= 0
 
 
-## The ability: with units aboard, lands here, unloads and returns to a mothership pad. Empty, lands here to take
-## units aboard; on that pick-up with still nobody aboard, it calls it off and lifts again. Its other orders are dropped.
+## The ability. Deployed, or set down on a pick-up: packs up (lifts off with whatever is aboard and hovers). With
+## units aboard in the air: deploys here (lands, unloads and stays). Empty: lands here to take units aboard; on that
+## pick-up before it has set down, it calls it off. Its other orders are dropped.
 func use_ability() -> void:
 	var order: Order = unit.orders.current()
 	var ids := PackedInt32Array([unit.id])
-	if not unit.cargo.entries.is_empty():
-		unit.orders.replace(Order.deliver(unit.team, ids, unit.global_position))
+	if is_deployed() or (order != null and order.kind == Order.Kind.PICKUP and _phase == Phase.BOARD):
+		_pack_up()
 	elif order != null and order.kind == Order.Kind.PICKUP:
 		unit.orders.clear()
+	elif not unit.cargo.entries.is_empty():
+		var deploy: Order = Order.deliver(unit.team, ids, unit.global_position)
+		deploy.stay = true
+		unit.orders.replace(deploy)
 	else:
 		unit.orders.replace(Order.pickup(unit.team, ids, unit.global_position))
 
 
-## On a pick-up and not yet lifting off again: units can be ordered aboard.
+## Set down by its deploy, done unloading, and staying until the ability lifts it.
+func is_deployed() -> bool:
+	var order: Order = unit.orders.current()
+	return _phase == Phase.DEPLOYED and order != null and order.kind == Order.Kind.DELIVER
+
+
+## Sitting on the ground (or still waiting there to lift) for a delivery, deploy or pick-up.
+func is_set_down() -> bool:
+	return _phase in [Phase.UNLOAD, Phase.BOARD, Phase.DEPLOYED] \
+		or (_phase == Phase.LIFT and not is_nan(unit.movement.altitude_override))
+
+
+## Its sensor range against signature 1, for flyers (`air`) or for ground units and ground. Deployed, it sees much
+## further into the air.
+func sensor_reach(air: bool) -> float:
+	if not air:
+		return stats.ground_sensor_range
+	return stats.deployed_air_sensor_range if is_deployed() else stats.air_sensor_range
+
+
+func _pack_up() -> void:
+	_phase = Phase.LIFT
+	_timer = 0.0
+
+
+## On a pick-up and not yet lifting off again, or deployed: units can be ordered aboard.
 func accepting() -> bool:
 	var order: Order = unit.orders.current()
-	return order != null and order.kind == Order.Kind.PICKUP and _phase != Phase.LIFT
+	return (order != null and order.kind == Order.Kind.PICKUP and _phase != Phase.LIFT) or is_deployed()
 
 
 ## Whether `other` could come aboard as the hold stands: an own ground unit that fits in the room left.
@@ -144,8 +179,9 @@ func boarding_reach(other: Unit) -> float:
 ## The brain started `order` (null: it went idle): a flight height held for landing is let go. A delivery to the spot
 ## it already sits on (F during a pick-up) starts unloading at once.
 func order_started(order: Order) -> void:
-	var on_ground: bool = _phase == Phase.BOARD
+	var on_ground: bool = _phase == Phase.BOARD or _phase == Phase.DEPLOYED
 	delivery_finished = false
+	_stay = order != null and order.stay
 	_phase = Phase.FLY
 	unit.speed_boost = stats.capture_run_boost if order != null and order.rush else 1.0
 	if order != null and order.kind in [Order.Kind.DELIVER, Order.Kind.PICKUP]:
@@ -162,8 +198,9 @@ func landing_point() -> Vector3:
 	return _land_point
 
 
-## One decision of a delivery: fly to the landing point, descend, unload one unit at a time, lift off. Returns the
-## flat velocity wanted; `delivery_finished` says when the order is done, and the way home is queued by then.
+## One decision of a delivery: fly to the landing point, descend, unload one unit at a time, lift off. A deploy
+## (`Order.stay`) stays set down after unloading, taking boarders, until `use_ability` packs it up. Returns the flat
+## velocity wanted; `delivery_finished` says when the order is done, and a plain delivery's way home is queued by then.
 func deliver(nav: UnitNavigator, delta: float) -> Vector3:
 	match _phase:
 		Phase.FLY:
@@ -175,16 +212,23 @@ func deliver(nav: UnitNavigator, delta: float) -> Vector3:
 			_timer -= delta
 			if _timer <= 0.0:
 				if unit.cargo.entries.is_empty():
-					_phase = Phase.LIFT
-					_timer = stats.liftoff_delay
+					_phase = Phase.DEPLOYED if _stay else Phase.LIFT
+					_timer = 0.0 if _stay else stats.liftoff_delay
 					_deploy_squads()
 				else:
 					_unload_one()
 					_timer = stats.unload_interval
+		Phase.DEPLOYED:
+			_timer -= delta
+			if _timer <= 0.0 and _board_one():
+				_timer = stats.board_interval
 		Phase.LIFT:
 			if _lifted(delta):
-				_go_home()
 				delivery_finished = true
+				if _stay:
+					flying_again.emit(unit)
+				else:
+					_go_home()
 	return Vector3.ZERO
 
 
@@ -207,6 +251,8 @@ func pick_up(nav: UnitNavigator, delta: float) -> Vector3:
 					_timer = stats.liftoff_delay
 		Phase.LIFT:
 			delivery_finished = _lifted(delta)
+			if delivery_finished:
+				flying_again.emit(unit)
 	return Vector3.ZERO
 
 

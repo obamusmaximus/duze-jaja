@@ -66,10 +66,13 @@ func sensors() -> Array[VisionSensor]:
 	return _sensors
 
 
-## A unit's sensor range against signature 1: its type's, or a deployed Explorer's base range.
-func reach_of(observer: Unit) -> float:
+## A unit's sensor range against signature 1, for flyers (`air`) or for ground units and ground: its type's, a
+## deployed Explorer's base range, or a carryall's own (`Carryall.sensor_reach`).
+func reach_of(observer: Unit, air: bool = false) -> float:
 	if observer.explorer != null and observer.explorer.is_base():
 		return observer.explorer.stats.base_sensor_range
+	if observer.carryall != null:
+		return observer.carryall.sensor_reach(air)
 	return observer.stats.sensor_range
 
 
@@ -86,7 +89,7 @@ func eye_of(unit: Unit) -> Vector3:
 
 ## Whether `observer` itself detects `target` right now (no memory, no sharing).
 func detects(observer: Unit, target: Unit) -> bool:
-	return _sees(reach_of(observer), eye_of(observer), target)
+	return _sees(reach_of(observer, target.is_flying()), eye_of(observer), target)
 
 
 ## Awareness: whether `unit` knows of the enemy `target` (its own detection, its squad's, its base's; `Awareness`).
@@ -158,7 +161,7 @@ func _rebuild_observers() -> void:
 			by_team[unit.team] = list
 			of_team(unit.team)
 		(by_team[unit.team] as Array[Unit]).append(unit)
-		_longest[unit.team] = maxf(_longest.get(unit.team, 0.0), reach_of(unit))
+		_longest[unit.team] = maxf(_longest.get(unit.team, 0.0), maxf(reach_of(unit), reach_of(unit, true)))
 	for team: int in _teams:
 		if not _observers.has(team):
 			_observers[team] = UnitSpatialHash.new(OBSERVER_CELL)
@@ -300,7 +303,7 @@ func _spot_watched(team: int, record: LastKnown) -> bool:
 			return true
 	observers_around(team, record.position, signature, _near)
 	for observer: Unit in _near:
-		if sees_point(reach_of(observer), eye_of(observer), at, signature):
+		if sees_point(reach_of(observer, record.type != null and record.type.flying), eye_of(observer), at, signature):
 			return true
 	return false
 

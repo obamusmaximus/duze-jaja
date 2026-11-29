@@ -76,7 +76,9 @@ func enter(team: int, unit: Unit, lead_wing: bool = false) -> bool:
 	unit.full_rate = true
 	unit.died.connect(_on_unit_died)
 	if unit.explorer != null:
-		unit.explorer.flying_again.connect(_on_explorer_flying)
+		unit.explorer.flying_again.connect(_on_flying_again)
+	if unit.carryall != null:
+		unit.carryall.flying_again.connect(_on_flying_again)
 	inhabited.emit(team, unit)
 	# On or coming down to a pad it can't be flown from where it is: the autopilot takes off first.
 	if unit.landing != null and unit.landing.holds_craft():
@@ -186,7 +188,8 @@ func _use_ability(team: int) -> void:
 	ability.use()
 
 
-func _on_explorer_flying(unit: Unit) -> void:
+## An Explorer or carryall the autopilot set down is back in the air: the riding pilot gets the controls back.
+func _on_flying_again(unit: Unit) -> void:
 	if is_inhabited(unit) and _auto.has(unit.team):
 		_resume(unit.team, unit.id)
 
@@ -199,7 +202,9 @@ func _release(team: int, reason: Release) -> void:
 	if _auto.erase(team) and unit.landing != null:
 		unit.landing.cancel_handback() # It carries on with its orders (or stays on its pad).
 	if unit.explorer != null:
-		unit.explorer.flying_again.disconnect(_on_explorer_flying)
+		unit.explorer.flying_again.disconnect(_on_flying_again)
+	if unit.carryall != null:
+		unit.carryall.flying_again.disconnect(_on_flying_again)
 	unit.died.disconnect(_on_unit_died)
 	unit.full_rate = false
 	if unit.squad != null and unit.squad.led_id == unit.id:

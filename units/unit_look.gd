@@ -35,6 +35,8 @@ var _occupied: bool = false
 var air: AirLayer
 ## The Explorer's lights, beam and bubble (`add_explorer`); null on other units.
 var _explorer_look: ExplorerLook
+## The carryall's searchlights (`add_carryall`); null on other units.
+var _carryall_look: CarryallLook
 ## The aircraft's navigation lamps or the ground unit's marker, on the airframe so they hide with it.
 var _lamps := LampSet.new()
 ## How much of the unit is drawn, in `FadeMaterials` steps.
@@ -69,6 +71,16 @@ func add_explorer(explorer: Explorer) -> void:
 	_lamps.clear() # The Explorer's lamps are its own.
 
 
+## Adds the carryall's searchlights (look only).
+func add_carryall(carryall: Carryall) -> void:
+	_carryall_look = CarryallLook.new()
+	_carryall_look.name = "CarryallLook"
+	add_child(_carryall_look)
+	_carryall_look.setup(carryall, _frame)
+	_carryall_look.fit_to(_model)
+	_carryall_look.set_view_fade(float(_view_step) / FadeMaterials.STEPS)
+
+
 func show_selected(on: bool) -> void:
 	_ring.visible = on and not _occupied
 	_selected = on
@@ -85,6 +97,8 @@ func set_view_level(level: float) -> void:
 	_lamps.set_fade(share)
 	if _explorer_look != null:
 		_explorer_look.set_view_fade(share)
+	if _carryall_look != null:
+		_carryall_look.set_view_fade(share)
 	if step > 0:
 		_fade_meshes(step)
 
@@ -162,6 +176,8 @@ func _build() -> void:
 		_nose.material_override = WorldMaterials.role(WorldMaterials.Role.LIVERY, _team)
 		_nose.position = Vector3(0.0, lift + _stats.height * 0.6 - pivot, -_stats.radius)
 	_build_height_marks(color)
+	if _carryall_look != null:
+		_carryall_look.fit_to(_model)
 	if _explorer_look != null:
 		_explorer_look.fit_to(_model)
 	else:

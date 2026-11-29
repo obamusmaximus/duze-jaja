@@ -29,6 +29,8 @@ var ticket: int = 0
 var mode: DeliveryMode = DeliveryMode.LAND
 ## A carryall's own land order back to a mothership pad after a delivery (not given by players).
 var returning: bool = false
+## Deliver: a carryall's deploy (F). After unloading it stays set down until F again, instead of flying home.
+var stay: bool = false
 ## Move and deliver: a carryall ordered onto a capture point, which flies there faster (set by the `CommandIssuer`).
 var rush: bool = false
 ## Squadron members given one move or attack together share this (from 1; set by the `CommandIssuer`): they fly there
@@ -85,7 +87,7 @@ static func produce(by_team: int, spec: SquadSpec, on_line: int = -1) -> Order:
 
 
 ## Carryalls `ids` fly what they hold to `point`, land, put it down there and return to a mothership pad. A
-## carryall's deploy ability is this at the spot it is over.
+## carryall's deploy ability is this at the spot it is over, flagged `stay`.
 static func deliver(by_team: int, ids: PackedInt32Array, point: Vector3, delivery_mode: DeliveryMode = DeliveryMode.LAND) -> Order:
 	var order := _make(Kind.DELIVER, by_team, ids, point, 0, false)
 	order.mode = delivery_mode
@@ -220,6 +222,7 @@ func for_unit(unit_id: int, point: Vector3) -> Order:
 	var order := _make(kind, team, PackedInt32Array([unit_id]), point, target_unit_id, queued)
 	order.mode = mode
 	order.returning = returning
+	order.stay = stay
 	order.rush = rush
 	order.airfield_id = airfield_id
 	order.formation_id = formation_id
