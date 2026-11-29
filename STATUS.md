@@ -28,7 +28,7 @@ _Last updated: 2026-11-28 (project cleanup: level split, load time, UI scale, tu
 | Airfields and pads | `airfield.md` | Built. |
 | Explorer | `explorer.md` | Built; base mechanics not built. |
 | Commando | `commando.md` | Built; no fuel, F ability or jet sounds. |
-| Capture points | `capture.md` | Built; no base areas or tickets. |
+| Capture points | `capture.md` | Built; radar towers (owner's sensor, sees machinery and aircraft far); no base areas or tickets. |
 | Operations | `operations.md` | Built, with the strategy-map editor. |
 | Match trial | `match.md` | Preparation, openings, supply, winning. |
 | AI commander | `ai.md` | Built; plays every non-player team in a trial. |

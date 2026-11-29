@@ -4,7 +4,8 @@ extends Node
 ## at speed 1, each further one of its team adding `extra_unit_speed`. With both teams inside, it stands still; with
 ## nobody inside, an unfinished capture drains. A captured point raises a bubble, which an enemy team finds as soon as
 ## any of its units or sensors has line of sight to the bubble's top, at any range, and then keeps knowing about.
-## Nothing shoots through a bubble (`shot_crossing`); units and detection pass.
+## Nothing shoots through a bubble (`shot_crossing`); units and detection pass. Each point has a radar tower
+## (`RadarTower`), a sensor for its owner.
 ## Simulation: add it to the tree, then call `setup`. Group `capture_points`.
 
 ## The point changed hands.
@@ -33,6 +34,9 @@ func add(point_name: String, at: Vector2) -> CapturePoint:
 	var point := CapturePoint.new(point_name, Vector3(at.x, 0.0, at.y))
 	_ground(point)
 	points.append(point)
+	point.tower = RadarTower.new(point, stats)
+	if _vision != null:
+		_vision.add_sensor(point.tower)
 	return point
 
 
@@ -109,6 +113,10 @@ func advance(point: CapturePoint, standing: Dictionary, delta: float) -> void:
 	point.progress = minf(point.progress + speed * delta / stats.capture_time, 1.0)
 	if point.progress >= 1.0:
 		point.owner = team
+		if point.tower != null:
+			point.tower.team = team
+			if _vision != null:
+				_vision.of_team(team)
 		point.capturer = CapturePoint.NOBODY
 		point.progress = 0.0
 		point.found_by = {team: true} # A new bubble: the enemy has to find it.
@@ -131,7 +139,8 @@ func _search(units: Array[Unit]) -> void:
 			continue
 		if observers.is_empty():
 			for sensor: VisionSensor in _vision.sensors():
-				(observers.get_or_add(sensor.team, []) as Array).append(sensor)
+				if sensor.team != CapturePoint.NOBODY:
+					(observers.get_or_add(sensor.team, []) as Array).append(sensor)
 			for unit: Unit in units:
 				if unit.alive:
 					(observers.get_or_add(unit.team, []) as Array).append(unit)
