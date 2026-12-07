@@ -2,7 +2,7 @@
 
 What's being mulled over, parked, or still open. **Nothing here is decided**: once something is decided it moves to `GAME_DESIGN.md` and is deleted here. Lessons from other games: `docs/prior_art.md`. Design discussions update this file every turn, in place. No tunable values (name the parameter).
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-29_
 
 ## Build order
 Moved to `docs/plans/match_flow.md` (the plan fresh sessions read).
@@ -25,6 +25,24 @@ Build order: `docs/plans/match_trial.md`. Decisions: `GAME_DESIGN.md`.
 - One surviving defender holds up a capture (the contest rule). One lone unit anywhere holds off a win, the lagoon point (carryall access only) included.
 - Static defences anywhere (leaning: none; they let a commander defend without managing units).
 - Load: a large opening for both sides, and the isthmus has had no full-fight stress test.
+
+## Next direction: more fights (discussion 2026-11-29)
+**The problem in trials:** a match comes down to racing a few grunts to every point; the AI makes too little pressure and fights hardly happen. Decided this round (in `GAME_DESIGN.md`): radar towers on held points, artillery (orbital ray, forms up at the rear), the escort order, the carryall deploy (searchlights, H to return, Shift-click in its list), commander alert sounds, RTS micro that hands squads back to their operation, a selected unit's operation drawn on the map, and earned carryall drops (more flak, longer reach, or frailer carryalls).
+
+**Why races win now (diagnosis):** capturing is cheap and any unit does it; a point is worth only its place in the win condition; the AI only commits with a strength margin (`push_ratio`, `gather_timeout`, `retreat_ratio`), so it avoids even fights; the map is big for the number of squads. The radar towers and the earned carryall drops answer part of it.
+
+**Turned down:** lattice capture (only linked points capturable); one continuous zoom joining the RTS and bird's-eye views; fight metrics in the AI timeline (overengineered).
+
+**Still open (not yet discussed by the user):**
+- **Who captures:** infantry only, or a capture speed per unit type.
+- **What a point gives** besides its radar tower: command points for commander abilities, a forward spawn.
+- **Neutral garrisons** on the middle points.
+- **AI pressure:** several goals at once, raids, hunts of squads in the open, counter-attacks, an `aggression` tunable, spending the bank. Leaning: pacing from tunables, not a director that knows the real picture (parity).
+- **Squad roles and formations** beyond the artillery rule (front, line, screen; the slowest member's speed).
+- **Doctrine presets:** the AI building task forces by goal instead of drawing presets by weight.
+- **More units:** anti-tank infantry, a scout or radar vehicle, the artillery VTOL.
+- **Commander abilities** (RA3 protocols, Generals powers, CoH doctrines): scan, strike, smoke, recon drone, emergency drop; paid with command points and cooldowns; the AI uses them too.
+- **First person in every unit:** grunts first (the ping wheel needs them), then tanks, then artillery.
 
 ## Open: next decisions
 - **Last-known marks** (`match_flow.md` step 5e): how long ghosts and the heatmap last, and whether seeing the spot empty clears them.

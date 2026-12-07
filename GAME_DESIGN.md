@@ -60,7 +60,8 @@ The battlefield level is the isthmus (`levels/isthmus/`): two team islands joine
 ## Capture points (Decided)
 - **Every point starts neutral, home points included.** Who to send is the commander's call: perhaps one unit for the home point next door; or the enemy gambles on a run at it, and it needs defending.
 - **Points give no static defences.** Defence is units the commander places and manages.
-- **Anti-air is a mobile ground unit** (to be built).
+- **A held point's radar tower is its owner's:** it detects aircraft and ground machinery (not infantry) by the line of sight to their signature, much further than any unit's sensor.
+- **Anti-air is a mobile ground unit** (the flak). **Getting a carryall through defences must feel earned:** more flak in the field and a longer flak reach, or more fragile carryalls (tuning).
 - **Ground units capture** by standing in the zone round a point; more of them are faster, with a small bonus each.
 - **A captured point raises a bubble shield** over its zone. It is huge to detect: seen from anywhere with a line of sight, and once found the enemy commander keeps seeing it.
 - **Nothing shoots through a bubble** (the rule for the first trial). Units inside can still be detected. It makes a natural place to gather for an attack or to station a guard.
@@ -87,8 +88,10 @@ The battlefield level is the isthmus (`levels/isthmus/`): two team islands joine
 ## Carryalls (Decided)
 - **Big air transports** that carry squads from the mothership to the islands.
 - **Cargo:** infantry slots and machinery slots (twice as many infantry slots as machinery ones; the counts are tunables). An IFV takes half the machinery slots, a tank-type unit all of them.
-- **Deploy (F)** is how it sets its load down: it lands where it is, unloads and flies itself back to a mothership pad. A move order only moves it. Both it and the Explorer can use their deploy while flown in first person.
+- **Deploy (F)**, like the Explorer's: it sets down where it is, unloads and **stays deployed** until F again lifts it off. Deployed, it sees much further into the air. **H sends it back** to the mothership pads (as H sends flyers to an airfield). A move order only moves it. Both it and the Explorer can use their deploy while flown in first person.
+- **Two searchlights under it**, like the Explorer's, and a long sensor reach for ground units: a carryall is a scout as well as a transport.
 - **Para-drop** everything it carries anywhere; it **must land to pick units up**.
+- **The commander's carryall list** takes Shift-click to select several.
 - **Two carried units can act as side gunners**, firing from the carryall.
 - **A player can pilot it** (first person); otherwise an autopilot (not an AI infantry unit) carries out RTS-view orders.
 - **Cargo is stored as data** (type, health, squad), not as units riding along; dropped or unloaded units come back as themselves.
@@ -142,7 +145,8 @@ Fixed per match and per map. **The atoll is a night map by default,** not a diff
 The commander's tool for planned actions, and how first-person players find something worth doing.
 - **An operation is a sequence of orders** (its steps or phases), each with markers: go here, then proceed there, sneak round here, scout here, attack here. A richer version of RA3's queued (shift) orders. A scout run is an operation too.
 - **The commander creates it, saves it and assigns squads and squadrons to it,** and controls each operation on its own, for battle tasks beyond routine pushing. This works in the preparation phase and during the match.
-- **A direct order to a squad on an operation pauses the operation for it** until the commander resumes it.
+- **RTS micro doesn't break an operation:** a direct order to a squad on an operation takes it off the operation only until those orders are done; then it rejoins at the current step. The RTS commander adjusts to the situation without undoing the strategy commander's plan. (A commander's pause still holds until resumed.)
+- **A selected unit shows its operation** as faint lines on the map, and its squadmates are highlighted.
 - **Forces:** units already on the battlefield, assigned to it, or a **new strike team** launched from the mothership, which may include carryalls, jets and other units.
 - **AI units carry it out**; first-person players join any role through the operations menu (above, "Roles").
 
@@ -218,6 +222,16 @@ A perspective camera that orbits a focus point on the ground. Tunables: `CameraS
 - **Controls:** the plane steers toward a mouse reticle (mouse aim); WASD is a secondary direct control; B is the air brake; no throttle for now. J inhabits the selected unit and leaves it.
 - **All aircraft but carryalls** use the flight model. Carryalls are big flying ships with their own simpler controls.
 - **Roster ideas:** a VTOL; a fast, fragile fighter whose prism ray links with a second fighter for a deadly strafing run; a VTOL that turns into artillery when landed.
+
+## Artillery (Decided)
+- **The artillery unit calls down a glitchy, digital orbital ray** on enemies its team detects within its reach (a tunable), not only those it sees itself: it needs spotters.
+- **It forms up behind everything else:** in a squad, or in a mixed selection given a move, the artillery takes the rear.
+
+## Escort (Decided)
+- **Escort is an order:** a squad or squadron follows a unit (a carryall, an Explorer), engages what threatens it within a leash and returns to it. VTOLs guarding carryalls is this order; the AI uses it on its drops.
+
+## Commander alerts (Decided)
+- **Commander-view sound cues**, primitive and synthesized: enemies detected, our units under attack, unit lost.
 
 ## Unit abilities (Decided)
 - **Every unit type has an ability, a gimmick, on F**, from the most basic infantry to the biggest units. It works on the selection in the RTS view and on the inhabited unit in first person. Design each unit type around it.

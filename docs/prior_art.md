@@ -78,6 +78,7 @@ _Last updated: 2026-11-26_
 
 ### Supreme Commander / Total Annihilation
 - **Strategic zoom:** zoom smoothly from a unit to the whole map, with icons at range. We have it (V and B).
+- **Formation move:** a group keeps its shape and moves at its slowest member's speed. The reference for squad roles and formations (`docs/brainstorm.md`, "Next direction").
 - **Factories on repeat with rally points, and ferry routes for air transports.** Macro automation: the reference for the parked stream and supply ideas.
 - Matches are long and decided by economy. Known failure modes: turtling, artillery and nuclear stalemates. **Scale invites static play unless something forces movement** (tickets and capture points do).
 
@@ -95,9 +96,12 @@ _Last updated: 2026-11-26_
 - **Territory points** with supply cut-off, cover, suppression, squads as one selectable unit, retreat to base, veterancy.
 - **Lesson:** retreat and suppression stop snowballing and make fights readable. Also: their squad is one selectable thing, while our squad is a command group, so expect players to ask "why can't I select the squad as one".
 
+### Commander powers (RA3, C&C Generals, Company of Heroes)
+- RA3's top-secret protocols and Generals' general's powers are bought with points earned in play; CoH doctrines pick a set of call-ins per match. They give the commander decisions that aren't unit management, and a reason to hold ground that isn't more income. The model for commander abilities paid with command points.
+
 ### Planetside 2 (massive persistent first-person war)
 - Free-roaming bases produced aimless zerg fights. A **lattice** (bases linked, only adjacent ones attackable) was added to give fights direction and front lines.
-- **Lesson:** large-scale sandboxes need **structure that channels fights** (lanes, links, objectives). Pure freedom spreads players thin or piles them into one blob. Relevant to streams, capture point layout and land links.
+- **Lesson:** large-scale sandboxes need **structure that channels fights** (lanes, links, objectives). Pure freedom spreads players thin or piles them into one blob. Relevant to streams, capture point layout and land links. (Enforced lattice capture was turned down for us, 2026-11-29.)
 
 ### Foxhole
 - All-player persistent war with no commander; logistics is a whole player job, and moments emerge naturally from scale.
