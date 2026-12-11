@@ -13,7 +13,7 @@ Health, damage and armor, weapons, target finding, shots, how units fight under 
 - **Bubbles block fire** (`capture.md`): `Weapon.in_range` is false across a shell (`is_shielded`). `Shots.fire` ends an instant shot at the shell; a projectile that reaches one in flight vanishes there. The pilot's beam, locked or not, ends there; seeker pellets stop there. Locks work through it.
 - **Only known enemies** are targeted, returned fire on or locked (awareness, `vision.md`).
 - **`UnitTargeting`:** a full search every `scan_interval`, staggered by unit id; between searches it only checks the current picks and drops them, searching on the next tick, when they die or leave range. Being hit by a unit other than the current target also triggers a search. `in_range` is the best enemy in weapon range: the last attacker first (return fire), then enemies not already doomed (no overkill), nearest first. `in_sight` is the nearest enemy within `sight_range`.
-- **`Weapon`:** its cooldown runs `Unit.reload_boost` times faster (Overclock, `units.md`). On its own, fires at the brain's `target` when it is in range (`max_range`, edge to edge), within `fire_arc_deg` of the unit's facing, and the `cooldown` is ready. A unit with no `weapon` stats never fires.
+- **`Weapon`:** on its own, fires at the brain's `target` when it is in range (`max_range`, edge to edge), within `fire_arc_deg` of the unit's facing, and the `cooldown` is ready. A unit with no `weapon` stats never fires. The cooldown runs `Unit.reload_boost` times faster (Overclock, `units.md`).
 - **`Shots`:** every shot in the match as packed arrays, with no nodes or physics bodies. Instant shots hit at once and emit `fired` for tracers and beams (`fire_beam` is the hand-aimed one). Projectiles home on their target at `projectile_speed` and hit on arrival, or vanish where the target was if it died. Removal swaps in the last shot.
 - **Behaviour by order (`OrderBrain`):**
   - Move: goes there and fires only at enemies that happen to be in its arc. It never stops or turns for them.
@@ -38,6 +38,8 @@ Health, damage and armor, weapons, target finding, shots, how units fight under 
 
 ## Known issues
 - No force-fire (Ctrl+click), no turrets on autonomous units (fire arc only), no splash except the orbital strike. The strike hits only enemies, never friends under it.
+- **Artillery overkills:** a called strike doesn't count toward the target's `incoming`, so every artillery in reach calls on the same enemy (headless test: six strikes on a tank that three kill). Adding the expected damage in `Shots.call_strike`, and taking it off in `_land`, would use the rule projectiles follow.
+- Artillery on an attack-move doesn't stop for an enemy only its team sees: the stop (`in_sight`) needs its own awareness and `sight_range`. It fires at it while driving on. It has no minimum range and no set-up time.
 - An unlocked beam needs an exact hit: at long range infantry is a very small target. There is no aim assist.
 - `incoming` and target choice ignore how much a weapon does to a target's armor.
 - Air: a flyer is a target only for units flagged `anti_air` (`UnitStats` "Combat"), and a ground unit only for types with `attacks_ground`. Everything else ignores it (`Unit.can_attack`). Weapons themselves don't filter by air; the pilot's beam hits anything.

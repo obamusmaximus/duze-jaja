@@ -72,5 +72,5 @@ A command group (`GAME_DESIGN.md`, "Squads"): ground units make a **squad**, air
 - A VTOL leaving jet mode coasts a long way, so one that meets an enemy at jet speed overshoots it and turns back.
 - A V crossing itself (a reversal) swings its members through each other's places; separation is all that keeps them apart.
 - An idle V in orbit is looser than in straight flight.
-- `sight_range` is only a notice range for attack-move. Detection (`vision.md`) runs but targeting doesn't read it yet.
+- `sight_range` is only a notice range for attack-move; what can be targeted at all comes from awareness (`vision.md`).
 - Flyers collide with nothing (mask 0; they are kinematic now too), so they pass over walls and buildings. The air layer holds no obstacles: buildings aren't in the heights the autopilot reads.

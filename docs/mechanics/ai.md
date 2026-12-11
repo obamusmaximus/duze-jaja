@@ -34,12 +34,13 @@ The computer commander that plays a team in a match trial. Design: `GAME_DESIGN.
 ## Measured
 Headless isthmus trials (`--fixed-fps 60`, prep 0; scratchpad harness): all four openings pass the opening limits for both sides. Against a passive player (team 0 only plays its opening) over 10 match minutes the AI built steadily, sent holds, took the lagoon by drop, gathered on the Saddle, gave the go, pulled back when beaten and went on to take NW, NARROWS and the enemy home's neighbours. AI against AI (`ai_everywhere`) over 12 minutes, mirrored and mixed openings: pushes, pull-backs and retakes on both sides, no winner, no errors. A think costs about 0.4 to 0.7 ms every `think_interval` (peaks 1.1 to 1.9 ms, one 6 ms spike in a windowed run); the rest of the tick is the fight itself.
 
-Flak baseline (2026-11-29, AI against AI, 10 match minutes, temporary harness): all four openings pass the limits with 4 or 5 flak each, a flak squad in every home guard. Ground flak share stayed about 17 to 58% of ground strength; every side built Anti-air squads (mostly on seen enemy air; a 0.15 baseline share never fired, so the default is 0.3). Most garrisoned points kept a squad with flak (late in the runs, 2 to 5 points per side). No errors. The overlay was checked in windowed screenshots (overview and close), not yet by the user in play.
+Flak baseline (2026-11-29, AI against AI, 10 match minutes, temporary harness): all four openings pass the limits with 4 or 5 flak each, a flak squad in every home guard. Ground flak share stayed about 17 to 58% of ground strength; every side built Anti-air squads (mostly on seen enemy air; half the default `antiair_base_share` never came into play). Most garrisoned points kept a squad with flak (late in the runs, 2 to 5 points per side). No errors. The overlay was checked in windowed screenshots (overview and close), not yet by the user in play.
 
 ## Known issues
 - Hand-tuned starting values; no difficulty presets yet (a `.tres` per difficulty).
 - Per-point picture only: no influence grid, so threats between points and on the move are only seen near a point.
-- It doesn't use the Explorer, abilities, map markers, inhabiting, raids or air missions; squadrons only escort.
+- It never builds artillery: no preset in `AiStats.presets`, and no opening, has any (the Fire support preset exists). It wouldn't place spotters for it either.
+- It doesn't use the Explorer, abilities, map markers, inhabiting, the carryall's deploy, raids or air missions; squadrons only escort.
 - A called-off push leaves its squads standing at the staging spot until the next goal takes them.
 - A push keeps going if the own point it set out from is lost meanwhile.
 - Interior points give up all their squads to a push by default (`interior_keep` 0): a big push can leave the home point empty.

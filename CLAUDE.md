@@ -62,16 +62,16 @@ Game-specific terms. Use them consistently in code, comments and conversation. E
 - **[`units.md`]** unit, unit type, team, unit id, unit registry, brain, squad, squadron, shared engagement
 - **[`pathing.md`]** map grid (map model), cell, clearance, path service, shared path, navigator, separation (soft collision), crowd arrival, stuck, map change
 - **[`vision.md`]** scanner overlay (the umbrella term for detection, fog of war, coverage and last known), observer, sensor (range), signature, detect, line of sight, contact (level, known), last known
-- **[`combat.md`]** health, weapon, fire arc, targeting, doomed (overkill), shots, return fire, hold ground, leash
+- **[`combat.md`]** health, weapon, fire arc, targeting, doomed (overkill), shots, orbital strike (artillery), return fire, hold ground, leash
 - **[`orders.md`]** order, `CommandIssuer`, order queue, group move, waypoint, attack-move, escort (ward)
-- **[`operations.md`]** operation, step, assigned squad, the go, pause, route helper
+- **[`operations.md`]** operation, step, assigned squad, the go, pause, detached (rejoin), route helper
 - **[`match.md`]** match trial, opening (plan), opening budget, guard supply, supply run, winner
 - **[`ai.md`]** AI commander, think, picture, strength, threat, defence, goal (hold, push), staging spot, the go, garrison, squad role (free, busy, committed, garrison), journal
-- **[`capture.md`]** capture point, capture zone, capture bubble, found, capture run
+- **[`capture.md`]** capture point, capture zone, capture bubble, found, radar tower, capture run
 - **[`cargo.md`]** cargo class, slot, hold, cargo entry, unit icon
 - **[`cockpit.md`]** cockpit mount, anchor camera, aim, free look, helmet HUD, boresight, flight path marker, stall limit bar
 - **[`flight_model.md`]** control type (jet, hover), flight model, autopilot, angle of attack, incidence, trim, stall, transition, virtual joystick, aim steering, crash, hand-over
-- **[`carryall.md`]** carryall, pad, deliver, side gunner, fleet (the carryall list), carryall state
+- **[`carryall.md`]** carryall, pad, deliver, deploy (stay), side gunner, fleet (the carryall list), carryall state
 - **[`airfield.md`]** airfield, pad, reservation, holding point, landing (phases), platform, deck pads, gate, seat autopilot
 - **[`explorer.md`]** Explorer, Explorer pad (also the mothership's, where it is built and loaded), deploy, pack up, bubble, beam, base area, searchlight, beacon
 - **[`props.md`]** model fit, base plate
@@ -79,7 +79,7 @@ Game-specific terms. Use them consistently in code, comments and conversation. E
 - **[`GAME_DESIGN.md`, until each has a doc]** view (RTS, strategy, first-person), inhabit, simulation, guidelines (Leitlinien), AI commander, mothership (hovering main base; was carrier), income, squad job, squad preset, production line, cargo slots (infantry, machinery), landing zone (LZ), para-drop, autopilot, map marker, strategy outline
 - **[military terms; `GAME_DESIGN.md`]** use these names, not loosely: **fireteam** (about 4), **squad** (2 to 3 fireteams, about 8 to 13; ours is a command group with a **squad leader**), **platoon** (3 to 4 squads, about 30 to 50), **company** (3 to 5 platoons, about 100 to 200; led by a **company commander**), **battalion** (several companies, a few hundred to 1,000), led by the **commander** (our strategist). Air: **squadron** (any grouping of flying units; always flies in a V; we don't call a group a "flight"). **Airfield** (six helipads), **helipad**, **Explorer pad**. Our "unit" is always one vehicle or soldier, never a formation.
 - **[`ui.md`]** tokens (`UiTokens`), face, game theme, theme variation, hatching, stat bar, HUD, HUD layout, section, band, HUD module, minimap, selection module
-- **[`audio.md`]** cue (`SfxCue`), `Sfx`, bus, listener, combat effects (muzzle flash, sparks, death burst)
+- **[`audio.md`]** cue (`SfxCue`), `Sfx`, bus, listener, commander alert, combat effects (muzzle flash, sparks, death burst)
 - **[`lamps.md`]** lamp, lamp set, lamp field, light pool
 - **[`heightmap.md`]** heightmap (`TerrainHeights`), sample, spacing, chunk, level of detail (LOD), surface role
 - **[`water.md`]** water body, shore field

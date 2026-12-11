@@ -23,6 +23,7 @@ Sound (UI, orders, selection, combat, ambient) and the combat particle effects. 
 ## Known issues
 - No unit voices, engine or footstep loops heard from outside the cockpit, or music yet.
 - The jump to the latest alert (Space, `GAME_DESIGN.md` controls) is not bound yet: `CommanderAlerts.latest_point()` and `CameraRig.focus_on` are ready for it.
+- A radar tower's contact (`capture.md`) plays "enemies detected" like any other, so it is heard for enemies far from any own unit. If that nags in long matches, raise `contact_cooldown` or `alert_kind_gap`, or skip contacts held by a tower (`VisionContact.sensor`).
 - Alerts are heard for things out of view: they don't check the fog (the local team knows of its own units' damage and its contacts).
 - Cue ids and streams are not editable in the tuning panel (it shows numbers, colours and checkboxes only).
 - No loudness pass: levels are by ear estimate and need a playtest.

@@ -4,7 +4,7 @@ Loaded into every Claude session through `CLAUDE.md` (other agents: open it your
 
 **Playtesting:** the user playtests thoroughly after every feature. If they don't mention a feature, it works as intended. Don't label things "not playtested".
 
-_Last updated: 2026-12-11 (docs made ready for hand-over to any agent)_
+_Last updated: 2026-12-11 (docs of the seven newest features checked against the code)_
 
 ## Mechanics (docs in `docs/mechanics/`)
 | Mechanic | Doc | Where it stands |
@@ -39,7 +39,7 @@ _Last updated: 2026-12-11 (docs made ready for hand-over to any agent)_
 | Debug tools | `debug_tools.md`, `../playtest_log.md` | Tuning panel (tabs by area, key settings, favourites, search), pause menu, playtest log, slow time. |
 
 ## Next up
-**`docs/plans/match_trial.md` step 9** (AI against AI, headless timeline), then `optimization.md`. `docs/plans/roadmap.md` is the pointer; the backlog is `docs/plans/backlog.md`. The user is about to repaint `levels/isthmus/heightmap.png`.
+**`docs/plans/match_trial.md` step 9** (AI against AI, headless timeline), then `optimization.md`. `docs/plans/roadmap.md` is the pointer; the backlog is `docs/plans/backlog.md` (its "Features built side by side" lists three known faults between the newest features: read it before touching operations, carryalls, escorts or artillery). The user is about to repaint `levels/isthmus/heightmap.png`.
 
 ## GDScript and engine gotchas
 - Typed `@export var x: Camera3D` loads as null from a `.tscn`: verify node exports.
