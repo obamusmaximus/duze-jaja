@@ -10,6 +10,11 @@ One doc per load-bearing mechanic, listed in the table in `STATUS.md`. Each hold
   - Move anything decided from playtesting into "Settled".
   - Update "Known issues".
 
+## Reading older references
+- **Plan steps in a doc** ("battlefield step 4", "10b-2", "flight step 1a") name finished plans, which are deleted. They are only labels: nothing needs looking up. `git log --all -- docs/plans/` finds the old plans.
+- **The atoll and the sandbox** are levels that were removed. Figures measured on them are kept as a rough guide and don't compare with the isthmus.
+- **"Scratchpad harness"** is a temporary test script that wasn't kept.
+
 ## Documenting principles (all docs)
 1. **Write for the next session, not as a record.** Keep only what a fresh session needs and can't cheaply get from the code or git.
 2. **One home per fact.** Rules go in `CLAUDE.md`, current state and next up in `STATUS.md`, mechanic detail in its doc, test-harness notes in `docs/testing.md`, build orders in `docs/plans/` (deleted once built), design in `GAME_DESIGN.md`. Point to the home instead of copying.

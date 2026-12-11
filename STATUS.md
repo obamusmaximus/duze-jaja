@@ -1,10 +1,10 @@
 # STATUS
 
-Loaded into every session through `CLAUDE.md`, so keep it short (about 600 words): an index, one line per mechanic. Detail lives in the mechanic's doc.
+Loaded into every Claude session through `CLAUDE.md` (other agents: open it yourself, `AGENTS.md`), so keep it short (about 600 words): an index, one line per mechanic. Detail lives in the mechanic's doc.
 
 **Playtesting:** the user playtests thoroughly after every feature. If they don't mention a feature, it works as intended. Don't label things "not playtested".
 
-_Last updated: 2026-11-29 (carryall deploy rework)_
+_Last updated: 2026-12-11 (docs made ready for hand-over to any agent)_
 
 ## Mechanics (docs in `docs/mechanics/`)
 | Mechanic | Doc | Where it stands |

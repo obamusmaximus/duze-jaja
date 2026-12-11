@@ -23,6 +23,9 @@ A whole match against an AI commander, from a preparation phase to a win, to see
 8. [x] AI commander (built; see the mechanic docs).
 
 9. [ ] **AI against AI.** Both teams on AI, headless, writing a timeline of captures, losses and spending. Use it to fix what stalls or snowballs.
+   - **Starting point:** playing it works already (`MatchTrial.ai_everywhere`; recipe in `docs/testing.md`, "AI against AI"; earlier results in `docs/mechanics/ai.md`, "Measured"). What is missing is the standing harness: earlier ones were temporary and are gone. Put it in `debug/`, like `debug/benchmark/stress.gd`.
+   - **Timeline sources:** captures from `CapturePoints.captured`, losses from `Unit.died`, spending from `Economy` and the journal, the end from `MatchRules.won`.
+   - **Known problem to look at first:** the AI makes too little pressure and fights are rare (`docs/brainstorm.md`, "Next direction: more fights", has the diagnosis). The user turned down fight metrics in the timeline as overengineered.
 
 ## After this plan
 `optimization.md` (do its step 1 early if full AI fights stutter), then `match_flow.md` from step 4.

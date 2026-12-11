@@ -1,9 +1,14 @@
 # CLAUDE.md
 
+The rules for every agent working here, not only Claude (`AGENTS.md` is the entry point for the others). Setup, folder map and docs index: `README.md`.
+
 ## Project
 - **Engine:** Godot 4 (project is on 4.7, Jolt physics, Mobile renderer). Use Godot 4 APIs only. Don't use Godot 3 patterns such as `KinematicBody`, `yield`, or `export var`.
 - **Language:** GDScript only.
 - **Genre:** Top-down 3D real-time strategy, built along the lines of Red Alert 3 / C&C3 (free camera, left-click control scheme; see `GAME_DESIGN.md`). Build order: `docs/plans/roadmap.md`.
+
+## Quality bar
+Every mechanic is optimized, light, robust and polished, and is designed against the RTS genre's known failures (units jostling at the goal, collision pile-ups, path-request spikes, per-frame target scans, overkill, attack-move kiting, idle units ignoring fire). Name the failure modes that apply before building, measure the cost, and note the result in the mechanic's doc.
 
 ## Code conventions
 - **Use typed GDScript everywhere.** Give types to variables, parameters, return values, and `@export`s (e.g. `var speed: float = 5.0`, `func move() -> void:`). Use `:=` when the type is obvious.
@@ -43,7 +48,7 @@ The user's plan has limited usage; spend it on the work, not on reading and re-c
 - **Don't re-read** a file already read this session unless it changed; grep a big file before reading a range of it.
 - **Ask every blocking question at once, at the start.** Otherwise pick the sensible default, say so in one line, and carry on.
 - **Verify visible changes yourself** (run the game and take a screenshot) before reporting them done; use headless tests for logic.
-- **Before finishing, check the run is clean:** `godot --headless --path . --quit-after 600` prints only the version line. Windowed-only warnings (physics interpolation, texture formats) need a windowed run of the main scene (`docs/testing.md`).
+- **Before finishing, check the run is clean:** `godot --headless --path . --quit-after 600` prints only the version line (leak errors with the map cache out of date: `README.md`, "Run and check"). Windowed-only warnings (physics interpolation, texture formats) need a windowed run of the main scene (`docs/testing.md`).
 - **Short test output** (`docs/testing.md`).
 - **Edit docs in place** with small edits; don't rewrite a doc to change a few lines.
 - **No subagents or parallel sessions unless the user asks.**
@@ -73,7 +78,7 @@ Game-specific terms. Use them consistently in code, comments and conversation. E
 - **[`rts_controls.md`]** ground pick, selection, box select, control group, inspect
 - **[`GAME_DESIGN.md`, until each has a doc]** view (RTS, strategy, first-person), inhabit, simulation, guidelines (Leitlinien), AI commander, mothership (hovering main base; was carrier), income, squad job, squad preset, production line, cargo slots (infantry, machinery), landing zone (LZ), para-drop, autopilot, map marker, strategy outline
 - **[military terms; `GAME_DESIGN.md`]** use these names, not loosely: **fireteam** (about 4), **squad** (2 to 3 fireteams, about 8 to 13; ours is a command group with a **squad leader**), **platoon** (3 to 4 squads, about 30 to 50), **company** (3 to 5 platoons, about 100 to 200; led by a **company commander**), **battalion** (several companies, a few hundred to 1,000), led by the **commander** (our strategist). Air: **squadron** (any grouping of flying units; always flies in a V; we don't call a group a "flight"). **Airfield** (six helipads), **helipad**, **Explorer pad**. Our "unit" is always one vehicle or soldier, never a formation.
-- **[`ui.md`]** tokens (`UiTokens`), face, game theme, theme variation, hatching, stat bar, command grid, HUD, HUD layout, section, band, HUD module, minimap, selection module
+- **[`ui.md`]** tokens (`UiTokens`), face, game theme, theme variation, hatching, stat bar, HUD, HUD layout, section, band, HUD module, minimap, selection module
 - **[`audio.md`]** cue (`SfxCue`), `Sfx`, bus, listener, combat effects (muzzle flash, sparks, death burst)
 - **[`lamps.md`]** lamp, lamp set, lamp field, light pool
 - **[`heightmap.md`]** heightmap (`TerrainHeights`), sample, spacing, chunk, level of detail (LOD), surface role
